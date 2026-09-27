@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.24)
+project(AnalyzerFixtures LANGUAGES CXX RC)
+add_executable(native_no_tz ../native.cpp)
+add_executable(native_tz ../native.cpp)
+target_compile_definitions(native_tz PRIVATE WITH_TIMEZONE)
+add_executable(metadata ../native.cpp ../metadata.rc)
+
+add_executable(fixed_metadata ../native.cpp ../fixed.rc)
+
+add_executable(canary ../canary.cpp)
+set(CMAKE_CXX_STANDARD 20)
+add_executable(runtime_fixture ../runtime_fixture.cpp)
+target_compile_definitions(runtime_fixture PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(runtime_fixture PRIVATE /W4 /utf-8)
+add_library(runtime_module SHARED ../runtime_module.cpp)
+set_target_properties(runtime_module PROPERTIES OUTPUT_NAME Qt6Core)

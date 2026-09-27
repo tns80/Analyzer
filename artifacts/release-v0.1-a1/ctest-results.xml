@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="38"
+	timestamp="2026-09-26T20:01:21"
+	>
+	<testcase name="CORE-REGRESSION" classname="CORE-REGRESSION" time="5.17121" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:      29 |      29 passed | 0 failed | 0 skipped
+[doctest] assertions: 1392559 | 1392559 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="FILESYSTEM-INTEGRATION" classname="FILESYSTEM-INTEGRATION" time="1.46269" status="run">
+		<properties/>
+		<system-out>
+TestId                Status         ExpectedExit ActualExit
+------                ------         ------------ ----------
+TEST-FILE-006         PASS                      0          0
+TEST-FILE-007         PASS                      0          0
+TEST-FILE-008         PASS                      3          3
+TEST-FILE-005         PASS                      3          3
+TEST-FILE-009-ADS     PASS                      3          3
+TEST-FILE-009-UNC     PASS                      3          3
+TEST-FILE-009-DEVICE  PASS                      3          3
+TEST-DIR-006          PASS                      0          0
+TEST-FILE-009-REPARSE PASS                      3          3
+TEST-DIR-007          PASS                      0          0
+TEST-FILE-009-OFFLINE PASS                      3          3
+TEST-FILE-009-MAPPED  NOT_APPLICABLE            3           
+
+</system-out>
+	</testcase>
+	<testcase name="CLI-SCOPE-INTEGRATION" classname="CLI-SCOPE-INTEGRATION" time="1.93764" status="run">
+		<properties/>
+		<system-out>
+TestId                   Status ExpectedExit ActualExit
+------                   ------ ------------ ----------
+TEST-CLI-001             PASS              0          0
+TEST-CLI-002             PASS              0          0
+TEST-CLI-003             PASS              0          0
+TEST-CLI-004             PASS              3          3
+TEST-CLI-005             PASS              0          0
+TEST-CLI-006             PASS              0          0
+TEST-CLI-007-existing    PASS              6          6
+TEST-CLI-008-input       PASS              6          6
+TEST-CLI-008-signature   PASS              6          6
+TEST-CLI-011-combination PASS              6          6
+TEST-CLI-011-fatal       PASS              3          3
+TEST-CLI-010-bad         PASS              2          2
+TEST-CLI-010-help        PASS              0          0
+TEST-CLI-010-version     PASS              0          0
+TEST-SCOPE-001           PASS              0          0
+TEST-SCOPE-006           PASS              0          0
+TEST-SCOPE-004 ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="PERFORMANCE-1" classname="PERFORMANCE-1" time="9.7957" status="run">
+		<properties/>
+		<system-out>{
+  "allocationMethod": "Test executable global C++ new/delete accounting after report destruction; private commit also recorded independently",
+  "firstTenMaximumPrivateAfterRelease": 1191936,
+  "handlesStable": true,
+  "lastPrivateAfterRelease": 1097728,
+  "limitBytes": 134217728,
+  "liveCppAllocationsStable": true,
+  "peakMethod": "GetProcessMemoryInfo.PeakPagefileUsage; process private commit high-water mark",
+  "peakPrivateCommitBytes": 2347008,
+  "samples": [
+    {
+      "condition": "first analysis in fresh process; OS disk cache not flushed",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 94,
+      "iteration": 0,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1212416
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 95,
+      "fileSize": 104857600,
+      "handles": 94,
+      "iteration": 1,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1040384,
+      "p...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="PERFORMANCE-2" classname="PERFORMANCE-2" time="10.3101" status="run">
+		<properties/>
+		<system-out>{
+  "allocationMethod": "Test executable global C++ new/delete accounting after report destruction; private commit also recorded independently",
+  "firstTenMaximumPrivateAfterRelease": 1114112,
+  "handlesStable": true,
+  "lastPrivateAfterRelease": 1130496,
+  "limitBytes": 134217728,
+  "liveCppAllocationsStable": true,
+  "peakMethod": "GetProcessMemoryInfo.PeakPagefileUsage; process private commit high-water mark",
+  "peakPrivateCommitBytes": 2289664,
+  "samples": [
+    {
+      "condition": "first analysis in fresh process; OS disk cache not flushed",
+      "durationMs": 96,
+      "fileSize": 104857600,
+      "handles": 94,
+      "iteration": 0,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1077248,
+      "privateBytesDuringReport": 1200128
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 95,
+      "fileSize": 104857600,
+      "handles": 94,
+      "iteration": 1,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "p...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="PERFORMANCE-3" classname="PERFORMANCE-3" time="10.0412" status="run">
+		<properties/>
+		<system-out>{
+  "allocationMethod": "Test executable global C++ new/delete accounting after report destruction; private commit also recorded independently",
+  "firstTenMaximumPrivateAfterRelease": 1101824,
+  "handlesStable": true,
+  "lastPrivateAfterRelease": 1101824,
+  "limitBytes": 134217728,
+  "liveCppAllocationsStable": true,
+  "peakMethod": "GetProcessMemoryInfo.PeakPagefileUsage; process private commit high-water mark",
+  "peakPrivateCommitBytes": 2363392,
+  "samples": [
+    {
+      "condition": "first analysis in fresh process; OS disk cache not flushed",
+      "durationMs": 99,
+      "fileSize": 104857600,
+      "handles": 94,
+      "iteration": 0,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1187840
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 100,
+      "fileSize": 104857600,
+      "handles": 94,
+      "iteration": 1,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1056768,
+      "...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

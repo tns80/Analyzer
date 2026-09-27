@@ -1,0 +1,11 @@
+{
+  "ProductSha256": "4c83613edbdeff6151593d539a18744afe60bf05431467de8fe9aa55ef757035",
+  "Import": "TerminateProcess",
+  "Reviewed": "MSVC CRT __raise_securityfailure only",
+  "Target": "GetCurrentProcess()",
+  "ExitCode": "0xC0000409",
+  "CallSites": 1,
+  "Disassembly": "product-disassembly.txt",
+  "DisassemblySha256": "be95a4e3ba29d1e9df5b7f0893d1805c89aa5f31cf7673ed7d2ddd75abfdc79a",
+  "Evidence": "IAT 0x14005F040 GetCurrentProcess call at 0x140056252; mov rcx,rax; status 0xC0000409; sole IAT 0x14005F038 TerminateProcess jump at 0x140056265. Same import exists in original V0.1. MSVC crt/src/vcruntime/gs_report.c line 160 matches."
+}

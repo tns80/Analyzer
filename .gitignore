@@ -1,0 +1,39 @@
+# Build outputs; preserve the exact N0 comparison binary required by V0.2 regression.
+/build/*
+!/build/v0.2-n0-static/
+/build/v0.2-n0-static/*
+!/build/v0.2-n0-static/analyzer/
+/build/v0.2-n0-static/analyzer/*
+!/build/v0.2-n0-static/analyzer/Release/
+/build/v0.2-n0-static/analyzer/Release/*
+!/build/v0.2-n0-static/analyzer/Release/analyzer.exe
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/obj/
+/.vs/
+/.vscode/
+*.obj
+*.pch
+*.ilk
+*.pdb
+*.suo
+*.VC.db
+
+# Downloaded development tools, not source dependencies.
+/tools/toolchain/
+/artifacts/install-cache/
+/artifacts/m6/toolchain/*.zip
+
+# Reproducible synthetic inputs; keep their results, generators and manifests.
+/artifacts/m6/performance-100MiB.exe
+/artifacts/v0.2/release2/invalid/oversize-input.json
+
+# Generated per-run fixture workspaces (32-character GUID); keep adjacent evidence.
+/artifacts/**/cli-????????????????????????????????/
+/artifacts/**/fs-????????????????????????????????/
+/artifacts/**/fixtures-????????????????????????????????/
+
+# Future explicitly temporary output only; no blanket artifacts/dist/log/JSON ignore.
+/artifacts/tmp/
+/artifacts/scratch/
