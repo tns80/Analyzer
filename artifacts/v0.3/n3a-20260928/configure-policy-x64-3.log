@@ -1,0 +1,100 @@
+The Meson build system
+Version: 1.4.99
+Source dir: C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\frida-core
+Build dir: C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\policy-x64
+Build type: native build
+Program python3 found: YES
+Project name: frida-core
+Project version: 17.18.0
+C compiler for the host machine: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe (msvc 19.44.35229 "用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35229 版")
+C linker for the host machine: link link 14.44.35229.0
+C++ compiler for the host machine: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe (msvc 19.44.35229 "用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35229 版")
+C++ linker for the host machine: link link 14.44.35229.0
+Vala compiler for the host machine: C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\frida-core\deps\toolchain-windows-x86\bin\valac-0.58.exe --vapidir=C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\frida-core\deps\toolchain-windows-x86\share\vala-0.58\vapi --pkg-config=C:\Users\a6044\AppData\Local\Programs\Python\Python314\python.exe C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\policy-x64\frida-pkg-config-windows-x86_64-mt.py (valac 0.58.0-frida)
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Checking for size of "void *" : 8 
+Program python3 found: YES (C:\Users\a6044\AppData\Local\Programs\Python\Python314\python.exe)
+Has header "locale.h" : YES 
+Has header "xlocale.h" : NO 
+Has header "sys/user.h" : NO 
+Found pkg-config: YES (C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\policy-x64\frida-pkg-config-windows-x86_64-mt.py) 0.29.2
+Run-time dependency glib-2.0 found: YES 2.75.0
+Checking if "compiling with shared GLib" with dependency glib-2.0 compiles: NO 
+Checking for function "g_thread_set_callbacks" with dependency glib-2.0: YES 
+Did not find CMake 'cmake'
+Found CMake: NO
+Run-time dependency frida-gum-1.0 found: NO (tried pkgconfig and cmake)
+Looking for a fallback subproject for the dependency frida-gum-1.0
+
+Executing subproject frida-gum for machine: host 
+
+frida-gum| Program python3 found: YES
+frida-gum| Project name: frida-gum
+frida-gum| Project version: 17.18.0
+frida-gum| C compiler for the host machine: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe (msvc 19.44.35229 "用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35229 版")
+frida-gum| C linker for the host machine: link link 14.44.35229.0
+frida-gum| C++ compiler for the host machine: C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe (msvc 19.44.35229 "用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35229 版")
+frida-gum| C++ linker for the host machine: link link 14.44.35229.0
+frida-gum| Program python3 found: YES (C:\Users\a6044\AppData\Local\Programs\Python\Python314\python.exe)
+frida-gum| Checking if "pointer authentication" compiles: NO
+frida-gum| Checking for size of "void *" : 8 (cached)
+frida-gum| Has header "elf.h" : NO
+frida-gum| Has header "link.h" : NO
+frida-gum| Has header "stdint.h" : YES
+frida-gum| Has header "sys/auxv.h" : NO
+frida-gum| Has header "sys/elf.h" : NO
+frida-gum| Has header "asm/ptrace.h" : NO
+frida-gum| Has header "sys/user.h" : NO (cached)
+frida-gum| Checking if "asm/prctl.h is available" compiles: NO
+frida-gum| Checking for function "madvise" : NO
+frida-gum| Checking for function "posix_madvise" : NO
+frida-gum| Checking for function "posix_spawnattr_init" : NO
+frida-gum| Checking for type "long double" : YES
+frida-gum| Checking for type "long long int" : YES
+frida-gum| Checking for type "unsigned long long int" : YES
+frida-gum| Checking whether type "struct mallinfo" has member "arena" : NO
+frida-gum| Checking if "toolchain supports the pack pragma" compiles: NO
+frida-gum| Checking if "toolchain supports __sync_lock_test_and_set()" compiles: NO
+frida-gum| Checking if "toolchain supports __builtin___clear_cache()" compiles: NO
+frida-gum| Checking if "toolchain supports __builtin_c[lt]z*()" compiles: NO
+frida-gum| Checking if "toolchain supports __builtin_popcount()" compiles: NO
+frida-gum| Run-time dependency threads found: YES
+frida-gum| Run-time dependency libffi found: YES 3.4.4
+frida-gum| Dependency glib-2.0 for host machine found: YES 2.75.0 (cached)
+frida-gum| Run-time dependency gobject-2.0 found: YES 2.75.0
+frida-gum| Run-time dependency gio-2.0 found: YES 2.75.0
+frida-gum| Run-time dependency gio-windows-2.0 found: YES 2.75.0
+frida-gum| Dependency glib-2.0 for build machine found: YES 2.75.0 (cached)
+frida-gum| Checking if "Frida GLib fork (native)" with dependency glib-2.0 compiles: YES
+frida-gum| Dependency gio-2.0 for build machine found: YES 2.75.0 (cached)
+frida-gum| Run-time dependency capstone found: YES 5.0.1
+frida-gum| Header "capstone.h" has symbol "cs_arch_register_x86" with dependency capstone: YES
+frida-gum| Run-time dependency liblzma found: YES 5.2.7
+frida-gum| Run-time dependency libtcc found: YES 0.9.27-frida
+frida-gum| Run-time dependency json-glib-1.0 found: YES 1.10.7
+frida-gum| Checking if "compiling with shared GLib" with dependency glib-2.0 compiles: NO (cached)
+frida-gum| Checking if "Frida GLib fork" with dependency glib-2.0 compiles: YES (cached)
+frida-gum| Checking for function "ffi_set_mem_callbacks" with dependency libffi: YES
+frida-gum| Checking for function "pthread_attr_getstack" with dependency threads: NO
+frida-gum| Checking for function "pthread_setname_np" with dependency threads: NO
+frida-gum| Library psapi found: YES
+frida-gum| Run-time dependency openssl found: YES 3.0.12
+frida-gum| Run-time dependency gioopenssl found: YES 2.74.0
+frida-gum| Run-time dependency quickjs found: YES 2024-01-13-frida
+frida-gum| Dependency quickjs for build machine found: YES 2024-01-13-frida (cached)
+frida-gum| Dependency v8-10.0 for host machine skipped: feature v8 disabled
+frida-gum| Dependency sqlite3 for host machine skipped: feature database disabled
+frida-gum| Configuring config.h using configuration
+frida-gum| Build targets in project: 10
+frida-gum| Subproject frida-gum finished.
+
+Dependency frida-gum-1.0 for host machine found: YES 17.18.0 (overridden)
+Dependency frida-gumjs-1.0 for host machine found: YES 17.18.0 (overridden)
+WARNING: Subproject 'frida-gum' did not override 'frida-gumjs-inspector-1.0' dependency and no variable name specified
+Dependency frida-gumjs-inspector-1.0 for host machine from subproject subprojects/frida-gum found: NO
+
+meson.build:383:22: ERROR: Dependency 'frida-gumjs-inspector-1.0' is required but not found.
+
+A full log can be found at C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n3a-20260928\policy-x64\meson-logs\meson-log.txt
+Command '['C:\\Users\\a6044\\AppData\\Local\\Programs\\Python\\Python314\\python.exe', 'C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\frida-core\\releng\\meson\\meson.py', 'setup', '-Dprefix=C:\\Program Files\\Frida', '-Ddefault_library=static', '-Doptimization=s', '-Db_ndebug=true', '--native-file=C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\frida-windows-x86_64-mt.txt', '-Dfrida_version=17.18.0', '-Dlocal_backend=enabled', '-Dsimmy_backend=disabled', '-Dfruity_backend=disabled', '-Ddroidy_backend=disabled', '-Dsocket_backend=disabled', '-Dbarebone_backend=disabled', '-Dcompiler_backend=disabled', '-Dgadget=disabled', '-Dserver=disabled', '-Dportal=disabled', '-Dinject=disabled', '-Dconnectivity=disabled', '-Dmapper=disabled', '-Dtests=disabled', '-Dassets=embedded', '-Dcompat=native', '-Ddevkits=core', '-Dfrida-gum:v8=disabled', '-Dfrida-gum:inspector=disabled', '-Dfrida-gum:database=disabled', '-Dfrida-gum:tests=disabled', '-Dfrida-gum:graft_tool=disabled', WindowsPath('C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n3a-20260928/policy-x64')]' returned non-zero exit status 1.

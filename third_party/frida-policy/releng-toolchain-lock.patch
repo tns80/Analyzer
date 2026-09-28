@@ -1,0 +1,19 @@
+diff --git a/winenv.py b/winenv.py
+index 674311c..9afcbec 100644
+--- a/winenv.py
++++ b/winenv.py
+@@ -11,9 +11,11 @@ if platform.system() == "Windows":
+ from .machine_spec import MachineSpec
+ 
+ 
+-cached_msvs_dir = None
+-cached_msvc_dir = None
+-cached_winsdk = None
++# Analyzer build-only lock: inherit these exact inputs into compat sub-builds.
++# Refuse missing pins rather than silently choosing another installed toolchain.
++cached_msvs_dir = Path(os.environ["ANALYZER_VS_DIR"])
++cached_msvc_dir = Path(os.environ["ANALYZER_MSVC_DIR"])
++cached_winsdk = (Path(os.environ["ANALYZER_SDK_DIR"]), os.environ["ANALYZER_SDK_VERSION"])
+ 
+ 
+ def detect_msvs_installation_dir(toolchain_prefix: Optional[Path]) -> Path:
