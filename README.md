@@ -1,3 +1,5 @@
+> **当前实施授权（2026-09-28）：V0.3 S1.2 implementation authorization granted。** 用户已明确批准 S1.2 并授权实施、构建、测试和当前分支 checkpoint/push。当前进度、证据与恢复入口见 [V0.3_IMPLEMENTATION_STATUS.md](V0.3_IMPLEMENTATION_STATUS.md)。下文 review-only、PROPOSAL_ONLY、IMPLEMENTATION_NOT_AUTHORIZED 与 STOP 描述此前真实阶段，不撤销本次授权。N3A、PB、threshold freeze 专门门禁仍有效；技术规格版本保持 V03-S1.2，不自动进入 V1。
+
 > **当前授权更新：V0.3 REVIEW / SPECIFICATION ONLY（2026-09-27）。** V0.2 已完成；本次用户只批准基线审计、范围锁定、规格/契约提案/验收/计划，未批准主体编码。以下原有“未授权V0.3/STOP”状态描述上次V0.2固化；当前仅由本段覆盖审查权限，旧安全边界继续约束 analyze/observe。
 >
 > 按下文原阅读顺序与V0.2资料恢复事实，再读 [V0.3_BASELINE_AUDIT](V0.3_BASELINE_AUDIT.md) → [V0.3_IMPLEMENTATION_SPEC](V0.3_IMPLEMENTATION_SPEC.md) → [REPORT_CONTRACT提案](V0.3_REPORT_CONTRACT_PROPOSAL.md) → [V0.3_ACCEPTANCE_TESTS](V0.3_ACCEPTANCE_TESTS.md) → [V0.3_EXECUTION_PLAN](V0.3_EXECUTION_PLAN.md)。V0.2_USER_GUIDE.md 与 release2/manual-validation 也须核对。

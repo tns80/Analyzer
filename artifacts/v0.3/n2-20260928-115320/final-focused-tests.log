@@ -1,0 +1,31 @@
+Test project C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n2-regression-20260928-115320/analyzer
+    Start  7: TRACE-INTERFACE-TYPES
+1/4 Test  #7: TRACE-INTERFACE-TYPES ............   Passed    0.02 sec
+    Start  8: TRACE-NORMALIZED
+2/4 Test  #8: TRACE-NORMALIZED .................***Failed    0.04 sec
+[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+C:\Users\a6044\Documents\ChatGPT\Analyzer-B\tests\trace_tests.cpp(146):
+TEST CASE:  TR-004 rejected ready leaves no registrations and requires one start ACK
+
+C:\Users\a6044\Documents\ChatGPT\Analyzer-B\tests\trace_tests.cpp(148): FATAL ERROR: REQUIRE_FALSE( m.accept(AttachAttemptStarted{b.processId},"host1") ) is NOT correct!
+  values: REQUIRE_FALSE( {?} )
+
+===============================================================================
+[doctest] test cases:  14 |  13 passed | 1 failed | 0 skipped
+[doctest] assertions: 261 | 260 passed | 1 failed |
+[doctest] Status: FAILURE!
+
+    Start  9: RUNTIME-UNIT
+3/4 Test  #9: RUNTIME-UNIT .....................   Passed    0.25 sec
+    Start 11: TRACE-FIXTURE-ORACLE
+4/4 Test #11: TRACE-FIXTURE-ORACLE .............   Passed    0.71 sec
+
+75% tests passed, 1 tests failed out of 4
+
+Total Test time (real) =   1.08 sec
+
+The following tests FAILED:
+	  8 - TRACE-NORMALIZED (Failed)
+Errors while running CTest

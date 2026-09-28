@@ -324,3 +324,11 @@ V0.1 revision 2 部分继续定义原静态字段。新增完整契约见 V0.2_I
 - comparisons 仅针对已有 import_dll/目录 DLL 静态证据，有正面匹配为 observed_module；无匹配时整个运行会话 complete 才为 not_observed，否则 unknown。早期目标选择/身份失败时 comparisons 可为空，不能据空数组断言不存在。
 - cycle.status 实际为 complete/partial；会话另有 not_run/complete/partial/failed。moduleObservations.status 为 complete/partial/access_denied/process_exited。UNKNOWN、NOT_OBSERVED 等大写值是诊断 code，不是可随意填到任何 status 字段的统一枚举。
 
+
+## V0.3 revision4 trace 契约（V03-S1.2 已批准，实施中）
+
+2026-09-28 用户批准 V0.3 S1.2 规格并授权实施。正式纳入 [V0.3_REPORT_CONTRACT_PROPOSAL.md](V0.3_REPORT_CONTRACT_PROPOSAL.md) 的 V03-S1.2 §1–§9 及 §11 冻结字段、类型、ID、错误、迁移与验证规则；保留原文件名及此前 PROPOSAL_ONLY 审查记录。该文档是本节的规范性类型表，不是另一个可选 schema。其后修订记录用于追溯，不改变本次批准版本。
+
+schemaVersion=1；仅 trace 输出 schemaRevision=4；analyze/observe 继续 revision3；revision2 baseline loader 保持原要求。ITraceBackend 的 bindingRegistered 是内部通知，公共 JSON 仍使用 trace.bindings: ApiBinding[]。动态与初始 binding 同契约，注册先于引用、各 generation 保留；receivedAt 由 host 首次成功接纳 eventId 时固定。
+
+本节的批准不等于产品完成。N2 只建立规范化接缝，当前 CLI 尚不提供 trace，版本/能力元数据仍真实保持 0.2.0/apiTrace=false。revision4 serializer/validator、CLI 和对应完整验收按 V03-N9 实施；实际结果见 V0.3_IMPLEMENTATION_STATUS.md。旧 static/runtime 字段、规则与历史样本不因本节而改写。

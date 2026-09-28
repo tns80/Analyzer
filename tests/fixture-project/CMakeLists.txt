@@ -14,3 +14,7 @@ target_compile_definitions(runtime_fixture PRIVATE UNICODE _UNICODE NOMINMAX WIN
 target_compile_options(runtime_fixture PRIVATE /W4 /utf-8)
 add_library(runtime_module SHARED ../runtime_module.cpp)
 set_target_properties(runtime_module PROPERTIES OUTPUT_NAME Qt6Core)
+add_executable(trace_fixture ../trace_fixture.cpp)
+target_include_directories(trace_fixture PRIVATE ../../third_party)
+target_compile_definitions(trace_fixture PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_compile_options(trace_fixture PRIVATE /W4 /utf-8)

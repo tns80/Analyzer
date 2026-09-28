@@ -1,0 +1,174 @@
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include <doctest/doctest.h>
+#include "trace_model.h"
+#include "fake_trace_backend.h"
+#include "runtime.h"
+#include <set>
+using namespace analyzer;
+using namespace analyzer::trace;
+using analyzer::trace::testing::FakeBackend;
+namespace {
+TargetIdentity identity(unsigned pid=42) { return {"p:"+std::to_string(pid)+":123",pid,"123","C:\\fixture.exe",Architecture::x64,"r:"+std::string(64,'b')}; }
+SessionRequest request() {
+    SessionRequest r;r.sessionId="trace:12345678-1234-1234-1234-123456789abc";r.nonce=std::string(32,'a');
+    r.targets={identity()};r.rootProcessId=r.targets[0].processId;return r;
+}
+BindingRegistration binding(std::uint64_t generation=0,std::string api="GetLocalTime") {
+    BindingRegistration b;b.processId=identity().processId;b.processEvidenceId=identity().processEvidenceId;
+    b.api=api;b.apiCandidates={api};b.apiModule="kernel32.dll";b.exportModule="kernel32.dll";b.exportModulePath="C:\\Windows\\System32\\kernel32.dll";
+    b.implementationModule="kernelbase.dll";b.implementationModulePath="C:\\Windows\\System32\\kernelbase.dll";
+    b.address="0x0000000012345678";b.generation=generation;b.resolution=Resolution::export_address;
+    b.bindingId=bindingId(request().sessionId,b);return b;
+}
+EventEntry event(const BindingRegistration& b=binding(),unsigned sequence=1) {
+    const auto r=request(); const auto i=identity();const auto d=FakeBackend{}.describe();
+    EventEntry e;e.sessionId=r.sessionId;e.sequence=std::to_string(sequence);e.eventId="te:"+r.sessionId.substr(6)+":"+i.processId+":"+e.sequence;
+    e.observedAt="2026-09-28T00:00:00.000Z";e.pid=i.pid;e.tid=17;e.processId=i.processId;e.creationTimeTicks=i.creationTimeTicks;
+    e.processPath=i.path;e.processEvidenceId=i.processEvidenceId;e.runtimeArchitecture=i.runtimeArchitecture;e.bindingId=b.bindingId;
+    e.api=b.api;e.apiCandidates=b.apiCandidates;e.apiModule=b.apiModule;e.implementationModule=b.implementationModule;e.implementationModulePath=b.implementationModulePath;
+    e.callerAddress="0x0000000010000030";e.callerModule="fixture.exe";e.callerModulePath=i.path;e.callerRva="0x0000000000000030";
+    e.callerGeneration=0;e.callerStatus=CallerStatus::matched;e.timezoneContext=TimezoneContext::system_default_requested;
+    e.provenance={descriptorId(d),d.agentBuildHash,specVersion,i.processEvidenceId,b.bindingId};return e;
+}
+SessionModel model() {auto r=request();return {r,r.targets,FakeBackend{}.describe()};}
+Coverage opened(const BindingRegistration& b=binding()) { return {b.processId,b.bindingId,b.generation,{"2026-09-28T00:00:00.000Z",{},{},{},false},BindingStatus::active_window,{}}; }
+void prepare(SessionModel& m,const std::vector<BindingRegistration>& bindings={binding()}) {
+    REQUIRE_FALSE(m.accept(AttachAttemptStarted{identity().processId},"host0"));
+    REQUIRE_FALSE(m.accept(Ready{identity().processId,true,bindings},"host1"));
+    REQUIRE_FALSE(m.startRecording({identity().processId}));
+}
+void closeWindow(SessionModel& m,const BindingRegistration& b,std::optional<std::string> first={},std::optional<std::string> last={}) {
+    auto c=opened(b);c.window.activeUntil="2026-09-28T00:00:01.000Z";c.window.complete=true;c.window.sequenceFirst=first;c.window.sequenceLast=last;
+    REQUIRE_FALSE(m.accept(c,"host-close"));
+}
+}
+TEST_CASE("TR-004 TEST_SEAM bounded interface start poll stop close cancel") {
+    FakeBackend backend;auto r=request();auto started=backend.start(r);REQUIRE(std::holds_alternative<SessionHandle>(started));auto h=std::get<SessionHandle>(started);
+    CHECK(std::holds_alternative<TraceFailure>(backend.start(r)));
+    backend.enqueue(AttachAttemptStarted{identity().processId});backend.enqueue(Ready{identity().processId,true,{binding()}});
+    CHECK(backend.poll(h,1,0).size()==1);CHECK(backend.poll(h,256,50).size()==1);CHECK(backend.poll(h,256,0).empty());
+    CHECK(std::holds_alternative<TraceFailure>(backend.poll(h,0,0).front()));CHECK(std::holds_alternative<TraceFailure>(backend.poll(h,1,51).front()));
+    backend.requestStop(h,StopReason::cancelled);backend.requestStop(h,StopReason::cancelled);
+    CHECK(backend.close(h,3000).status==CleanupStatus::complete);CHECK(backend.close(h,0).status==CleanupStatus::complete);
+    CHECK(backend.stopCalls==1);CHECK(backend.closeCalls==1);
+    auto newer=std::get<SessionHandle>(backend.start(r));CHECK(newer!=h);CHECK(backend.close(h,0).status==CleanupStatus::unconfirmed);
+    CHECK(backend.poll(newer,1,0).empty());CHECK(backend.close(newer,0).status==CleanupStatus::complete);
+}
+TEST_CASE("TR-004 request rejects malformed identities profiles budgets and scope") {
+    auto r=request();CHECK_FALSE(validateRequest(r));
+    SUBCASE("nonce"){r.nonce="x";} SUBCASE("session"){r.sessionId="trace:other";}
+    SUBCASE("PID"){r.targets[0].pid=0;} SUBCASE("ticks leading zero"){r.targets[0].creationTimeTicks="0123";}
+    SUBCASE("ticks overflow"){r.targets[0].creationTimeTicks="18446744073709551616";}
+    SUBCASE("invalid UTF8"){r.targets[0].path=std::string(1,static_cast<char>(0xff));}
+    SUBCASE("arbitrary profile"){r.profile="script";} SUBCASE("event budget"){r.limits.maxEvents=20001;}
+    SUBCASE("root scope"){r.targets.push_back(identity(43));} SUBCASE("evidence"){r.targets[0].processEvidenceId="r:made-up";}
+    CHECK(validateRequest(r).has_value());
+    CHECK(codeName(FailureCode::backend_policy_rejected)=="BACKEND_POLICY_REJECTED");
+}
+TEST_CASE("TR-004 ready initial and late registration precede references") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));
+    auto late=binding(0,"GetTimeZoneInformation");
+    CHECK(m.accept(EventBatch{identity().processId,1,{event(late)}},"host3").has_value());CHECK(m.events().empty());
+    CHECK(m.accept(opened(late),"host4").has_value());
+    REQUIRE_FALSE(m.accept(BindingRegistered{late.processId,late},"host5"));REQUIRE_FALSE(m.accept(opened(late),"host6"));
+    REQUIRE_FALSE(m.accept(EventBatch{late.processId,2,{event(late)}},"host7"));CHECK(m.events().size()==1);
+    CHECK(m.accept(Ready{late.processId,true,{late}},"host8").has_value());
+    CHECK(m.status()==SessionStatus::partial);
+}
+TEST_CASE("TR-004 registration identity and immutable fields cannot be overwritten") {
+    auto m=model();prepare(m);auto b=binding();
+    REQUIRE_FALSE(m.accept(BindingRegistered{b.processId,b},"host2"));
+    SUBCASE("different stable field"){b.exportModule="other.dll";}
+    SUBCASE("wrong evidence"){b.processEvidenceId="r:"+std::string(64,'c');}
+    SUBCASE("wrong ID"){b.bindingId="tb:unknown";}
+    SUBCASE("new generation while old live"){b=binding(1);}
+    CHECK(m.accept(BindingRegistered{b.processId,b},"host3").has_value());CHECK(m.bindings().size()==1);
+    CHECK(m.bindings().begin()->second.registration==binding());
+}
+TEST_CASE("TR-034 normalized unload reload retains generations and rejects late old events") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));
+    auto e=event();REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"first"));closeWindow(m,binding(),"1","1");
+    REQUIRE_FALSE(m.accept(EventBatch{e.processId,2,{e}},"later"));CHECK(m.events().front().receivedAt=="first");
+    CHECK(m.accept(EventBatch{e.processId,3,{event(binding(),2)}},"host3").has_value());
+    auto b=binding(1);REQUIRE_FALSE(m.accept(BindingRegistered{b.processId,b},"host4"));REQUIRE_FALSE(m.accept(opened(b),"host5"));
+    REQUIRE_FALSE(m.accept(EventBatch{b.processId,4,{event(b,2)}},"host6"));CHECK(m.bindings().size()==2);CHECK(m.events().size()==2);
+    CHECK(m.bindings().at(binding().bindingId).terminal);
+}
+TEST_CASE("TR-017 normalized event dedup freezes receivedAt and detects semantic conflict") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));auto e=event();
+    REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"first"));
+    REQUIRE_FALSE(m.accept(EventBatch{e.processId,8,{e}},"second")); // Already decoded test seam, not wire replay.
+    REQUIRE(m.events().size()==1);CHECK(m.events().front().receivedAt=="first");
+    e.tid++;auto rejected=m.accept(EventBatch{e.processId,9,{e}},"third");REQUIRE(rejected);CHECK(rejected->code==FailureCode::protocol_error);CHECK(m.events().size()==1);
+}
+TEST_CASE("TR-039 normalized cross-reference mismatches never create events") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));auto e=event();
+    SUBCASE("session"){e.sessionId="other";} SUBCASE("process"){e.processId="p:999:123";}
+    SUBCASE("module"){e.implementationModule="other.dll";} SUBCASE("evidence"){e.processEvidenceId="r:unknown";}
+    SUBCASE("backend"){e.provenance.backendDescriptorId="backend:other";} SUBCASE("sequence"){e.sequence="01";}
+    SUBCASE("caller"){e.callerModule.reset();} SUBCASE("binding"){e.bindingId="tb:unknown";}
+    CHECK(m.accept(EventBatch{identity().processId,1,{e}},"first").has_value());CHECK(m.events().empty());
+}
+TEST_CASE("TR-004 zero-event complete window, cancellation and unconfirmed close") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));
+    SUBCASE("complete zero events"){closeWindow(m,binding());m.requestStop(StopReason::duration_elapsed);m.finish(CleanupStatus::complete);CHECK(m.status()==SessionStatus::complete);CHECK(m.targets()[0].status==TargetStatus::recorded);}
+    SUBCASE("cancel"){m.requestStop(StopReason::cancelled);m.requestStop(StopReason::cancelled);m.finish(CleanupStatus::unconfirmed);CHECK(m.status()==SessionStatus::partial);CHECK(m.targets()[0].status==TargetStatus::partial);}
+    SUBCASE("missing window close"){m.finish(CleanupStatus::complete);CHECK(m.status()==SessionStatus::partial);}
+    m.finish(CleanupStatus::complete);CHECK(m.lifecycle()==Lifecycle::closed);
+}
+TEST_CASE("TR-004 fixed candidates are independent of notices and cancelled queue is excluded") {
+    auto r=request();r.scope=Scope::existing_tree;r.targets.push_back(identity(43));const auto expectedC=r.targets;
+    SessionModel m(r,expectedC,FakeBackend{}.describe());
+    CHECK(m.accept(AttachAttemptStarted{identity(44).processId},"late-child").has_value());
+    REQUIRE_FALSE(m.accept(AttachAttemptStarted{identity().processId},"host0"));m.requestStop(StopReason::cancelled);m.finish(CleanupStatus::complete);
+    REQUIRE(m.targets().size()==1);REQUIRE(m.excluded().size()==1);CHECK(m.targets()[0].identity==expectedC[0]);CHECK(m.excluded()[0].identity==expectedC[1]);
+    CHECK(m.excluded()[0].reasonCode==FailureCode::trace_cancelled);CHECK(m.status()==SessionStatus::failed);
+}
+TEST_CASE("TR-004 identity failure is not attach denial") {
+    auto m=model();auto id=identity().processId;
+    CHECK(m.accept(TraceFailure{FailureCode::attach_denied,Stage::attach,id,{},{},"controlled denial"},"host0").has_value());
+    CHECK(m.targets().empty());CHECK(m.excluded().size()==1);
+}
+TEST_CASE("TR-004 frozen budget never refills failed attempts") {
+    auto r=request();r.scope=Scope::existing_tree;std::vector<TargetIdentity> expectedC;
+    for (unsigned pid=42;pid<59;++pid) expectedC.push_back(identity(pid));
+    r.targets.assign(expectedC.begin(),expectedC.begin()+16);SessionModel m(r,expectedC,FakeBackend{}.describe());
+    REQUIRE_FALSE(m.accept(AttachAttemptStarted{expectedC[0].processId},"host0"));
+    REQUIRE_FALSE(m.accept(TraceFailure{FailureCode::attach_denied,Stage::attach,expectedC[0].processId,{},{},"controlled denial after attempt"},"host1"));
+    CHECK(m.accept(AttachAttemptStarted{expectedC[16].processId},"host2").has_value());
+    m.requestStop(StopReason::cancelled);m.finish(CleanupStatus::complete);
+    std::set<std::string> actual;
+    for (const auto& t:m.targets()) CHECK(actual.insert(t.identity.processId).second);
+    for (const auto& t:m.excluded()) CHECK(actual.insert(t.identity.processId).second);
+    for (const auto& t:expectedC) CHECK(actual.count(t.processId)==1);
+    CHECK(actual.size()==expectedC.size());CHECK(m.excluded().back().reasonCode==FailureCode::process_budget);
+}
+TEST_CASE("TR-004 rejected ready leaves no registrations and requires one start ACK") {
+    auto beforeAttempt=model();auto b=binding();CHECK(beforeAttempt.accept(Ready{b.processId,true,{b}},"host0").has_value());
+    CHECK(beforeAttempt.targets().empty());CHECK(beforeAttempt.bindings().empty());
+    auto m=model();
+    REQUIRE_FALSE(m.accept(AttachAttemptStarted{b.processId},"host1"));auto bad=binding(0,"GetTimeZoneInformation");bad.processEvidenceId="r:wrong";
+    CHECK(m.accept(Ready{b.processId,true,{b,bad}},"host2").has_value());CHECK(m.bindings().empty());
+    REQUIRE_FALSE(m.accept(Ready{b.processId,true,{b}},"host3"));
+    CHECK(m.accept(opened(),"before-barrier").has_value());CHECK(m.events().empty());
+    REQUIRE_FALSE(m.startRecording({b.processId}));CHECK(m.startRecording({b.processId}).has_value());
+}
+TEST_CASE("TR-004 loss and all normalized lifecycle notices through FakeBackend") {
+    auto m=model();FakeBackend backend;auto h=std::get<SessionHandle>(backend.start(request()));auto id=identity().processId;
+    backend.enqueue(AttachAttemptStarted{id});backend.enqueue(Ready{id,true,{binding()}});
+    for (const auto& notice:backend.poll(h,256,0)) REQUIRE_FALSE(m.accept(notice,"host0"));
+    REQUIRE_FALSE(m.startRecording({id}));backend.enqueue(opened());backend.enqueue(EventBatch{id,3,{event()}});
+    backend.enqueue(Loss{id,2,true,1,{FailureCode::ipc_error}});backend.enqueue(ProcessStopped{id,FailureCode::process_exited});
+    backend.enqueue(SessionStopped{CleanupStatus::unconfirmed,"backend_error"});
+    for (const auto& notice:backend.poll(h,256,0)) REQUIRE_FALSE(m.accept(notice,"host1"));
+    REQUIRE(m.losses().size()==1);CHECK(m.losses()[0].droppedKnown==2);CHECK(m.losses()[0].internalSuppressed==1);
+    CHECK(m.events().size()==1);CHECK(m.status()==SessionStatus::partial);CHECK(m.lifecycle()==Lifecycle::closed);
+}
+TEST_CASE("N2 REAL_OS own Observer lease shares handle across cycles and preserves revision3") {
+    ObserveOptions options;options.pid=GetCurrentProcessId();options.cycles=2;options.intervalMs=0;
+    IdentityLeases leases;auto result=observeWithLeases(options,leases);REQUIRE(result.exitCode==0);REQUIRE(leases.size()==2);
+    CHECK(leases[0].identity==leases[1].identity);CHECK(leases[0].cycle==0);CHECK(leases[1].cycle==1);
+    for (std::size_t i=0;i<leases.size();++i) {CHECK(leases[i].processEvidenceId==result.report["runtimeObservation"]["processes"][i]["evidenceId"].get<std::string>());CHECK_NOTHROW(verifyIdentityLease(*leases[i].identity));}
+    CHECK(result.report["schemaRevision"]==3);CHECK_FALSE(result.report.contains("trace"));
+    auto held=leases[0].identity;options.pid=MAXDWORD;CHECK(observeWithLeases(options,leases).exitCode==7);CHECK(leases.empty());CHECK_NOTHROW(verifyIdentityLease(*held));
+}

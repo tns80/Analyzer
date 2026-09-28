@@ -23,12 +23,12 @@ RuntimeFaults& runtimeFaults(){static RuntimeFaults v;return v;}
 namespace {
 uint64_t ticks(FILETIME f){return (uint64_t(f.dwHighDateTime)<<32)|f.dwLowDateTime;}
 bool samePath(const std::wstring& a,const std::wstring& b){return CompareStringOrdinal(a.c_str(),-1,b.c_str(),-1,TRUE)==CSTR_EQUAL;}
-struct Identity {Handle handle;DWORD pid=0;uint64_t created=0;std::wstring path;std::string arch="unknown",id;DWORD archError=0;};
+using Identity=ProcessIdentityLease;
 struct Raw {DWORD pid,ppid;std::wstring name;};
-std::unique_ptr<Identity> identify(DWORD target){
+std::shared_ptr<Identity> identify(DWORD target){
  HANDLE raw=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,target);
  if(!raw)throw Error(7,GetLastError()==ERROR_ACCESS_DENIED?"ACCESS_DENIED":"NOT_OBSERVED","runtimeObservation","Cannot query selected process",GetLastError());
- auto p=std::make_unique<Identity>();p->handle=Handle(raw);p->pid=target;
+ auto p=std::make_shared<Identity>();p->handle=Handle(raw);p->pid=target;
  if(WaitForSingleObject(raw,0)==WAIT_OBJECT_0)throw Error(7,"PROCESS_EXITED","runtimeObservation","Process has exited");
  FILETIME c{},e{},k{},u{};if(!GetProcessTimes(raw,&c,&e,&k,&u))throw Error(7,"IDENTITY_UNVERIFIED","runtimeObservation","Cannot obtain process creation time",GetLastError());
  p->created=ticks(c);p->id="p:"+std::to_string(target)+":"+std::to_string(p->created);
@@ -131,9 +131,10 @@ void validateBaseline(const Json& r){
  auto walk=[&](auto&& self,const Json& v)->void{if(v.is_object()){for(auto it=v.begin();it!=v.end();++it){if(it.key()=="evidenceIds"||it.key()=="timezoneSourceEvidence"){if(it.value().is_array()){for(auto& x:it.value())if(!x.is_string()||!ids.count(x.get<std::string>()))bad();}else if(it.key()=="timezoneSourceEvidence"){for(auto& a:it.value())for(auto& x:a)if(!x.is_string()||!ids.count(x.get<std::string>()))bad();}else bad();}self(self,it.value());}}else if(v.is_array())for(auto& x:v)self(self,x);};walk(walk,r);
  }catch(const Error&){throw;}catch(const std::exception&){bad();}
 }
-Result observe(const ObserveOptions& options){
+static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases){
+ if(leases)leases->clear();
  if(!options.cycles||options.cycles>20||options.intervalMs>1000||(options.cycles-1)*options.intervalMs>10000||(!options.pid&&options.exe.empty()&&options.baseline.empty())||(!options.exe.empty()&&!options.baseline.empty()))throw Error(2,"ARGUMENT","runtimeObservation","Invalid observation options");
- Result out{envelope(L"")};auto& r=out.report;auto started=std::chrono::steady_clock::now();bool hasStatic=false;std::wstring expected;std::unique_ptr<Identity> root;
+ Result out{envelope(L"")};auto& r=out.report;auto started=std::chrono::steady_clock::now();bool hasStatic=false;std::wstring expected;std::shared_ptr<Identity> root;
  r["runtimeObservation"]=runtimeEmpty();r["staticBaseline"]=nullptr;r["analysis"]["mode"]="runtime_observation";
  try{
   if(!options.baseline.empty()){
@@ -156,7 +157,7 @@ Result observe(const ObserveOptions& options){
   if(!expected.empty()&&!samePath(expected,root->path))throw Error(7,"TARGET_IDENTITY_MISMATCH","runtimeObservation","PID executable path differs from static target");
   DWORD rootPid=root->pid;std::string rootId=root->id;r["application"]["runtimeArchitecture"]=root->arch;
   if(!hasStatic){r["application"]["path"]=utf8(root->path);r["application"]["name"]=utf8(fs::path(root->path).filename().wstring());}
-  std::map<DWORD,std::unique_ptr<Identity>> known;known.emplace(rootPid,std::move(root));bool any=false,hadPartial=false;
+  std::map<DWORD,std::shared_ptr<Identity>> known;known.emplace(rootPid,std::move(root));bool any=false,hadPartial=false;
   for(unsigned index=0;index<options.cycles;++index){
    if(index&&options.intervalMs)Sleep(options.intervalMs);
    Json cycle={{"index",index},{"startedAt",now()},{"completedAt",nullptr},{"status","complete"},{"diagnostics",Json::array()}};
@@ -183,6 +184,7 @@ Result observe(const ObserveOptions& options){
      auto& p=*known.at(row.pid);if(p.arch=="unknown")issue(r,cycle,"UNKNOWN",p.pid,p.archError);
      Json value={{"id",p.id},{"pid",p.pid},{"parentPid",row.ppid},{"parentId",parent[p.pid]},{"name",utf8(row.name)},{"path",utf8(p.path)},{"runtimeArchitecture",p.arch},{"creationTimeTicks",std::to_string(p.created)},{"cycle",index},{"observedAt",now()}};
           addFact(r,value,false);rt["processes"].push_back(value);any=true;
+     if(leases)leases->push_back({known.at(row.pid),value["evidenceId"].get<std::string>(),index});
      auto before=rt["modules"].size(),errors=cycle["diagnostics"].size();modules(p,index,r,cycle);
      std::string state="complete";
      for(size_t d=errors;d<cycle["diagnostics"].size();++d){auto code=cycle["diagnostics"][d]["code"].get<std::string>();state=code=="ACCESS_DENIED"?"access_denied":code=="PROCESS_EXITED"?"process_exited":"partial";}
@@ -212,6 +214,21 @@ Result observe(const ObserveOptions& options){
  auto& limits=r["limitations"];limits.erase(std::remove(limits.begin(),limits.end(),Json("STATIC_ONLY")),limits.end());limits.push_back("RUNTIME_SNAPSHOT_NOT_API_TRACE");r["analysis"]["stageStatus"]["runtimeObservation"]=rt["status"];
  if(rt["status"]=="failed")r["analysis"]["status"]="failed";else if(rt["status"]=="partial")r["analysis"]["status"]="partial";
  r["analysis"]["durationMs"]=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started).count();return out;
+}
+Result observe(const ObserveOptions& options){return observeImpl(options,nullptr);}
+Result observeWithLeases(const ObserveOptions& options,IdentityLeases& leases){return observeImpl(options,&leases);}
+void verifyIdentityLease(const ProcessIdentityLease& lease){
+ auto wait=WaitForSingleObject(lease.handle.h,0);
+ if(wait==WAIT_OBJECT_0)throw Error(7,"PROCESS_EXITED","runtimeObservation","Retained process lease has exited");
+ if(wait!=WAIT_TIMEOUT)throw Error(7,"IDENTITY_UNVERIFIED","runtimeObservation","Retained process lease is invalid",GetLastError());
+ FILETIME created{},exit{},kernel{},user{};
+ if(!GetProcessTimes(lease.handle.h,&created,&exit,&kernel,&user))throw Error(7,"IDENTITY_UNVERIFIED","runtimeObservation","Cannot recheck retained identity",GetLastError());
+ std::wstring path(32768,L'\0');DWORD size=static_cast<DWORD>(path.size());
+ if(!QueryFullProcessImageNameW(lease.handle.h,0,path.data(),&size))throw Error(7,"IDENTITY_UNVERIFIED","runtimeObservation","Cannot recheck retained path",GetLastError());
+ path.resize(size);
+ if(ticks(created)!=lease.created||!samePath(path,lease.path)||GetProcessId(lease.handle.h)!=lease.pid||lease.id!="p:"+std::to_string(lease.pid)+":"+std::to_string(lease.created))
+  throw Error(7,"TARGET_IDENTITY_MISMATCH","runtimeObservation","Retained process identity changed");
+ if(lease.arch!="x64"&&lease.arch!="x86")throw Error(7,"ARCHITECTURE_UNSUPPORTED","runtimeObservation","Trace requires verified x64 or x86 architecture");
 }
 }
 
