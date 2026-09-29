@@ -23,7 +23,10 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("evidence", type=Path)
     parser.add_argument("--bringup-output", type=Path, help="Separate N3B build directory; fixed embedded GetLocalTime agent")
+    parser.add_argument("--handshake-fault", choices=("nonce","ticks","path","arch"), help="Internal compiled N4 negative-test seam; not a runtime script option")
     args = parser.parse_args()
+    if args.handshake_fault and not args.bringup_output:
+        raise ValueError("handshake fault is only an isolated bring-up test build")
     root = Path(__file__).resolve().parent.parent
     source, build = args.source.resolve(), args.build.resolve()
     pins = json.loads((root / "third_party/frida-policy/build-toolchain.json").read_text(encoding="utf-8-sig"))
@@ -60,12 +63,24 @@ def main():
         agent = root / "src/trace_agent_bringup.js"
         embedded = output / "trace_agent_embedded.h"
         script = agent.read_text(encoding="utf-8")
+        if args.handshake_fault:
+            faults={"nonce":"identity.nonce = '00000000000000000000000000000000';",
+                    "ticks":"identity.creationTimeTicks = uint64(identity.creationTimeTicks).add(1).toString();",
+                    "path":"identity.path = identity.path + '.identity-mismatch';",
+                    "arch":"identity.architecture = identity.architecture === 'x64' ? 'x86' : 'x64';"}
+            marker="send({kind: 'identity', identity});"
+            if script.count(marker)!=1:
+                raise ValueError("fixed handshake seam marker changed")
+            script=script.replace(marker,"// Explicit compiled TEST_SEAM: " + args.handshake_fault + "\n" + faults[args.handshake_fault] + "\n" + marker)
+        compiled_script=output / "trace_agent_compiled.js"
+        compiled_script.write_text(script,encoding="utf-8",newline="\n")
         if ')AGENT"' in script:
             raise ValueError("agent raw literal delimiter collision")
         embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource = R"AGENT(' + script +
-                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(agent) + '";\n', encoding="utf-8")
+                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(compiled_script) + '";\n', encoding="utf-8")
         command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
-        inputs += [agent, root / "src/trace_worker_bringup.h", embedded,
+        inputs += [agent, compiled_script,root / "src/trace_worker_bringup.h", embedded,
+                   root / "src/trace_identity_handshake.h",root / "src/trace_backend.h",
                    root / "third_party/frida-policy/build-toolchain.json"]
     record = {"command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],
               "environment": {k: environment.get(k) for k in ("PATH", "INCLUDE", "LIB", "LIBPATH")}}

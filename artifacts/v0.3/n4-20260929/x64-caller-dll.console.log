@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "kind": "REAL_OS_CONTROLLED_FIXTURE",
+  "startedAt": "2026-09-29T17:01:57+0800",
+  "host": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\host-02\\trace-bringup-host.exe",
+    "sha256": "b28b842a5fc1887505ed00a2b7282fd0f1f5bafb227b73e9f3374b8028fe9b5e"
+  },
+  "worker": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\worker\\analyzer-trace-worker.exe",
+    "sha256": "677caf68418cd9e7521df206797c66f9c93842f8d2bbb7a0f1cba2aa071079db"
+  },
+  "fixture": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+    "sha256": "10fe01f4b51ccb3acf14174c101752fad2c153fef5ef7835d329b54aa18436fa"
+  },
+  "gateSha256": "0a085414f123dc4166b1e3c5b1694f2c7d5bde4fafda24087484012898bd24f2",
+  "ready": {
+    "architecture": "x64",
+    "creationTimeTicks": "134351461171531943",
+    "kind": "ready",
+    "oracle": "owned-source GetLocalTime once per GO",
+    "parentPid": 37376,
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+    "pid": 40812
+  },
+  "oracle": {
+    "api": "GetLocalTime",
+    "day": 29,
+    "expectedCaller": "trace_caller.dll",
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 9,
+    "pid": 40812,
+    "tid": 29436,
+    "totalCalls": 1,
+    "year": 2026
+  },
+  "heartbeatBefore": {
+    "kind": "heartbeat",
+    "totalCalls": 0,
+    "value": 0
+  },
+  "heartbeatAfter": {
+    "kind": "heartbeat",
+    "totalCalls": 1,
+    "value": 53
+  },
+  "postDetachCall": {
+    "api": "GetLocalTime",
+    "day": 29,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 9,
+    "pid": 40812,
+    "tid": 29436,
+    "totalCalls": 2,
+    "year": 2026
+  },
+  "targetExitCode": 0,
+  "finalTargetExitCode": 0
+}

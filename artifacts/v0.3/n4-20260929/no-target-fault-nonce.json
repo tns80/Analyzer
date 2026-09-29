@@ -1,0 +1,112 @@
+{
+  "kind": "REAL_OS_OWN_WORKER_NO_TARGET",
+  "binary": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\worker-fault-nonce\\analyzer-trace-worker.exe",
+  "sha256": "f7a878429f09b714767f53d5a703edb7342db166e6d2ab92a415987e80e8c0ce",
+  "results": [
+    {
+      "case": "describe-stop",
+      "status": "PASS",
+      "exitCode": 0,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "10aed165365366f96b3eceb5bfa46f2486618c2ade584fa29793ffb0d66dc4cd",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N3B",
+            "version": "17.18.0"
+          },
+          "nonce": "eb3f20b83aeac50c4f7fe4956ca175b5",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        },
+        {
+          "batchSequence": 2,
+          "body": {
+            "cleanupStatus": "complete",
+            "reasonCode": "TRACE_CANCELLED"
+          },
+          "nonce": "eb3f20b83aeac50c4f7fe4956ca175b5",
+          "opcode": "sessionStopped",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ]
+    },
+    {
+      "case": "wrong-nonce",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "first-sequence-gap",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "unknown-opcode",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "duplicate-key",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "duplicate-sequence",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "10aed165365366f96b3eceb5bfa46f2486618c2ade584fa29793ffb0d66dc4cd",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N3B",
+            "version": "17.18.0"
+          },
+          "nonce": "178f846c6371d79884dc13447c3454cd",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ]
+    },
+    {
+      "case": "start-without-identity-rejected",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "10aed165365366f96b3eceb5bfa46f2486618c2ade584fa29793ffb0d66dc4cd",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N3B",
+            "version": "17.18.0"
+          },
+          "nonce": "bb8463b331f598a791d8bb15578bf719",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ]
+    }
+  ],
+  "limitations": "Not Frida attach, target safety, PB-003+, or full TR-035 acceptance."
+}

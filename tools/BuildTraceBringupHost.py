@@ -33,7 +33,7 @@ def main():
     command = [str(compiler), "/nologo", "/std:c++20", "/O2", "/MD", "/EHsc", "/utf-8", "/W4",
                "/DNDEBUG", "/DUNICODE", "/D_UNICODE", "/DNOMINMAX", "/DWIN32_LEAN_AND_MEAN",
                "/I" + str(root / "src"), "/I" + str(root / "third_party"), str(source), str(core),
-               "bcrypt.lib", "version.lib", "/Fe:" + str(binary), "/Fo:" + str(output / "trace_bringup_host.obj"),
+               "bcrypt.lib", "version.lib", "psapi.lib", "/Fe:" + str(binary), "/Fo:" + str(output / "trace_bringup_host.obj"),
                "/link", "/DYNAMICBASE", "/NXCOMPAT", "/MAP:" + str(output / "trace-bringup-host.map")]
     inputs = [source, core, compiler, Path(__file__), args.worker_build,
               root / "src/runtime.h", root / "src/process_identity.h", root / "src/trace_backend.h", root / "src/trace_model.h"]

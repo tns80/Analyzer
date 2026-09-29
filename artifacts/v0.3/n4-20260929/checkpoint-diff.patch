@@ -1,0 +1,426 @@
+diff --git a/V0.3_IMPLEMENTATION_STATUS.md b/V0.3_IMPLEMENTATION_STATUS.md
+index 5f2cc4b..b79b519 100644
+--- a/V0.3_IMPLEMENTATION_STATUS.md
++++ b/V0.3_IMPLEMENTATION_STATUS.md
+@@ -6,7 +6,7 @@ Specification checkpoint: `5bd92d3` (`Finalize V0.3 S1.2 specification`), pushed
+ 
+ ## Current package
+ 
+-V03-N2 normalized abstraction: **PASS** (`41cf079`). V03-N3A dependency/source/policy build gate: **PASS** (`fbf7907`), PB-002 **PASS** for its exact audited build manifest. V03-N3B minimal real attach PoC: **PASS**, including actual x64/x86 link, same lease, denial, survival and paired timing baseline. Next package: V03-N4 bring-up closure and threshold freeze. Earlier partial/BLOCKED recovery records below are historical and superseded by the final N3B result. Full profile, final performance acceptance and V0.3 completion are not claimed.
++V03-N2 normalized abstraction: **PASS** (`41cf079`). V03-N3A dependency/source/policy build gate: **PASS** (`fbf7907`), PB-002 **PASS** for its exact audited build manifest. V03-N3B minimal real attach PoC: **PASS** (`be37b35`, pushed), including actual x64/x86 link, same lease, denial, survival and paired timing baseline. V03-N4: PB minimal functional closure **PASS**, threshold freeze **BLOCKED** by measured cold-start handle growth +8 versus provisional ≤2. Current recovery entry is the N4 result/review at the end of this file. Full N4 expansion, N5, final performance acceptance and V0.3 completion are not claimed.
+ 
+ ## Required existing-core seam, recorded before editing
+ 
+@@ -109,3 +109,18 @@ The timing fixture adds only a fixed `b` oracle command. Both new x64/x86 binari
+ A wrapper command after the two successful no-attach fixture checks incorrectly tested a stale PowerShell LASTEXITCODE. Its false wrapper failure and correction are recorded under `timing-fixture-build/wrapper-check-correction.txt`; the saved two actual oracle results were verified, not rerun or relabeled. No remaining demonstrated N3B product FAIL, safety failure or BLOCKED. No root CMake/shared product source/normalized interface change; existing N2 12/12 evidence remains valid. Generated Python bytecode is ignored without deleting unknown work.
+ 
+ PB-001/002 remain their historical PASS; PB-003/004 PASS. N3B actual portions of PB-005/007/008 PASS; PB-006 owned-DLL caller and final PB-005/007/008 closure remain N4. Threshold freeze, full profiles, high-frequency stress, commercial applications and final mandatory acceptance remain NOT_RUN. Create the N3B checkpoint, then continue N4 under the existing implementation authorization; no repeated implementation permission is needed. Do not expand to N5 until all PB and threshold freeze are complete.
++
++## N4 bring-up closure / threshold review — 2026-09-29
++
++Current [validated N4 result](artifacts/v0.3/n4-20260929/n4-result.json): **BLOCKED at threshold freeze**, not N4 COMPLETE. N3B is committed/pushed as `be37b35`; N2/N3A historical evidence remains valid and was not rerun wholesale.
++
++- Normal worker uses a private, directly tested Observer/self-handshake predicate; no new identity acquisition system. Actual unit XML has zero failures; wrong nonce/ticks/path/architecture were additionally tested on BOTH real fixture architectures using four explicitly compiled TEST_SEAM worker variants: 8/8 PASS. Each rejects before binding/event, cleans up and preserves target function/natural exit 0. Fault variants are not the normal worker.
++- Each new worker variant has 7/7 current no-target checks; source/PE/import/dependency/hash incremental gates passed before real runs. Core/helper/native Frida agents/policy patch unchanged. No full N3A rebuild or license re-audit. No root CMake, N2 shared code/interface or V0.1/V0.2 historical assets changed; their unrelated full regression was not repeated.
++- Actual x64/x86 EXE and owned-DLL caller checks: 4/4 PASS, with independent PRE-ATTACH fixture module base/SizeOfImage proving returnAddress range and RVA subtraction, path, PID/TID/count, same Observer lease, normalized binding/event, stop/detach and natural exit 0. Earlier caller checks lacking independent RVA evidence are retained but are not the final PB-006 oracle.
++- PB-001..PB-008 minimal gate now PASS using the exact historical/current component evidence. This does not pass complete TR-014/015/019/034/043/044 or any full failure/performance/profile matrix. Normalized registration/order/dedup/receivedAt code remains the tested N2 implementation; its evidence is reused, full N4 expansion still waits for freeze.
++- `x64-resources-02` and `x86-resources-02`: 20 sequential minimal sessions in the same host/target per architecture, each with same-binary Observer-only control. Actual execution, all events/cleanup and target natural exit PASS. Both cold handle counts 56→64 (+8) exceed provisional ≤2: **budget FAIL**, never masked by execution PASS. Private Bytes below provisional budgets, no handle growth after first cycle. Measurements are estimates with sampling limitations, not final TR-046 PASS.
++- No-attach controls reproduced +5 for Observer/input processing and +8 for worker describe/stop. Isolated own-handle diagnostic found 3 EtwRegistration, 2 Key, 2 File, 1 WaitCompletionPacket persistent additions, stable after second call, no Process/Job/Thread additions. This supports startup initialization, but exact ownership is not proved. No unknown handle was closed to force a smaller count. Diagnostic include-path compile failure is retained; corrected build succeeded.
++
++Stop/remaining gate: [concrete threshold review](artifacts/v0.3/n4-20260929/threshold-freeze-review.md). S1.2 §8.1 explicitly requires user review for a relaxed bound. The proposed dual-cap method (cold ≤10; exactly one warmup then 20 measured cycles ≤2; no linear growth) is **NOT APPROVED / NOT APPLIED**. Other numbers remain unchanged. No actual `threshold-freeze.md` is produced, N5/full profile/commercial apps remain NOT_RUN. Do not silently change the denominator, discard cold-start data or claim N4/V0.3 complete.
++
++Minimum resume condition: review the concrete measurement proposal or retain the original cold ≤2 and continue root-cause work. If an adjusted method is approved, execute new dual-architecture 21-cycle evidence and current-binary timing measurements; existing 20-cycle runs are not sufficient. Freeze only after those actual results satisfy the approved method. Technical specification version stays V03-S1.2; no S1.3 or expanded product scope.
+diff --git a/src/trace_worker_bringup.h b/src/trace_worker_bringup.h
+index cda7c81..25d1a10 100644
+--- a/src/trace_worker_bringup.h
++++ b/src/trace_worker_bringup.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ // Private fixed-profile N3B engine. Never crosses ITraceBackend's value boundary.
+ #include "trace_agent_embedded.h"
++#include "trace_identity_handshake.h"
+ #include <chrono>
+ #include <condition_variable>
+ #include <deque>
+@@ -70,9 +71,13 @@ public:
+             const auto kind = p.at("kind").get<std::string>();
+             if (kind == "identity" && state_ == State::handshake) {
+                 const auto& i = p.at("identity");
+-                if (i.at("pid") != target_.at("pid") || i.at("creationTimeTicks") != target_.at("creationTimeTicks") ||
+-                    i.at("architecture") != target_.at("runtimeArchitecture") || i.at("nonce") != nonce_ ||
+-                    !samePath(i.at("path").get<std::string>(), target_.at("path").get<std::string>())) {
++                const analyzer::trace::TargetIdentity expected{target_.at("processId").get<std::string>(),target_.at("pid").get<std::uint32_t>(),
++                    target_.at("creationTimeTicks").get<std::string>(),target_.at("path").get<std::string>(),
++                    target_.at("runtimeArchitecture")=="x64"?analyzer::trace::Architecture::x64:analyzer::trace::Architecture::x86,
++                    target_.at("processEvidenceId").get<std::string>()};
++                const analyzer::trace::AgentSelfIdentity self{i.at("pid").get<std::uint32_t>(),i.at("creationTimeTicks").get<std::string>(),
++                    i.at("path").get<std::string>(),i.at("architecture").get<std::string>(),i.at("nonce").get<std::string>()};
++                if (!analyzer::trace::matchesAgentIdentity(expected,nonce_,self)) {
+                     fail("TARGET_IDENTITY_MISMATCH", "identity", "agent self identity differs from Observer lease"); break;
+                 }
+                 state_ = State::resolving;
+@@ -117,17 +122,6 @@ private:
+     bool initialized_ = false, failed_ = false, overflow_ = false;
+     std::mutex mutex_;
+     std::deque<Json> messages_;
+-    static std::wstring wide(const std::string& s) {
+-        const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), static_cast<int>(s.size()), nullptr, 0);
+-        if (!n) throw std::runtime_error("PROTOCOL_ERROR");
+-        std::wstring out(n, L'\0');
+-        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), static_cast<int>(s.size()), out.data(), n);
+-        return out;
+-    }
+-    static bool samePath(const std::string& a, const std::string& b) {
+-        const auto x = wide(a), y = wide(b);
+-        return CompareStringOrdinal(x.c_str(), static_cast<int>(x.size()), y.c_str(), static_cast<int>(y.size()), TRUE) == CSTR_EQUAL;
+-    }
+     // Cancellation bounds each blocking C API operation. The parent additionally
+     // has a wall-clock watchdog and owns the worker Job, never the target process.
+     template<class F> static auto bounded(unsigned ms, F operation) {
+diff --git a/tests/fixture-project/CMakeLists.txt b/tests/fixture-project/CMakeLists.txt
+index 7c0addf..d005fce 100644
+--- a/tests/fixture-project/CMakeLists.txt
++++ b/tests/fixture-project/CMakeLists.txt
+@@ -18,3 +18,12 @@ add_executable(trace_fixture ../trace_fixture.cpp)
+ target_include_directories(trace_fixture PRIVATE ../../third_party)
+ target_compile_definitions(trace_fixture PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+ target_compile_options(trace_fixture PRIVATE /W4 /utf-8)
++
++option(ANALYZER_CALLER_FIXTURE "Build the owned N4 immediate-caller DLL fixture" OFF)
++if(ANALYZER_CALLER_FIXTURE)
++ add_library(trace_caller SHARED ../trace_caller.cpp)
++ target_compile_definitions(trace_caller PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
++ target_compile_options(trace_caller PRIVATE /W4 /utf-8)
++ target_compile_definitions(trace_fixture PRIVATE ANALYZER_CALLER_FIXTURE)
++ target_link_libraries(trace_fixture PRIVATE trace_caller)
++endif()
+diff --git a/tests/trace_bringup.py b/tests/trace_bringup.py
+index 6d3dea5..28386c9 100644
+--- a/tests/trace_bringup.py
++++ b/tests/trace_bringup.py
+@@ -41,6 +41,7 @@ def main():
+     parser.add_argument("output", type=Path)
+     parser.add_argument("--idle-before-call", type=float, default=0.0,
+                         help="0..2.5 seconds of idle recording to exercise the independent lease heartbeat")
++    parser.add_argument("--caller", choices=("exe","dll"),default="exe")
+     args = parser.parse_args()
+     if not 0 <= args.idle_before_call <= 2.5:
+         raise ValueError("idle bring-up interval must remain within the five-second budget")
+@@ -93,7 +94,7 @@ def main():
+                 result["heartbeatDuringRecording"] = during
+                 if during["value"] <= before["value"]:
+                     raise RuntimeError("target heartbeat stalled during idle recording")
+-            oracle = command("g")
++            oracle = command("d" if args.caller=="dll" else "g")
+             result["oracle"] = oracle
+             detached = line(host_messages, host_log)
+             if detached != {"kind": "detached", "status": "PASS"} or driver.wait(timeout=5) != 0:
+@@ -103,9 +104,17 @@ def main():
+             identity = session["identity"]
+             if (session["status"] != "PASS" or len(session["events"]) != 1 or event["pid"] != oracle["pid"] or
+                 event["tid"] != oracle["tid"] or event["api"] != "GetLocalTime" or oracle["expectedCount"] != 1 or
+-                event["callerModulePath"].lower() != str(fixture).lower() or identity["creationTimeTicks"] != ready["creationTimeTicks"] or
++                event["callerModulePath"].lower() != str(fixture.with_name("trace_caller.dll") if args.caller=="dll" else fixture).lower() or identity["creationTimeTicks"] != ready["creationTimeTicks"] or
+                 identity["runtimeArchitecture"] != ready["architecture"] or event["processEvidenceId"] != identity["processEvidenceId"]):
+                 raise RuntimeError("independent fixture/event/Observer oracle mismatch")
++            if "callerModules" in ready:
++                module_name="trace_caller.dll" if args.caller=="dll" else "trace_fixture.exe"
++                module=ready["callerModules"][module_name]
++                base,address,rva=int(module["base"],16),int(event["callerAddress"],16),int(event["callerRva"],16)
++                if event["callerModule"].lower()!=module_name or not base<=address<base+module["size"] or rva!=address-base:
++                    raise RuntimeError("independent pre-attach module base/size/RVA mismatch")
++                result["callerRvaOracle"]={"module":module_name,"base":module["base"],"size":module["size"],
++                    "returnAddress":event["callerAddress"],"rva":event["callerRva"],"status":"PASS"}
+             time.sleep(0.1)
+             after = command("h")
+             result["heartbeatBefore"], result["heartbeatAfter"] = before, after
+diff --git a/tests/trace_bringup_host.cpp b/tests/trace_bringup_host.cpp
+index 9d413bb..6394bd2 100644
+--- a/tests/trace_bringup_host.cpp
++++ b/tests/trace_bringup_host.cpp
+@@ -3,6 +3,7 @@
+ #include "runtime.h"
+ #include "trace_model.h"
+ #include <bcrypt.h>
++#include <psapi.h>
+ #include <array>
+ #include <chrono>
+ #include <filesystem>
+@@ -32,6 +33,13 @@ void save(const std::filesystem::path& path, const Json& value) {
+     std::ofstream out(path, std::ios::binary);
+     out << value.dump(2) << '\n'; check(bool(out), "evidence write failed");
+ }
++Json resources(HANDLE process) {
++    PROCESS_MEMORY_COUNTERS_EX counters{};counters.cb=sizeof(counters);
++    DWORD handles=0;
++    check(GetProcessMemoryInfo(process,reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters),sizeof(counters)),"Private Bytes query");
++    check(GetProcessHandleCount(process,&handles),"handle count query");
++    return {{"privateBytes",counters.PrivateUsage},{"handles",handles}};
++}
+ std::optional<std::string> opt(const Json& value) {
+     return value.is_null() ? std::nullopt : std::optional(value.get<std::string>());
+ }
+@@ -42,6 +50,7 @@ public:
+     std::uint64_t incoming = 0, outgoing = 0;
+     std::ofstream log;
+     Clock::time_point leaseSent = Clock::now();
++    std::uint64_t peakHostPrivateBytes=0,peakWorkerPrivateBytes=0,memorySamples=0,unavailableMemorySamples=0;
+     Worker(const std::wstring& binary, std::string s, std::string n, const std::filesystem::path& evidence)
+         : session(std::move(s)), nonce(std::move(n)), log(evidence / "wire.jsonl", std::ios::binary) {
+         SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
+@@ -115,6 +124,14 @@ private:
+     void read(void* buffer, DWORD size, Clock::time_point deadline) {
+         auto* p = static_cast<char*>(buffer);
+         while (size) {
++            if (WaitForSingleObject(process.h,0)==WAIT_TIMEOUT) {
++                try {
++                    const auto hostBytes=resources(GetCurrentProcess()).at("privateBytes").get<std::uint64_t>();
++                    const auto workerBytes=resources(process.h).at("privateBytes").get<std::uint64_t>();
++                    peakHostPrivateBytes=(std::max)(peakHostPrivateBytes,hostBytes);
++                    peakWorkerPrivateBytes=(std::max)(peakWorkerPrivateBytes,workerBytes);++memorySamples;
++                } catch(...) { ++unavailableMemorySamples; } // Process may exit between wait and sampling; never affect its cleanup.
++            }
+             check(Clock::now()<deadline, "worker response timeout");
+             DWORD available=0; check(PeekNamedPipe(input.h,nullptr,0,nullptr,&available,nullptr), "IPC read closed");
+             if (!available) {
+@@ -143,13 +160,14 @@ TraceFailure failure(const Json& body) {
+     error.processId=body.at("processId").get<std::string>();error.message=body.at("message").get<std::string>();return error;
+ }
+ }
+-int wmain(int argc, wchar_t** argv) {
++int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bool observationOnly=false,bool inputsOnly=false,bool workerOnly=false) {
+     // PID, exact fixture path, worker, evidence; only tests invoke this binary.
+     if (argc != 5 && !(argc == 6 && std::wstring(argv[5]) == L"--fixed-timing-17")) return 2;
+     const std::size_t expectedEvents=argc==6?17u:1u; // One measured-path warmup plus fixed 16-call loop.
+-    const std::filesystem::path evidence(argv[4]); std::filesystem::create_directories(evidence);
++    std::filesystem::create_directories(evidence);
+     Json result{{"kind","REAL_OS_CONTROLLED_FIXTURE"},{"status","FAIL"},{"realAttach","NOT_RUN"}};
+     try {
++        result["resourceStages"]["entry"]=resources(GetCurrentProcess());
+         check(std::filesystem::path(argv[2]).filename()==L"trace_fixture.exe", "owned fixture required");
+         ObserveOptions options; options.pid=static_cast<DWORD>(std::stoul(argv[1])); options.cycles=1; options.intervalMs=0;
+         IdentityLeases leases;
+@@ -160,20 +178,40 @@ int wmain(int argc, wchar_t** argv) {
+         check(CompareStringOrdinal(retained->path.c_str(),-1,argv[2],-1,TRUE)==CSTR_EQUAL, "TARGET_IDENTITY_MISMATCH fixture path");
+         check(retained->arch=="x64" || retained->arch=="x86", "ARCHITECTURE_UNSUPPORTED");
+         verifyIdentityLease(*retained);
++        result["resourceStages"]["afterObserver"]=resources(GetCurrentProcess());
+         TargetIdentity target{retained->id,retained->pid,std::to_string(retained->created),utf8(retained->path),
+             retained->arch=="x64"?Architecture::x64:Architecture::x86,selected->processEvidenceId};
+         Json targetJson{{"processId",target.processId},{"pid",target.pid},{"creationTimeTicks",target.creationTimeTicks},{"path",target.path},
+             {"runtimeArchitecture",retained->arch},{"processEvidenceId",target.processEvidenceId}};
+         result["identity"]=targetJson; result["observerCycle"]=selected->cycle;
+         result["leaseHandle"]=reinterpret_cast<std::uintptr_t>(originalHandle);
++        if(observationOnly) {
++            result["kind"]="REAL_OS_OBSERVER_ONLY_CONTROL";result["status"]="PASS";result["resources"]=resources(GetCurrentProcess());
++            save(evidence/"result.json",result);std::cout<<Json{{"kind","observed"},{"pid",target.pid}}.dump()<<std::endl;return 0;
++        }
+         result["workerSha256"]=digest(argv[3]);
++        result["resourceStages"]["afterDigest"]=resources(GetCurrentProcess());
+         SessionRequest request; const auto guid=randomHex();
+         request.sessionId="trace:"+guid.substr(0,8)+"-"+guid.substr(8,4)+"-"+guid.substr(12,4)+"-"+guid.substr(16,4)+"-"+guid.substr(20);
+         request.nonce=randomHex();request.rootProcessId=target.processId;request.targets={target};
++        result["resourceStages"]["afterNonce"]=resources(GetCurrentProcess());
++        if(inputsOnly) {
++            result["kind"]="REAL_OS_INPUTS_ONLY_CONTROL";result["status"]="PASS";
++            save(evidence/"result.json",result);std::cout<<Json{{"kind","observed"},{"pid",target.pid}}.dump()<<std::endl;return 0;
++        }
+         Worker worker(argv[3],request.sessionId,request.nonce,evidence);
+         worker.send("describe");auto frame=worker.receive(2000);
+         check(frame.at("opcode")=="describe" && frame.at("body").at("policyId")=="analyzer-observe-only-1", "policy descriptor");
+         const auto description=frame.at("body");
++        if(workerOnly) {
++            worker.ack();worker.send("stop");frame=worker.receive(3000);
++            check(frame.at("opcode")=="sessionStopped" && frame.at("body").at("cleanupStatus")=="complete","no-target worker cleanup");
++            check(WaitForSingleObject(worker.process.h,3000)==WAIT_OBJECT_0,"no-target worker exit");
++            DWORD code=1;check(GetExitCodeProcess(worker.process.h,&code) && code==0,"no-target worker exit status");
++            result["resourceStages"]["afterWorkerStopBeforeDestruction"]=resources(GetCurrentProcess());
++            result["kind"]="REAL_OS_NO_TARGET_WORKER_CONTROL";result["status"]="PASS";
++            save(evidence/"result.json",result);std::cout<<Json{{"kind","observed"},{"pid",target.pid}}.dump()<<std::endl;return 0;
++        }
+         BackendDescriptor descriptor{"frida",description.at("version").get<std::string>(),result.at("workerSha256").get<std::string>(),
+             "analyzer-observe-only-1","x64",{Architecture::x64},{Architecture::x64,Architecture::x86},
+             {"api_entry","caller_module","existing_targets"},description.at("agentSourceHash").get<std::string>()};
+@@ -213,7 +251,7 @@ int wmain(int argc, wchar_t** argv) {
+                 coverage.window={body.at("activeFrom").get<std::string>(),opt(body.at("activeUntil")),opt(body.at("sequenceFirst")),opt(body.at("sequenceLast")),body.at("complete").get<bool>()};
+                 coverage.status=BindingStatus::active_window;
+                 accepted(model.accept(coverage,received));worker.ack();
+-                if (!coverage.window.activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid}}.dump()<<std::endl;
++                if (!coverage.window.activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;
+                 else result["closedCoverage"]=body;
+             } else if (opcode=="eventBatch") {
+                 EventBatch batch{body.at("processId").get<std::string>(),frame.at("batchSequence").get<std::uint64_t>(),{}};
+@@ -256,6 +294,8 @@ int wmain(int argc, wchar_t** argv) {
+         verifyIdentityLease(*retained);result["sameLeaseAfterDetach"]=retained->handle.h==originalHandle;
+         result["targetAliveAfterDetach"]=WaitForSingleObject(retained->handle.h,0)==WAIT_TIMEOUT;
+         result["events"]=events;result["modelEventCount"]=model.events().size();
++        result["resourceSamples"]={{"hostPrivatePeakEstimate",worker.peakHostPrivateBytes},{"workerPrivatePeakEstimate",worker.peakWorkerPrivateBytes},
++            {"samples",worker.memorySamples},{"unavailableSamples",worker.unavailableMemorySamples},{"nominalIntervalMs",5},{"limitations","Sampled while waiting on worker pipe; not an exact continuous peak"}};
+         check(!result.contains("backendError"),"backend reported failure");
+         check(exitCode==0 && model.status()==SessionStatus::complete && model.events().size()==expectedEvents && events.size()==expectedEvents,"incomplete normalized session");
+         check(result.at("targetAliveAfterDetach")==true,"target survival failed");
+@@ -266,3 +306,21 @@ int wmain(int argc, wchar_t** argv) {
+         std::cerr<<error.what()<<std::endl;return 1;
+     }
+ }
++
++int wmain(int argc,wchar_t** argv) {
++    if(argc<5)return 2;
++    const std::filesystem::path evidence(argv[4]);
++    const auto mode=argc==6?std::wstring(argv[5]):L"";
++    if(mode!=L"--cycle20" && mode!=L"--observe20" && mode!=L"--inputs20" && mode!=L"--worker20")return sessionRun(argc,argv,evidence);
++    std::filesystem::create_directories(evidence);
++    Json record{{"status","FAIL"},{"mode",utf8(mode)},{"before",resources(GetCurrentProcess())},{"cycles",Json::array()}};
++    for(unsigned cycle=1;cycle<=20;++cycle) {
++        const auto status=sessionRun(5,argv,evidence/("cycle-"+std::to_string(cycle)),mode==L"--observe20",mode==L"--inputs20",mode==L"--worker20");
++        record["cycles"].push_back({{"cycle",cycle},{"exitCode",status},{"after",resources(GetCurrentProcess())}});
++        save(evidence/"cycles.json",record);
++        if(status)return status;
++        Sleep(50);
++    }
++    record["status"]="PASS";save(evidence/"cycles.json",record);
++    std::cout<<Json{{"kind","cyclesComplete"},{"status","PASS"}}.dump()<<std::endl;return 0;
++}
+diff --git a/tests/trace_fixture.cpp b/tests/trace_fixture.cpp
+index 68c74f8..58ddb6a 100644
+--- a/tests/trace_fixture.cpp
++++ b/tests/trace_fixture.cpp
+@@ -5,11 +5,28 @@
+ #include <atomic>
+ #include <iostream>
+ #include <thread>
++#include <iomanip>
++#include <sstream>
+ using Json=nlohmann::json;
++#ifdef ANALYZER_CALLER_FIXTURE
++extern "C" __declspec(dllimport) void __cdecl TraceCaller(SYSTEMTIME*);
++#endif
+ static bool emit(const Json& value) {
+     const auto bytes=value.dump()+"\n";DWORD written=0;
+     return WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),bytes.data(),static_cast<DWORD>(bytes.size()),&written,nullptr) && written==bytes.size();
+ }
++#ifdef ANALYZER_CALLER_FIXTURE
++// Independent oracle from this fixture's own loader/PE headers, before attachment.
++static Json moduleOracle(const wchar_t* name) {
++    const auto module=GetModuleHandleW(name);
++    if(!module)throw std::runtime_error("owned caller module missing");
++    const auto base=reinterpret_cast<std::uintptr_t>(module);
++    const auto dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(module);
++    const auto nt=reinterpret_cast<const IMAGE_NT_HEADERS*>(base+dos->e_lfanew);
++    std::ostringstream address;address<<"0x"<<std::hex<<std::setw(16)<<std::setfill('0')<<base;
++    return {{"base",address.str()},{"size",nt->OptionalHeader.SizeOfImage}};
++}
++#endif
+ int main() {
+     const DWORD pid=GetCurrentProcessId();DWORD parent=0;
+     HANDLE snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
+@@ -25,8 +42,12 @@ int main() {
+     path.resize(size);int count=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,path.data(),static_cast<int>(size),nullptr,0,nullptr,nullptr);
+     if (!count) return 5;
+     std::string utf8(static_cast<std::size_t>(count),'\0');WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,path.data(),static_cast<int>(size),utf8.data(),count,nullptr,nullptr);
+-    if (!emit({{"kind","ready"},{"pid",pid},{"parentPid",parent},{"creationTimeTicks",std::to_string(ticks)},
+-        {"path",utf8},{"architecture",sizeof(void*)==8?"x64":"x86"},{"oracle","owned-source GetLocalTime once per GO"}})) return 6;
++    Json ready{{"kind","ready"},{"pid",pid},{"parentPid",parent},{"creationTimeTicks",std::to_string(ticks)},
++        {"path",utf8},{"architecture",sizeof(void*)==8?"x64":"x86"},{"oracle","owned-source GetLocalTime once per GO"}};
++#ifdef ANALYZER_CALLER_FIXTURE
++    ready["callerModules"]={{"trace_fixture.exe",moduleOracle(nullptr)},{"trace_caller.dll",moduleOracle(L"trace_caller.dll")}};
++#endif
++    if (!emit(ready)) return 6;
+     std::atomic<bool> quit=false;std::atomic<unsigned> heartbeat=0;
+     std::thread beat([&]{while (!quit) {++heartbeat;Sleep(10);}});
+     unsigned calls=0;char command=0;bool okay=true;
+@@ -35,7 +56,16 @@ int main() {
+             SYSTEMTIME local{};GetLocalTime(&local);++calls;
+             okay=emit({{"kind","call"},{"api","GetLocalTime"},{"pid",pid},{"tid",GetCurrentThreadId()},
+                 {"expectedCount",1},{"totalCalls",calls},{"year",local.wYear},{"month",local.wMonth},{"day",local.wDay}});
+-        } else if (command=='b') {
++        }
++#ifdef ANALYZER_CALLER_FIXTURE
++        else if (command=='d') {
++            SYSTEMTIME local{};TraceCaller(&local);++calls;
++            okay=emit({{"kind","call"},{"api","GetLocalTime"},{"pid",pid},{"tid",GetCurrentThreadId()},
++                {"expectedCount",1},{"totalCalls",calls},{"expectedCaller","trace_caller.dll"},
++                {"year",local.wYear},{"month",local.wMonth},{"day",local.wDay}});
++        }
++#endif
++        else if (command=='b') {
+             // Low-volume N3B/N4 timing loop: fixed 16 calls, no stress/profile expansion.
+             LARGE_INTEGER frequency{},begin{},end{};
+             if (!QueryPerformanceFrequency(&frequency) || !QueryPerformanceCounter(&begin)) {okay=false;break;}
+diff --git a/tools/AuditTraceBringup.py b/tools/AuditTraceBringup.py
+index 99ec39b..1f6d5de 100644
+--- a/tools/AuditTraceBringup.py
++++ b/tools/AuditTraceBringup.py
+@@ -19,6 +19,7 @@ def main():
+     parser.add_argument("host_build", type=Path)
+     parser.add_argument("no_target", type=Path)
+     parser.add_argument("--fixture-manifest", type=Path)
++    parser.add_argument("--n4",action="store_true")
+     args = parser.parse_args()
+     root = Path(__file__).resolve().parent.parent
+     evidence = args.evidence.resolve()
+@@ -99,6 +100,9 @@ def main():
+             add(path)
+         if args.fixture_manifest:
+             add(root / "tests/trace_benchmark.py")
++        if args.n4:
++            for name in ("tests/trace_handshake_real.py","tests/trace_resources.py","tests/trace_caller.cpp","tests/trace_handshake_tests.cpp"):
++                add(root/name)
+         result["sourceAudit"] = str(evidence / "incremental-policy-audit.md")
+         result["status"] = "PASS"
+     except Exception as error:
+diff --git a/tools/BuildFridaWorker.py b/tools/BuildFridaWorker.py
+index 71b4afc..42fa5c9 100644
+--- a/tools/BuildFridaWorker.py
++++ b/tools/BuildFridaWorker.py
+@@ -23,7 +23,10 @@ def main():
+     parser.add_argument("build", type=Path)
+     parser.add_argument("evidence", type=Path)
+     parser.add_argument("--bringup-output", type=Path, help="Separate N3B build directory; fixed embedded GetLocalTime agent")
++    parser.add_argument("--handshake-fault", choices=("nonce","ticks","path","arch"), help="Internal compiled N4 negative-test seam; not a runtime script option")
+     args = parser.parse_args()
++    if args.handshake_fault and not args.bringup_output:
++        raise ValueError("handshake fault is only an isolated bring-up test build")
+     root = Path(__file__).resolve().parent.parent
+     source, build = args.source.resolve(), args.build.resolve()
+     pins = json.loads((root / "third_party/frida-policy/build-toolchain.json").read_text(encoding="utf-8-sig"))
+@@ -60,12 +63,24 @@ def main():
+         agent = root / "src/trace_agent_bringup.js"
+         embedded = output / "trace_agent_embedded.h"
+         script = agent.read_text(encoding="utf-8")
++        if args.handshake_fault:
++            faults={"nonce":"identity.nonce = '00000000000000000000000000000000';",
++                    "ticks":"identity.creationTimeTicks = uint64(identity.creationTimeTicks).add(1).toString();",
++                    "path":"identity.path = identity.path + '.identity-mismatch';",
++                    "arch":"identity.architecture = identity.architecture === 'x64' ? 'x86' : 'x64';"}
++            marker="send({kind: 'identity', identity});"
++            if script.count(marker)!=1:
++                raise ValueError("fixed handshake seam marker changed")
++            script=script.replace(marker,"// Explicit compiled TEST_SEAM: " + args.handshake_fault + "\n" + faults[args.handshake_fault] + "\n" + marker)
++        compiled_script=output / "trace_agent_compiled.js"
++        compiled_script.write_text(script,encoding="utf-8",newline="\n")
+         if ')AGENT"' in script:
+             raise ValueError("agent raw literal delimiter collision")
+         embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource = R"AGENT(' + script +
+-                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(agent) + '";\n', encoding="utf-8")
++                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(compiled_script) + '";\n', encoding="utf-8")
+         command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
+-        inputs += [agent, root / "src/trace_worker_bringup.h", embedded,
++        inputs += [agent, compiled_script,root / "src/trace_worker_bringup.h", embedded,
++                   root / "src/trace_identity_handshake.h",root / "src/trace_backend.h",
+                    root / "third_party/frida-policy/build-toolchain.json"]
+     record = {"command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],
+               "environment": {k: environment.get(k) for k in ("PATH", "INCLUDE", "LIB", "LIBPATH")}}
+diff --git a/tools/BuildTraceBringupHost.py b/tools/BuildTraceBringupHost.py
+index 9404b31..42d6298 100644
+--- a/tools/BuildTraceBringupHost.py
++++ b/tools/BuildTraceBringupHost.py
+@@ -33,7 +33,7 @@ def main():
+     command = [str(compiler), "/nologo", "/std:c++20", "/O2", "/MD", "/EHsc", "/utf-8", "/W4",
+                "/DNDEBUG", "/DUNICODE", "/D_UNICODE", "/DNOMINMAX", "/DWIN32_LEAN_AND_MEAN",
+                "/I" + str(root / "src"), "/I" + str(root / "third_party"), str(source), str(core),
+-               "bcrypt.lib", "version.lib", "/Fe:" + str(binary), "/Fo:" + str(output / "trace_bringup_host.obj"),
++               "bcrypt.lib", "version.lib", "psapi.lib", "/Fe:" + str(binary), "/Fo:" + str(output / "trace_bringup_host.obj"),
+                "/link", "/DYNAMICBASE", "/NXCOMPAT", "/MAP:" + str(output / "trace-bringup-host.map")]
+     inputs = [source, core, compiler, Path(__file__), args.worker_build,
+               root / "src/runtime.h", root / "src/process_identity.h", root / "src/trace_backend.h", root / "src/trace_model.h"]

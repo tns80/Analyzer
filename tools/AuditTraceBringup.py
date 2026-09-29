@@ -19,6 +19,7 @@ def main():
     parser.add_argument("host_build", type=Path)
     parser.add_argument("no_target", type=Path)
     parser.add_argument("--fixture-manifest", type=Path)
+    parser.add_argument("--n4",action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     evidence = args.evidence.resolve()
@@ -99,6 +100,9 @@ def main():
             add(path)
         if args.fixture_manifest:
             add(root / "tests/trace_benchmark.py")
+        if args.n4:
+            for name in ("tests/trace_handshake_real.py","tests/trace_resources.py","tests/trace_caller.cpp","tests/trace_handshake_tests.cpp"):
+                add(root/name)
         result["sourceAudit"] = str(evidence / "incremental-policy-audit.md")
         result["status"] = "PASS"
     except Exception as error:

@@ -41,6 +41,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--idle-before-call", type=float, default=0.0,
                         help="0..2.5 seconds of idle recording to exercise the independent lease heartbeat")
+    parser.add_argument("--caller", choices=("exe","dll"),default="exe")
     args = parser.parse_args()
     if not 0 <= args.idle_before_call <= 2.5:
         raise ValueError("idle bring-up interval must remain within the five-second budget")
@@ -93,7 +94,7 @@ def main():
                 result["heartbeatDuringRecording"] = during
                 if during["value"] <= before["value"]:
                     raise RuntimeError("target heartbeat stalled during idle recording")
-            oracle = command("g")
+            oracle = command("d" if args.caller=="dll" else "g")
             result["oracle"] = oracle
             detached = line(host_messages, host_log)
             if detached != {"kind": "detached", "status": "PASS"} or driver.wait(timeout=5) != 0:
@@ -103,9 +104,17 @@ def main():
             identity = session["identity"]
             if (session["status"] != "PASS" or len(session["events"]) != 1 or event["pid"] != oracle["pid"] or
                 event["tid"] != oracle["tid"] or event["api"] != "GetLocalTime" or oracle["expectedCount"] != 1 or
-                event["callerModulePath"].lower() != str(fixture).lower() or identity["creationTimeTicks"] != ready["creationTimeTicks"] or
+                event["callerModulePath"].lower() != str(fixture.with_name("trace_caller.dll") if args.caller=="dll" else fixture).lower() or identity["creationTimeTicks"] != ready["creationTimeTicks"] or
                 identity["runtimeArchitecture"] != ready["architecture"] or event["processEvidenceId"] != identity["processEvidenceId"]):
                 raise RuntimeError("independent fixture/event/Observer oracle mismatch")
+            if "callerModules" in ready:
+                module_name="trace_caller.dll" if args.caller=="dll" else "trace_fixture.exe"
+                module=ready["callerModules"][module_name]
+                base,address,rva=int(module["base"],16),int(event["callerAddress"],16),int(event["callerRva"],16)
+                if event["callerModule"].lower()!=module_name or not base<=address<base+module["size"] or rva!=address-base:
+                    raise RuntimeError("independent pre-attach module base/size/RVA mismatch")
+                result["callerRvaOracle"]={"module":module_name,"base":module["base"],"size":module["size"],
+                    "returnAddress":event["callerAddress"],"rva":event["callerRva"],"status":"PASS"}
             time.sleep(0.1)
             after = command("h")
             result["heartbeatBefore"], result["heartbeatAfter"] = before, after

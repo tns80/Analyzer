@@ -3,6 +3,7 @@
 #include "runtime.h"
 #include "trace_model.h"
 #include <bcrypt.h>
+#include <psapi.h>
 #include <array>
 #include <chrono>
 #include <filesystem>
@@ -32,6 +33,13 @@ void save(const std::filesystem::path& path, const Json& value) {
     std::ofstream out(path, std::ios::binary);
     out << value.dump(2) << '\n'; check(bool(out), "evidence write failed");
 }
+Json resources(HANDLE process) {
+    PROCESS_MEMORY_COUNTERS_EX counters{};counters.cb=sizeof(counters);
+    DWORD handles=0;
+    check(GetProcessMemoryInfo(process,reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&counters),sizeof(counters)),"Private Bytes query");
+    check(GetProcessHandleCount(process,&handles),"handle count query");
+    return {{"privateBytes",counters.PrivateUsage},{"handles",handles}};
+}
 std::optional<std::string> opt(const Json& value) {
     return value.is_null() ? std::nullopt : std::optional(value.get<std::string>());
 }
@@ -42,6 +50,7 @@ public:
     std::uint64_t incoming = 0, outgoing = 0;
     std::ofstream log;
     Clock::time_point leaseSent = Clock::now();
+    std::uint64_t peakHostPrivateBytes=0,peakWorkerPrivateBytes=0,memorySamples=0,unavailableMemorySamples=0;
     Worker(const std::wstring& binary, std::string s, std::string n, const std::filesystem::path& evidence)
         : session(std::move(s)), nonce(std::move(n)), log(evidence / "wire.jsonl", std::ios::binary) {
         SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
@@ -115,6 +124,14 @@ private:
     void read(void* buffer, DWORD size, Clock::time_point deadline) {
         auto* p = static_cast<char*>(buffer);
         while (size) {
+            if (WaitForSingleObject(process.h,0)==WAIT_TIMEOUT) {
+                try {
+                    const auto hostBytes=resources(GetCurrentProcess()).at("privateBytes").get<std::uint64_t>();
+                    const auto workerBytes=resources(process.h).at("privateBytes").get<std::uint64_t>();
+                    peakHostPrivateBytes=(std::max)(peakHostPrivateBytes,hostBytes);
+                    peakWorkerPrivateBytes=(std::max)(peakWorkerPrivateBytes,workerBytes);++memorySamples;
+                } catch(...) { ++unavailableMemorySamples; } // Process may exit between wait and sampling; never affect its cleanup.
+            }
             check(Clock::now()<deadline, "worker response timeout");
             DWORD available=0; check(PeekNamedPipe(input.h,nullptr,0,nullptr,&available,nullptr), "IPC read closed");
             if (!available) {
@@ -143,13 +160,14 @@ TraceFailure failure(const Json& body) {
     error.processId=body.at("processId").get<std::string>();error.message=body.at("message").get<std::string>();return error;
 }
 }
-int wmain(int argc, wchar_t** argv) {
+int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bool observationOnly=false,bool inputsOnly=false,bool workerOnly=false) {
     // PID, exact fixture path, worker, evidence; only tests invoke this binary.
     if (argc != 5 && !(argc == 6 && std::wstring(argv[5]) == L"--fixed-timing-17")) return 2;
     const std::size_t expectedEvents=argc==6?17u:1u; // One measured-path warmup plus fixed 16-call loop.
-    const std::filesystem::path evidence(argv[4]); std::filesystem::create_directories(evidence);
+    std::filesystem::create_directories(evidence);
     Json result{{"kind","REAL_OS_CONTROLLED_FIXTURE"},{"status","FAIL"},{"realAttach","NOT_RUN"}};
     try {
+        result["resourceStages"]["entry"]=resources(GetCurrentProcess());
         check(std::filesystem::path(argv[2]).filename()==L"trace_fixture.exe", "owned fixture required");
         ObserveOptions options; options.pid=static_cast<DWORD>(std::stoul(argv[1])); options.cycles=1; options.intervalMs=0;
         IdentityLeases leases;
@@ -160,20 +178,40 @@ int wmain(int argc, wchar_t** argv) {
         check(CompareStringOrdinal(retained->path.c_str(),-1,argv[2],-1,TRUE)==CSTR_EQUAL, "TARGET_IDENTITY_MISMATCH fixture path");
         check(retained->arch=="x64" || retained->arch=="x86", "ARCHITECTURE_UNSUPPORTED");
         verifyIdentityLease(*retained);
+        result["resourceStages"]["afterObserver"]=resources(GetCurrentProcess());
         TargetIdentity target{retained->id,retained->pid,std::to_string(retained->created),utf8(retained->path),
             retained->arch=="x64"?Architecture::x64:Architecture::x86,selected->processEvidenceId};
         Json targetJson{{"processId",target.processId},{"pid",target.pid},{"creationTimeTicks",target.creationTimeTicks},{"path",target.path},
             {"runtimeArchitecture",retained->arch},{"processEvidenceId",target.processEvidenceId}};
         result["identity"]=targetJson; result["observerCycle"]=selected->cycle;
         result["leaseHandle"]=reinterpret_cast<std::uintptr_t>(originalHandle);
+        if(observationOnly) {
+            result["kind"]="REAL_OS_OBSERVER_ONLY_CONTROL";result["status"]="PASS";result["resources"]=resources(GetCurrentProcess());
+            save(evidence/"result.json",result);std::cout<<Json{{"kind","observed"},{"pid",target.pid}}.dump()<<std::endl;return 0;
+        }
         result["workerSha256"]=digest(argv[3]);
+        result["resourceStages"]["afterDigest"]=resources(GetCurrentProcess());
         SessionRequest request; const auto guid=randomHex();
         request.sessionId="trace:"+guid.substr(0,8)+"-"+guid.substr(8,4)+"-"+guid.substr(12,4)+"-"+guid.substr(16,4)+"-"+guid.substr(20);
         request.nonce=randomHex();request.rootProcessId=target.processId;request.targets={target};
+        result["resourceStages"]["afterNonce"]=resources(GetCurrentProcess());
+        if(inputsOnly) {
+            result["kind"]="REAL_OS_INPUTS_ONLY_CONTROL";result["status"]="PASS";
+            save(evidence/"result.json",result);std::cout<<Json{{"kind","observed"},{"pid",target.pid}}.dump()<<std::endl;return 0;
+        }
         Worker worker(argv[3],request.sessionId,request.nonce,evidence);
         worker.send("describe");auto frame=worker.receive(2000);
         check(frame.at("opcode")=="describe" && frame.at("body").at("policyId")=="analyzer-observe-only-1", "policy descriptor");
         const auto description=frame.at("body");
+        if(workerOnly) {
+            worker.ack();worker.send("stop");frame=worker.receive(3000);
+            check(frame.at("opcode")=="sessionStopped" && frame.at("body").at("cleanupStatus")=="complete","no-target worker cleanup");
+            check(WaitForSingleObject(worker.process.h,3000)==WAIT_OBJECT_0,"no-target worker exit");
+            DWORD code=1;check(GetExitCodeProcess(worker.process.h,&code) && code==0,"no-target worker exit status");
+            result["resourceStages"]["afterWorkerStopBeforeDestruction"]=resources(GetCurrentProcess());
+            result["kind"]="REAL_OS_NO_TARGET_WORKER_CONTROL";result["status"]="PASS";
+            save(evidence/"result.json",result);std::cout<<Json{{"kind","observed"},{"pid",target.pid}}.dump()<<std::endl;return 0;
+        }
         BackendDescriptor descriptor{"frida",description.at("version").get<std::string>(),result.at("workerSha256").get<std::string>(),
             "analyzer-observe-only-1","x64",{Architecture::x64},{Architecture::x64,Architecture::x86},
             {"api_entry","caller_module","existing_targets"},description.at("agentSourceHash").get<std::string>()};
@@ -213,7 +251,7 @@ int wmain(int argc, wchar_t** argv) {
                 coverage.window={body.at("activeFrom").get<std::string>(),opt(body.at("activeUntil")),opt(body.at("sequenceFirst")),opt(body.at("sequenceLast")),body.at("complete").get<bool>()};
                 coverage.status=BindingStatus::active_window;
                 accepted(model.accept(coverage,received));worker.ack();
-                if (!coverage.window.activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid}}.dump()<<std::endl;
+                if (!coverage.window.activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;
                 else result["closedCoverage"]=body;
             } else if (opcode=="eventBatch") {
                 EventBatch batch{body.at("processId").get<std::string>(),frame.at("batchSequence").get<std::uint64_t>(),{}};
@@ -256,6 +294,8 @@ int wmain(int argc, wchar_t** argv) {
         verifyIdentityLease(*retained);result["sameLeaseAfterDetach"]=retained->handle.h==originalHandle;
         result["targetAliveAfterDetach"]=WaitForSingleObject(retained->handle.h,0)==WAIT_TIMEOUT;
         result["events"]=events;result["modelEventCount"]=model.events().size();
+        result["resourceSamples"]={{"hostPrivatePeakEstimate",worker.peakHostPrivateBytes},{"workerPrivatePeakEstimate",worker.peakWorkerPrivateBytes},
+            {"samples",worker.memorySamples},{"unavailableSamples",worker.unavailableMemorySamples},{"nominalIntervalMs",5},{"limitations","Sampled while waiting on worker pipe; not an exact continuous peak"}};
         check(!result.contains("backendError"),"backend reported failure");
         check(exitCode==0 && model.status()==SessionStatus::complete && model.events().size()==expectedEvents && events.size()==expectedEvents,"incomplete normalized session");
         check(result.at("targetAliveAfterDetach")==true,"target survival failed");
@@ -265,4 +305,22 @@ int wmain(int argc, wchar_t** argv) {
         result["error"]=error.what();save(evidence/"result.json",result);
         std::cerr<<error.what()<<std::endl;return 1;
     }
+}
+
+int wmain(int argc,wchar_t** argv) {
+    if(argc<5)return 2;
+    const std::filesystem::path evidence(argv[4]);
+    const auto mode=argc==6?std::wstring(argv[5]):L"";
+    if(mode!=L"--cycle20" && mode!=L"--observe20" && mode!=L"--inputs20" && mode!=L"--worker20")return sessionRun(argc,argv,evidence);
+    std::filesystem::create_directories(evidence);
+    Json record{{"status","FAIL"},{"mode",utf8(mode)},{"before",resources(GetCurrentProcess())},{"cycles",Json::array()}};
+    for(unsigned cycle=1;cycle<=20;++cycle) {
+        const auto status=sessionRun(5,argv,evidence/("cycle-"+std::to_string(cycle)),mode==L"--observe20",mode==L"--inputs20",mode==L"--worker20");
+        record["cycles"].push_back({{"cycle",cycle},{"exitCode",status},{"after",resources(GetCurrentProcess())}});
+        save(evidence/"cycles.json",record);
+        if(status)return status;
+        Sleep(50);
+    }
+    record["status"]="PASS";save(evidence/"cycles.json",record);
+    std::cout<<Json{{"kind","cyclesComplete"},{"status","PASS"}}.dump()<<std::endl;return 0;
 }

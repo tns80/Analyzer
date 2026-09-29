@@ -1,6 +1,7 @@
 #pragma once
 // Private fixed-profile N3B engine. Never crosses ITraceBackend's value boundary.
 #include "trace_agent_embedded.h"
+#include "trace_identity_handshake.h"
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -70,9 +71,13 @@ public:
             const auto kind = p.at("kind").get<std::string>();
             if (kind == "identity" && state_ == State::handshake) {
                 const auto& i = p.at("identity");
-                if (i.at("pid") != target_.at("pid") || i.at("creationTimeTicks") != target_.at("creationTimeTicks") ||
-                    i.at("architecture") != target_.at("runtimeArchitecture") || i.at("nonce") != nonce_ ||
-                    !samePath(i.at("path").get<std::string>(), target_.at("path").get<std::string>())) {
+                const analyzer::trace::TargetIdentity expected{target_.at("processId").get<std::string>(),target_.at("pid").get<std::uint32_t>(),
+                    target_.at("creationTimeTicks").get<std::string>(),target_.at("path").get<std::string>(),
+                    target_.at("runtimeArchitecture")=="x64"?analyzer::trace::Architecture::x64:analyzer::trace::Architecture::x86,
+                    target_.at("processEvidenceId").get<std::string>()};
+                const analyzer::trace::AgentSelfIdentity self{i.at("pid").get<std::uint32_t>(),i.at("creationTimeTicks").get<std::string>(),
+                    i.at("path").get<std::string>(),i.at("architecture").get<std::string>(),i.at("nonce").get<std::string>()};
+                if (!analyzer::trace::matchesAgentIdentity(expected,nonce_,self)) {
                     fail("TARGET_IDENTITY_MISMATCH", "identity", "agent self identity differs from Observer lease"); break;
                 }
                 state_ = State::resolving;
@@ -117,17 +122,6 @@ private:
     bool initialized_ = false, failed_ = false, overflow_ = false;
     std::mutex mutex_;
     std::deque<Json> messages_;
-    static std::wstring wide(const std::string& s) {
-        const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), static_cast<int>(s.size()), nullptr, 0);
-        if (!n) throw std::runtime_error("PROTOCOL_ERROR");
-        std::wstring out(n, L'\0');
-        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s.data(), static_cast<int>(s.size()), out.data(), n);
-        return out;
-    }
-    static bool samePath(const std::string& a, const std::string& b) {
-        const auto x = wide(a), y = wide(b);
-        return CompareStringOrdinal(x.c_str(), static_cast<int>(x.size()), y.c_str(), static_cast<int>(y.size()), TRUE) == CSTR_EQUAL;
-    }
     // Cancellation bounds each blocking C API operation. The parent additionally
     // has a wall-clock watchdog and owns the worker Job, never the target process.
     template<class F> static auto bounded(unsigned ms, F operation) {
