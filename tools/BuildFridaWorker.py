@@ -22,6 +22,7 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("build", type=Path)
     parser.add_argument("evidence", type=Path)
+    parser.add_argument("--bringup-output", type=Path, help="Separate N3B build directory; fixed embedded GetLocalTime agent")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     source, build = args.source.resolve(), args.build.resolve()
@@ -35,8 +36,10 @@ def main():
     base = dict(os.environ)
     base["PATH"] = os.pathsep.join([str(Path(pins["Python"]).parent), os.environ["SystemRoot"] + "/System32"])
     environment = machine.make_merged_environment(base)
-    output = build / "analyzer-worker"
-    output.mkdir(exist_ok=True)
+    output = args.bringup_output.resolve() if args.bringup_output else build / "analyzer-worker"
+    if args.bringup_output and (output == build / "analyzer-worker" or output == build):
+        raise ValueError("N3B must not replace N3A historical outputs")
+    output.mkdir(parents=True, exist_ok=True)
     compiler = Path(pins["MsvcDirectory"]) / "bin/Hostx64/x64/cl.exe"
     devkit = build / "src/devkit"
     json_header = root / "third_party/nlohmann/json.hpp"
@@ -53,6 +56,17 @@ def main():
                "/MAP:" + str(output / "analyzer-trace-worker.map")]
     inputs = [root / "src/trace_worker.cpp", Path(__file__), compiler, json_header,
               devkit / "frida-core.h", devkit / "frida-core.lib", build / "frida-env.dat"]
+    if args.bringup_output:
+        agent = root / "src/trace_agent_bringup.js"
+        embedded = output / "trace_agent_embedded.h"
+        script = agent.read_text(encoding="utf-8")
+        if ')AGENT"' in script:
+            raise ValueError("agent raw literal delimiter collision")
+        embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource = R"AGENT(' + script +
+                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(agent) + '";\n', encoding="utf-8")
+        command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
+        inputs += [agent, root / "src/trace_worker_bringup.h", embedded,
+                   root / "third_party/frida-policy/build-toolchain.json"]
     record = {"command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],
               "environment": {k: environment.get(k) for k in ("PATH", "INCLUDE", "LIB", "LIBPATH")}}
     args.evidence.mkdir(parents=True, exist_ok=True)

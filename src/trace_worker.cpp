@@ -78,6 +78,90 @@ bool hexNonce(std::string_view value) {
 }
 }
 
+#ifdef ANALYZER_N3B_BRINGUP
+#include "trace_worker_bringup.h"
+
+// Deliberately one unacknowledged frame (the protocol permits at most two).
+// Agent callbacks enqueue; they never wait for a pipe write or a host ACK.
+int bringup(HANDLE input, HANDLE output, const std::string& session, const std::string& nonce) {
+    using Clock = std::chrono::steady_clock;
+    std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
+    std::string pendingOpcode;
+    std::deque<std::pair<std::string, Json>> queue;
+    bool described = false;
+    auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
+    bool recording = false, stopping = false;
+    analyzer::worker::BringupEngine engine(nonce, [&](const char* opcode, Json body) {
+        if (queue.size() >= 64) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
+        if (std::string_view(opcode) == "coverage" && body.at("activeUntil").is_null()) recording = true;
+        queue.emplace_back(opcode, std::move(body));
+    });
+    for (;;) {
+        const auto now = Clock::now();
+        if (now - lastHost > std::chrono::seconds(3)) throw std::runtime_error("IPC_ERROR");
+        if (!recording && !stopping && now - started > std::chrono::seconds(10))
+            throw std::runtime_error("TRACE_TIMEOUT");
+        if (stopping && now - started > std::chrono::seconds(3))
+            throw std::runtime_error("CLEANUP_UNCONFIRMED");
+        DWORD available = 0;
+        if (!PeekNamedPipe(input, nullptr, 0, nullptr, &available, nullptr)) throw std::runtime_error("IPC_ERROR");
+        if (available != 0) {
+            const Json frame = readFrame(input);
+            BOOL inJob = FALSE;
+            if (!IsProcessInJob(GetCurrentProcess(), nullptr, &inJob) || !inJob) return 2;
+            if (!frame.is_object() || frame.size() != 6 || !frame.at("protocolVersion").is_number_unsigned() ||
+                frame.at("protocolVersion") != 1 || frame.at("sessionId") != session || frame.at("nonce") != nonce ||
+                !frame.at("batchSequence").is_number_unsigned() ||
+                incoming == std::numeric_limits<std::uint64_t>::max() ||
+                frame.at("batchSequence").get<std::uint64_t>() != incoming + 1 || !frame.at("body").is_object())
+                throw std::runtime_error("PROTOCOL_ERROR");
+            ++incoming;
+            lastHost = Clock::now();
+            const auto opcode = frame.at("opcode").get<std::string>();
+            const auto& body = frame.at("body");
+            if (opcode == "ack") {
+                if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
+                    body.size() != (pendingOpcode == "ready" ? 2u : 1u)) throw std::runtime_error("PROTOCOL_ERROR");
+                unacked = 0;
+                engine.acknowledged(pendingOpcode, body);
+            } else if (opcode == "describe") {
+                if (described || !body.empty()) throw std::runtime_error("PROTOCOL_ERROR");
+                described = true;
+                queue.emplace_back("describe", Json{{"backend", "frida"}, {"version", frida_version_string()},
+                    {"policyId", "analyzer-observe-only-1"}, {"hostArchitecture", "x64"},
+                    {"stage", "N3B"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}});
+            } else if (opcode == "start") {
+                if (!described) throw std::runtime_error("PROTOCOL_ERROR");
+                if (body.at("phase") == "lease") {
+                    if (body.size() != 1) throw std::runtime_error("PROTOCOL_ERROR");
+                } else {
+                    if (unacked || !queue.empty()) throw std::runtime_error("PROTOCOL_ERROR");
+                    if (body.at("phase") == "prepare") engine.prepare(body);
+                    else engine.record(body);
+                }
+            } else if (opcode == "stop") {
+                if (!body.empty() || stopping) throw std::runtime_error("PROTOCOL_ERROR");
+                stopping = true; started = Clock::now(); engine.stop();
+            } else throw std::runtime_error("PROTOCOL_ERROR");
+        }
+        engine.poll();
+        if (!engine.closed() && Clock::now() - lastLease >= std::chrono::milliseconds(500)) {
+            engine.heartbeat(); lastLease = Clock::now();
+        }
+        if (!unacked && !queue.empty()) {
+            auto notice = std::move(queue.front()); queue.pop_front();
+            pendingOpcode = notice.first;
+            if (!writeFrame(output, {{"protocolVersion", 1}, {"sessionId", session}, {"nonce", nonce},
+                {"batchSequence", ++outgoing}, {"opcode", notice.first}, {"body", notice.second}}))
+                throw std::runtime_error("IPC_ERROR");
+            unacked = outgoing;
+            if (pendingOpcode == "sessionStopped") return notice.second.at("cleanupStatus") == "complete" ? 0 : 3;
+        }
+        Sleep(5);
+    }
+}
+#endif
+
 int main(int argc, char** argv) {
     // Exactly the two inherited anonymous-pipe handles and session identity.
     // There is no standalone target/agent/remote-device command-line mode.
@@ -86,6 +170,9 @@ int main(int argc, char** argv) {
         const HANDLE input = parseHandle(argv[1]), output = parseHandle(argv[2]);
         const std::string session = argv[3], nonce = argv[4];
         if (input == output || session.empty() || session.size() > 128 || !hexNonce(nonce)) return 2;
+#ifdef ANALYZER_N3B_BRINGUP
+        return bringup(input, output, session, nonce);
+#else
         // The host must create the worker within its own kill-on-close Job.
         // This necessary check cannot by itself prove correct parent Job ownership.
         std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
@@ -135,6 +222,7 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("PROTOCOL_ERROR");
             }
         }
+#endif
     } catch (...) {
         // Invalid/untrusted transport never enters Frida. The parent classifies
         // its protocol/IPC failure using the frame it sent and pipe outcome.

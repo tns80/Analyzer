@@ -1,0 +1,836 @@
+{
+  "executionStatus": "PASS",
+  "performanceAcceptance": "NOT_RUN",
+  "thresholdFreeze": "NOT_RUN",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD",
+  "gateSha256": "e47015c360cc8dbb234ceb805b76525a3704805bc78ae181a85692504f4fea4f",
+  "method": "QPC in owned fixture around fixed 16-call loop; same process before/after attach; two native warmups and one traced warmup. Callback work included; asynchronous host delivery/cleanup excluded.",
+  "percentileMethod": "nearest-rank p95 over five pair means",
+  "provisionalBudgetUsPerEntry": 100,
+  "limitations": "Short low-volume engineering baseline, not stress. No Private Bytes/control-host comparison or 20-cycle leak acceptance here. Budgets remain provisional.",
+  "architectures": {
+    "x64": {
+      "pairs": [
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "b68c63a19f2da7830e90db25a0b7121d57a704e1d9ea1f9338f64505412f0de3",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x64",
+            "creationTimeTicks": "134351451638957024",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+            "pid": 41552
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 41552,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "10",
+            "tid": 40444,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 41552,
+            "tid": 40444,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 41552,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "9618",
+            "tid": 40444,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.0625,
+          "tracedUsPerEntry": 60.1125,
+          "addedUsPerEntry": 60.05,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 0
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 54
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 41552,
+            "tid": 40444,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "b68c63a19f2da7830e90db25a0b7121d57a704e1d9ea1f9338f64505412f0de3",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x64",
+            "creationTimeTicks": "134351451648149107",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+            "pid": 28192
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 28192,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "12",
+            "tid": 41912,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 28192,
+            "tid": 41912,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 28192,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "8877",
+            "tid": 41912,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.075,
+          "tracedUsPerEntry": 55.48125,
+          "addedUsPerEntry": 55.40625,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 52
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 28192,
+            "tid": 41912,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "b68c63a19f2da7830e90db25a0b7121d57a704e1d9ea1f9338f64505412f0de3",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x64",
+            "creationTimeTicks": "134351451656988022",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+            "pid": 37296
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 37296,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "11",
+            "tid": 33604,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 37296,
+            "tid": 33604,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 37296,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "7539",
+            "tid": 33604,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.06875,
+          "tracedUsPerEntry": 47.11875,
+          "addedUsPerEntry": 47.05,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 53
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 37296,
+            "tid": 33604,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "b68c63a19f2da7830e90db25a0b7121d57a704e1d9ea1f9338f64505412f0de3",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x64",
+            "creationTimeTicks": "134351451665445053",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+            "pid": 12804
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 12804,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "10",
+            "tid": 36044,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 12804,
+            "tid": 36044,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 12804,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "7840",
+            "tid": 36044,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.0625,
+          "tracedUsPerEntry": 49.0,
+          "addedUsPerEntry": 48.9375,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 52
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 12804,
+            "tid": 36044,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "b68c63a19f2da7830e90db25a0b7121d57a704e1d9ea1f9338f64505412f0de3",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x64",
+            "creationTimeTicks": "134351451674511487",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x64\\Release\\trace_fixture.exe",
+            "pid": 30584
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 30584,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "11",
+            "tid": 37688,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 30584,
+            "tid": 37688,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 30584,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "8062",
+            "tid": 37688,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.06875,
+          "tracedUsPerEntry": 50.3875,
+          "addedUsPerEntry": 50.31875,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 53
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 30584,
+            "tid": 37688,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        }
+      ],
+      "addedUsPerEntry": {
+        "min": 47.05,
+        "median": 50.31875,
+        "p95": 60.05,
+        "max": 60.05
+      },
+      "aboveProvisionalMedianBudget": false
+    },
+    "x86": {
+      "pairs": [
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "20cc34a83038301487f35b3c2ea7c24f31253e49d8a2ba69d096c940c9bce1e9",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x86",
+            "creationTimeTicks": "134351451683504607",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x86\\Release\\trace_fixture.exe",
+            "pid": 6840
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 6840,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "12",
+            "tid": 30524,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 6840,
+            "tid": 30524,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 6840,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "8813",
+            "tid": 30524,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.075,
+          "tracedUsPerEntry": 55.08125,
+          "addedUsPerEntry": 55.006249999999994,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 76
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 6840,
+            "tid": 30524,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "20cc34a83038301487f35b3c2ea7c24f31253e49d8a2ba69d096c940c9bce1e9",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x86",
+            "creationTimeTicks": "134351451696521465",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x86\\Release\\trace_fixture.exe",
+            "pid": 24040
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 24040,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "15",
+            "tid": 20440,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 24040,
+            "tid": 20440,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 24040,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "10391",
+            "tid": 20440,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.09375,
+          "tracedUsPerEntry": 64.94375,
+          "addedUsPerEntry": 64.85,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 79
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 24040,
+            "tid": 20440,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "20cc34a83038301487f35b3c2ea7c24f31253e49d8a2ba69d096c940c9bce1e9",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x86",
+            "creationTimeTicks": "134351451709063243",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x86\\Release\\trace_fixture.exe",
+            "pid": 37616
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 37616,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "15",
+            "tid": 36692,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 37616,
+            "tid": 36692,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 37616,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "8669",
+            "tid": 36692,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.09375,
+          "tracedUsPerEntry": 54.18125,
+          "addedUsPerEntry": 54.0875,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 79
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 37616,
+            "tid": 36692,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "20cc34a83038301487f35b3c2ea7c24f31253e49d8a2ba69d096c940c9bce1e9",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x86",
+            "creationTimeTicks": "134351451722108598",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x86\\Release\\trace_fixture.exe",
+            "pid": 33192
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 33192,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "15",
+            "tid": 5624,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 33192,
+            "tid": 5624,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 33192,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "9298",
+            "tid": 5624,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.09375,
+          "tracedUsPerEntry": 58.1125,
+          "addedUsPerEntry": 58.01875,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 74
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 33192,
+            "tid": 5624,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        },
+        {
+          "executionStatus": "PASS",
+          "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+          "fixtureSha256": "20cc34a83038301487f35b3c2ea7c24f31253e49d8a2ba69d096c940c9bce1e9",
+          "hostSha256": "fc7b1baff55e49634c000e1239905daed3733bd1f13c28fe3c272e3c8c54f6bb",
+          "workerSha256": "bc62afccd502e96f4c1a978510f777ed709a9be9c67630807afc7b37ca8e29d7",
+          "ready": {
+            "architecture": "x86",
+            "creationTimeTicks": "134351451734886322",
+            "kind": "ready",
+            "oracle": "owned-source GetLocalTime once per GO",
+            "parentPid": 42460,
+            "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3b-20260929\\fixtures-x86\\Release\\trace_fixture.exe",
+            "pid": 39132
+          },
+          "baseline": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 39132,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "16",
+            "tid": 7280,
+            "totalCalls": 18,
+            "year": 2026
+          },
+          "warmup": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 39132,
+            "tid": 7280,
+            "totalCalls": 19,
+            "year": 2026
+          },
+          "traced": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 16,
+            "kind": "timed_calls",
+            "month": 9,
+            "pid": 39132,
+            "qpcFrequency": "10000000",
+            "qpcTicks": "11818",
+            "tid": 7280,
+            "totalCalls": 35,
+            "year": 2026
+          },
+          "baselineUsPerEntry": 0.1,
+          "tracedUsPerEntry": 73.8625,
+          "addedUsPerEntry": 73.7625,
+          "rawEventCount": 17,
+          "heartbeatBefore": {
+            "kind": "heartbeat",
+            "totalCalls": 18,
+            "value": 1
+          },
+          "heartbeatAfter": {
+            "kind": "heartbeat",
+            "totalCalls": 35,
+            "value": 77
+          },
+          "postDetachCall": {
+            "api": "GetLocalTime",
+            "day": 29,
+            "expectedCount": 1,
+            "kind": "call",
+            "month": 9,
+            "pid": 39132,
+            "tid": 7280,
+            "totalCalls": 36,
+            "year": 2026
+          },
+          "targetExitCode": 0,
+          "finalTargetExitCode": 0
+        }
+      ],
+      "addedUsPerEntry": {
+        "min": 54.0875,
+        "median": 58.01875,
+        "p95": 73.7625,
+        "max": 73.7625
+      },
+      "aboveProvisionalMedianBudget": false
+    }
+  }
+}

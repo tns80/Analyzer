@@ -90,7 +90,7 @@ def receive(handle):
     return json.loads(exact(handle, size))
 
 
-def run(binary, case):
+def run(binary, case, bringup=False):
     child_in, parent_out = pipe()
     parent_in, child_out = pipe()
     job = create_job(None, None)
@@ -132,7 +132,7 @@ def run(binary, case):
         if case in ("describe-stop", "duplicate-sequence", "start-unavailable"):
             response = receive(parent_in)
             responses.append(response)
-            if response["body"].get("attachAvailable") is not False or response["body"]["version"] != "17.18.0":
+            if response["body"].get("attachAvailable") is not bringup or response["body"]["version"] != "17.18.0":
                 raise RuntimeError("invalid backend descriptor")
             if case == "duplicate-sequence":
                 send(parent_out, frame("ack", 1, {"sequence": 1}))
@@ -146,11 +146,17 @@ def run(binary, case):
                     expected = 0
                 else:
                     send(parent_out, frame("start", 3))
-                    response = receive(parent_in)
-                    if response["body"].get("code") != "BACKEND_UNAVAILABLE":
-                        raise RuntimeError("N3A unexpectedly accepted start")
-                    expected = 3
-                responses.append(response)
+                    if bringup:
+                        # No target identity is supplied: reject before Frida initialization.
+                        expected = 4
+                        response = None
+                    else:
+                        response = receive(parent_in)
+                        if response["body"].get("code") != "BACKEND_UNAVAILABLE":
+                            raise RuntimeError("N3A unexpectedly accepted start")
+                        expected = 3
+                if response is not None:
+                    responses.append(response)
         elif case == "missing-job":
             # A surrounding external Job is not proof of host ownership. The
             # worker necessary check can pass there; do not invent this oracle.
@@ -173,13 +179,17 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--bringup", action="store_true")
     args = parser.parse_args()
     cases = ["describe-stop", "wrong-nonce", "first-sequence-gap", "unknown-opcode",
              "duplicate-key", "duplicate-sequence", "start-unavailable"]
     results = []
     for case in cases:
         try:
-            results.append(run(args.binary.resolve(), case))
+            result = run(args.binary.resolve(), case, args.bringup)
+            if args.bringup and case == "start-unavailable":
+                result["case"] = "start-without-identity-rejected"
+            results.append(result)
         except Exception as error:
             results.append({"case": case, "status": "FAIL", "error": str(error)})
     record = {"kind": "REAL_OS_OWN_WORKER_NO_TARGET", "binary": str(args.binary.resolve()),

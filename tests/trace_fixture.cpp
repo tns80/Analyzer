@@ -35,6 +35,17 @@ int main() {
             SYSTEMTIME local{};GetLocalTime(&local);++calls;
             okay=emit({{"kind","call"},{"api","GetLocalTime"},{"pid",pid},{"tid",GetCurrentThreadId()},
                 {"expectedCount",1},{"totalCalls",calls},{"year",local.wYear},{"month",local.wMonth},{"day",local.wDay}});
+        } else if (command=='b') {
+            // Low-volume N3B/N4 timing loop: fixed 16 calls, no stress/profile expansion.
+            LARGE_INTEGER frequency{},begin{},end{};
+            if (!QueryPerformanceFrequency(&frequency) || !QueryPerformanceCounter(&begin)) {okay=false;break;}
+            SYSTEMTIME local{};
+            for(unsigned i=0;i<16;++i)GetLocalTime(&local);
+            if (!QueryPerformanceCounter(&end)) {okay=false;break;}
+            calls+=16;
+            okay=emit({{"kind","timed_calls"},{"api","GetLocalTime"},{"pid",pid},{"tid",GetCurrentThreadId()},
+                {"expectedCount",16},{"totalCalls",calls},{"qpcTicks",std::to_string(end.QuadPart-begin.QuadPart)},
+                {"qpcFrequency",std::to_string(frequency.QuadPart)},{"year",local.wYear},{"month",local.wMonth},{"day",local.wDay}});
         } else if (command=='h') okay=emit({{"kind","heartbeat"},{"value",heartbeat.load()},{"totalCalls",calls}});
         else if (command=='q') break;
         if (!okay) break;
