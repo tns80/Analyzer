@@ -1,0 +1,2645 @@
+{
+  "analysis": {
+    "durationMs": 8,
+    "mode": "runtime_observation",
+    "stageStatus": {
+      "directorySignatures": "not_run",
+      "fileIdentity": "not_run",
+      "imports": "not_run",
+      "peHeaders": "not_run",
+      "runtimeObservation": "complete",
+      "versionMetadata": "not_run"
+    },
+    "startedAt": "2026-09-29T13:58:35.487Z",
+    "status": "complete"
+  },
+  "analyzerVersion": "0.2.0",
+  "application": {
+    "architecture": "unknown",
+    "companyName": null,
+    "fileSize": null,
+    "fileVersion": null,
+    "identityStatus": "unavailable",
+    "lastWriteTime": null,
+    "metadataLanguage": null,
+    "metadataProvenance": null,
+    "name": "trace_fixture.exe",
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+    "productName": null,
+    "requestedPath": "",
+    "runtimeArchitecture": "x86",
+    "sha256": null
+  },
+  "capabilities": {
+    "apiTrace": false,
+    "registryTrace": false,
+    "runtimeAnalysis": true,
+    "staticAnalysis": true
+  },
+  "diagnostics": [],
+  "evidence": [
+    {
+      "id": "r:bbfb6df5c622769aa2a4e5a1b3dd58314d023eed6faf9529ef4817787305979b",
+      "kind": "process_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.493Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": null,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "creationTimeTicks": "134351639037199483",
+        "cycle": 0,
+        "id": "p:15416:134351639037199483",
+        "name": "conhost.exe",
+        "observedAt": "2026-09-29T13:58:35.493Z",
+        "parentId": "p:32216:134351639037093435",
+        "parentPid": 32216,
+        "path": "C:\\Windows\\System32\\conhost.exe",
+        "pid": 15416,
+        "runtimeArchitecture": "x64"
+      }
+    },
+    {
+      "id": "r:d9e0504ec12f53b47f08596de19d7078014f4293c18767150527ba1912991da1",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbb800000",
+        "cycle": 0,
+        "name": "ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 2519040,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:9008990b056f617728e9f8321d89d1b4a79e1b2bc635f22401b86a83f073aaeb",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\GDI32.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba770000",
+        "cycle": 0,
+        "name": "GDI32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\GDI32.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 176128,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:f3557dff1cf36405cb8ec50958a9d4dbd4db57dd95da4ce7b91701e9bac3853f",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\IMM32.DLL",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbaad0000",
+        "cycle": 0,
+        "name": "IMM32.DLL",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\IMM32.DLL",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 200704,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:b1b5fdf3b6ca8c715ca76bfa25a603b034d4f0d3c539b6ab2a5e31005102d073",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba0b0000",
+        "cycle": 0,
+        "name": "KERNEL32.DLL",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 831488,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:3486e3fe745237b607bec71ac840851203992436324cf3d45b9a486bed1c0075",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb8b70000",
+        "cycle": 0,
+        "name": "KERNELBASE.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\KERNELBASE.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 4202496,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:4c480517ca5a71f7feb36e579b3bf6c0207878ecd46326f940e20e5114c6e4d7",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\RPCRT4.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb99c0000",
+        "cycle": 0,
+        "name": "RPCRT4.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\RPCRT4.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1146880,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:89e918e9c749466aee08ed6c4920f644812fafc4548a3333ffc01209d3fb73ab",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\advapi32.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba7a0000",
+        "cycle": 0,
+        "name": "advapi32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\advapi32.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 770048,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:54ff6fe7b6e10886abd5719d5f4995c4815a87904c16016a77e92991f2fb9ca8",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\combase.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9b70000",
+        "cycle": 0,
+        "name": "combase.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\combase.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 3690496,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:157dac95f291ece29c333f252313820edacdec2c08222dfcb9ea2087d458c616",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\gdi32full.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9260000",
+        "cycle": 0,
+        "name": "gdi32full.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\gdi32full.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1216512,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:dd785ab2441108f299731d601061be607a8f0075730762cf2acc17a79d1d66b4",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\msvcp_win.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb8a00000",
+        "cycle": 0,
+        "name": "msvcp_win.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\msvcp_win.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 667648,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:74204c9b4ab204a09ca4bf0bdc1a27ab0468d569b3cbfccf50fb057162e8690a",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\msvcrt.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9ff0000",
+        "cycle": 0,
+        "name": "msvcrt.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\msvcrt.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 692224,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:be4c30b53037594db8e6796456feb94fd8fbe70a30d60ae1e1b622f9ffc9fb23",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\sechost.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba180000",
+        "cycle": 0,
+        "name": "sechost.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\sechost.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 692224,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:ac37df94b8665e45504ae92da533dd870f59ee44c06e2b0840f9938e00e95155",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9100000",
+        "cycle": 0,
+        "name": "ucrtbase.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\ucrtbase.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1359872,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:935a39238dbe7d6e8a196a860575505b54437e972bdf9e36051eb7682025ce01",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\user32.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbab90000",
+        "cycle": 0,
+        "name": "user32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\user32.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1896448,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:e96b049111a963b86d396926b592a1f30a39153cfff27afbe8599e0dbc5875e5",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\win32u.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb8f80000",
+        "cycle": 0,
+        "name": "win32u.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\win32u.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 159744,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:b6c41281db19bbd7b7391ff5b0a6a783729294979734e5dc921f18de88174f5c",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\system32\\conhost.exe",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7ff6c11c0000",
+        "cycle": 0,
+        "name": "conhost.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\system32\\conhost.exe",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1015808,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:70a4b2c7ac34644f03294b23a65631c94c650b5a758905225bc0403837847864",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\system32\\uxtheme.dll",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb5aa0000",
+        "cycle": 0,
+        "name": "uxtheme.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\system32\\uxtheme.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 688128,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:b4690eb4fd3e9750305a57285af93515ec954548bba5fd8d5b7c404e7e9450bc",
+      "kind": "process_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": null,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "creationTimeTicks": "134351639037093435",
+        "cycle": 0,
+        "id": "p:32216:134351639037093435",
+        "name": "trace_fixture.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "parentId": null,
+        "parentPid": 15972,
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+        "pid": 32216,
+        "runtimeArchitecture": "x86"
+      }
+    },
+    {
+      "id": "r:b5f3e3c734e2ba18b6cd49019d75083078543656bda2808ee3cf4b965f363b51",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_caller.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74410000",
+        "cycle": 0,
+        "name": "trace_caller.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_caller.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 24576,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:c53f8e5b236bd740ebe1e92cf91a5b3a28a46e4f747d601be9d655875e1f6285",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0xd10000",
+        "cycle": 0,
+        "name": "trace_fixture.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 81920,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:02bd751de53f67f4fe971d98fcf8bbacaec1a9b22463b9f78bed15c166dfd2a8",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbb800000",
+        "cycle": 0,
+        "name": "ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 2519040,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:9d34356712687cf005ee305f42a8be4941e9bd9b13b2a802ba1d09cbe73a590e",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\GDI32.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74b40000",
+        "cycle": 0,
+        "name": "GDI32.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\GDI32.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 139264,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:222877cf5319e640e2c3b15ba037f67e81c6136b1984f9d8708455cb6089170d",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\IMM32.DLL",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74b70000",
+        "cycle": 0,
+        "name": "IMM32.DLL",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\IMM32.DLL",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 151552,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:1737dfdfdf5d3d1c420850a349288ff88e744eb8d3f31cacd220f3830248161b",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\KERNEL32.DLL",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x76930000",
+        "cycle": 0,
+        "name": "KERNEL32.DLL",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\KERNEL32.DLL",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 983040,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:d1000cbd7060ba59aabb03075f9a713189c03891cfc2a29d0c7b8915d7a9128a",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\KERNELBASE.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75320000",
+        "cycle": 0,
+        "name": "KERNELBASE.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\KERNELBASE.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 2990080,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:92f5af392fb9bc912754b2f8a2475426931329c75eb9ae48af64ba020b0a8a69",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\MSVCP140.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x743a0000",
+        "cycle": 0,
+        "name": "MSVCP140.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\MSVCP140.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 446464,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:8c4758042e764f6e0054a46964a09bcefd8372e327615c45c039a051b0fc8a7c",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\RPCRT4.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75a80000",
+        "cycle": 0,
+        "name": "RPCRT4.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\RPCRT4.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 770048,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:cf9cbe651e17701c80e341f20b2e1537ab38d5309c4c9bccc39b7e7e0402cebd",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\USER32.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75600000",
+        "cycle": 0,
+        "name": "USER32.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\USER32.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 1994752,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:bc0a216b3b25966bb4dd28e26cde6b314a8d825fbff8ded6c4f427f5a3c245de",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\VCRUNTIME140.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74380000",
+        "cycle": 0,
+        "name": "VCRUNTIME140.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\VCRUNTIME140.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 86016,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:c7ebc7a805532d9d658ec83f88aa1ff383b2a23a88c036f77878504e34ba86a2",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\bcryptPrimitives.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x751d0000",
+        "cycle": 0,
+        "name": "bcryptPrimitives.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\bcryptPrimitives.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 499712,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:7e12025efb794db62fe88ebc9179ff2c1d93f175de5210d8854ba8b1d57e35c6",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\gdi32full.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75ec0000",
+        "cycle": 0,
+        "name": "gdi32full.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\gdi32full.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 958464,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:3e219c2e909376df6b0a0dddabcbd0280c27abfd5e8c98d81b11ae80742211fe",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\kernel.appcore.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x73f20000",
+        "cycle": 0,
+        "name": "kernel.appcore.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\kernel.appcore.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 86016,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:5376870015371c12acaec588ff094af29ca2aabc01ef503aad834b9e6295dcb6",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\msvcp_win.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75980000",
+        "cycle": 0,
+        "name": "msvcp_win.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\msvcp_win.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 544768,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:036fb96583d383976409ed330dcf847ee4b5c30410ca7dbc68f56ad164075f1d",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75250000",
+        "cycle": 0,
+        "name": "msvcrt.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 815104,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:832ce3a16d9f3c95e3557c6ec05e039bbf34bba087b5d05fa6407e41c6d0c9d6",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\ntdll.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x77080000",
+        "cycle": 0,
+        "name": "ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\ntdll.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 1830912,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:bd3c12801d60dcf23f771b79551029a0bb555197f47ddd18f4ecf042e6868f94",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\ucrtbase.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75be0000",
+        "cycle": 0,
+        "name": "ucrtbase.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\ucrtbase.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 1114112,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:734a482b3a766696edf3bd5b9aeeee5592cad03e36eef458e6963dd4f362c2e7",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\SysWOW64\\win32u.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74cd0000",
+        "cycle": 0,
+        "name": "win32u.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\win32u.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 114688,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:8a9b8cca1f2ec307e74d324ca22cdfbce22915d5e2ec9e1f4c431b00f635d669",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\wow64.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbad70000",
+        "cycle": 0,
+        "name": "wow64.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 348160,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:97fca2512e9e8d4fcfa137ca30528e23971287a992c272db09ad05cc45e1dc08",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\wow64base.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9620000",
+        "cycle": 0,
+        "name": "wow64base.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64base.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 49152,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:f672bfbb39c10332a8f7f1888ba36e4bb6eb610480bbd1fba28038f76068cf29",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\wow64con.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba230000",
+        "cycle": 0,
+        "name": "wow64con.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64con.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 102400,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:9285cba888da19fca2036652a5e80f020132ebe896ee49172e504afb7af54511",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\wow64cpu.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x77070000",
+        "cycle": 0,
+        "name": "wow64cpu.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64cpu.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 40960,
+        "source": "toolhelp_snapshot"
+      }
+    },
+    {
+      "id": "r:4b2177251257a6fa10bd2e141f06d94917f72ed4d449d217563000385acc3210",
+      "kind": "module_presence",
+      "meaning": "snapshot_presence_only",
+      "method": "toolhelp_snapshot",
+      "observation": {
+        "cycle": 0,
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65"
+      },
+      "source": "runtime",
+      "subject": {
+        "modulePath": "C:\\Windows\\System32\\wow64win.dll",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435"
+      },
+      "value": {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbaf90000",
+        "cycle": 0,
+        "name": "wow64win.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64win.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 565248,
+        "source": "toolhelp_snapshot"
+      }
+    }
+  ],
+  "framework": {
+    "candidates": [],
+    "components": [],
+    "confidence": 0.0,
+    "confidenceLevel": "unknown",
+    "evidenceIds": [],
+    "scoreMeaning": "heuristic_not_probability",
+    "type": "unknown"
+  },
+  "limitations": [
+    "NO_DELAY_IMPORT_PARSING",
+    "NO_DEPENDENCY_TRAVERSAL",
+    "DYNAMIC_RESOLUTION_NOT_EXCLUDED",
+    "FILENAME_SIGNATURES_NOT_AUTHENTICATION",
+    "DIRECTORY_METADATA_NOT_SNAPSHOT",
+    "TIMEZONE_USAGE_NOT_VERIFIED",
+    "REPORT_CONTAINS_LOCAL_PATHS",
+    "RUNTIME_SNAPSHOT_NOT_API_TRACE"
+  ],
+  "processModel": {
+    "type": "unknown"
+  },
+  "recommendedAdapters": [],
+  "rulesetVersion": "0.1-r2",
+  "runtimeObservation": {
+    "backend": "toolhelp_snapshot",
+    "comparisons": [],
+    "completedAt": "2026-09-29T13:58:35.495Z",
+    "cycles": [
+      {
+        "completedAt": "2026-09-29T13:58:35.495Z",
+        "diagnostics": [],
+        "index": 0,
+        "moduleObservations": [
+          {
+            "pid": 15416,
+            "processId": "p:15416:134351639037199483",
+            "recordCount": 17,
+            "status": "complete"
+          },
+          {
+            "pid": 32216,
+            "processId": "p:32216:134351639037093435",
+            "recordCount": 24,
+            "status": "complete"
+          }
+        ],
+        "startedAt": "2026-09-29T13:58:35.487Z",
+        "status": "complete"
+      }
+    ],
+    "events": [
+      {
+        "cycle": 0,
+        "evidenceId": "r:bbfb6df5c622769aa2a4e5a1b3dd58314d023eed6faf9529ef4817787305979b",
+        "id": "event:r:bbfb6df5c622769aa2a4e5a1b3dd58314d023eed6faf9529ef4817787305979b",
+        "modulePath": null,
+        "observedAt": "2026-09-29T13:58:35.493Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "process_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:d9e0504ec12f53b47f08596de19d7078014f4293c18767150527ba1912991da1",
+        "id": "event:r:d9e0504ec12f53b47f08596de19d7078014f4293c18767150527ba1912991da1",
+        "modulePath": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:9008990b056f617728e9f8321d89d1b4a79e1b2bc635f22401b86a83f073aaeb",
+        "id": "event:r:9008990b056f617728e9f8321d89d1b4a79e1b2bc635f22401b86a83f073aaeb",
+        "modulePath": "C:\\Windows\\System32\\GDI32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:f3557dff1cf36405cb8ec50958a9d4dbd4db57dd95da4ce7b91701e9bac3853f",
+        "id": "event:r:f3557dff1cf36405cb8ec50958a9d4dbd4db57dd95da4ce7b91701e9bac3853f",
+        "modulePath": "C:\\Windows\\System32\\IMM32.DLL",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:b1b5fdf3b6ca8c715ca76bfa25a603b034d4f0d3c539b6ab2a5e31005102d073",
+        "id": "event:r:b1b5fdf3b6ca8c715ca76bfa25a603b034d4f0d3c539b6ab2a5e31005102d073",
+        "modulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:3486e3fe745237b607bec71ac840851203992436324cf3d45b9a486bed1c0075",
+        "id": "event:r:3486e3fe745237b607bec71ac840851203992436324cf3d45b9a486bed1c0075",
+        "modulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:4c480517ca5a71f7feb36e579b3bf6c0207878ecd46326f940e20e5114c6e4d7",
+        "id": "event:r:4c480517ca5a71f7feb36e579b3bf6c0207878ecd46326f940e20e5114c6e4d7",
+        "modulePath": "C:\\Windows\\System32\\RPCRT4.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:89e918e9c749466aee08ed6c4920f644812fafc4548a3333ffc01209d3fb73ab",
+        "id": "event:r:89e918e9c749466aee08ed6c4920f644812fafc4548a3333ffc01209d3fb73ab",
+        "modulePath": "C:\\Windows\\System32\\advapi32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:54ff6fe7b6e10886abd5719d5f4995c4815a87904c16016a77e92991f2fb9ca8",
+        "id": "event:r:54ff6fe7b6e10886abd5719d5f4995c4815a87904c16016a77e92991f2fb9ca8",
+        "modulePath": "C:\\Windows\\System32\\combase.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:157dac95f291ece29c333f252313820edacdec2c08222dfcb9ea2087d458c616",
+        "id": "event:r:157dac95f291ece29c333f252313820edacdec2c08222dfcb9ea2087d458c616",
+        "modulePath": "C:\\Windows\\System32\\gdi32full.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:dd785ab2441108f299731d601061be607a8f0075730762cf2acc17a79d1d66b4",
+        "id": "event:r:dd785ab2441108f299731d601061be607a8f0075730762cf2acc17a79d1d66b4",
+        "modulePath": "C:\\Windows\\System32\\msvcp_win.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:74204c9b4ab204a09ca4bf0bdc1a27ab0468d569b3cbfccf50fb057162e8690a",
+        "id": "event:r:74204c9b4ab204a09ca4bf0bdc1a27ab0468d569b3cbfccf50fb057162e8690a",
+        "modulePath": "C:\\Windows\\System32\\msvcrt.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:be4c30b53037594db8e6796456feb94fd8fbe70a30d60ae1e1b622f9ffc9fb23",
+        "id": "event:r:be4c30b53037594db8e6796456feb94fd8fbe70a30d60ae1e1b622f9ffc9fb23",
+        "modulePath": "C:\\Windows\\System32\\sechost.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:ac37df94b8665e45504ae92da533dd870f59ee44c06e2b0840f9938e00e95155",
+        "id": "event:r:ac37df94b8665e45504ae92da533dd870f59ee44c06e2b0840f9938e00e95155",
+        "modulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:935a39238dbe7d6e8a196a860575505b54437e972bdf9e36051eb7682025ce01",
+        "id": "event:r:935a39238dbe7d6e8a196a860575505b54437e972bdf9e36051eb7682025ce01",
+        "modulePath": "C:\\Windows\\System32\\user32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:e96b049111a963b86d396926b592a1f30a39153cfff27afbe8599e0dbc5875e5",
+        "id": "event:r:e96b049111a963b86d396926b592a1f30a39153cfff27afbe8599e0dbc5875e5",
+        "modulePath": "C:\\Windows\\System32\\win32u.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:b6c41281db19bbd7b7391ff5b0a6a783729294979734e5dc921f18de88174f5c",
+        "id": "event:r:b6c41281db19bbd7b7391ff5b0a6a783729294979734e5dc921f18de88174f5c",
+        "modulePath": "C:\\Windows\\system32\\conhost.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:70a4b2c7ac34644f03294b23a65631c94c650b5a758905225bc0403837847864",
+        "id": "event:r:70a4b2c7ac34644f03294b23a65631c94c650b5a758905225bc0403837847864",
+        "modulePath": "C:\\Windows\\system32\\uxtheme.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:b4690eb4fd3e9750305a57285af93515ec954548bba5fd8d5b7c404e7e9450bc",
+        "id": "event:r:b4690eb4fd3e9750305a57285af93515ec954548bba5fd8d5b7c404e7e9450bc",
+        "modulePath": null,
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "process_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:b5f3e3c734e2ba18b6cd49019d75083078543656bda2808ee3cf4b965f363b51",
+        "id": "event:r:b5f3e3c734e2ba18b6cd49019d75083078543656bda2808ee3cf4b965f363b51",
+        "modulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_caller.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:c53f8e5b236bd740ebe1e92cf91a5b3a28a46e4f747d601be9d655875e1f6285",
+        "id": "event:r:c53f8e5b236bd740ebe1e92cf91a5b3a28a46e4f747d601be9d655875e1f6285",
+        "modulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:02bd751de53f67f4fe971d98fcf8bbacaec1a9b22463b9f78bed15c166dfd2a8",
+        "id": "event:r:02bd751de53f67f4fe971d98fcf8bbacaec1a9b22463b9f78bed15c166dfd2a8",
+        "modulePath": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:9d34356712687cf005ee305f42a8be4941e9bd9b13b2a802ba1d09cbe73a590e",
+        "id": "event:r:9d34356712687cf005ee305f42a8be4941e9bd9b13b2a802ba1d09cbe73a590e",
+        "modulePath": "C:\\Windows\\SysWOW64\\GDI32.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:222877cf5319e640e2c3b15ba037f67e81c6136b1984f9d8708455cb6089170d",
+        "id": "event:r:222877cf5319e640e2c3b15ba037f67e81c6136b1984f9d8708455cb6089170d",
+        "modulePath": "C:\\Windows\\SysWOW64\\IMM32.DLL",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:1737dfdfdf5d3d1c420850a349288ff88e744eb8d3f31cacd220f3830248161b",
+        "id": "event:r:1737dfdfdf5d3d1c420850a349288ff88e744eb8d3f31cacd220f3830248161b",
+        "modulePath": "C:\\Windows\\SysWOW64\\KERNEL32.DLL",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:d1000cbd7060ba59aabb03075f9a713189c03891cfc2a29d0c7b8915d7a9128a",
+        "id": "event:r:d1000cbd7060ba59aabb03075f9a713189c03891cfc2a29d0c7b8915d7a9128a",
+        "modulePath": "C:\\Windows\\SysWOW64\\KERNELBASE.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:92f5af392fb9bc912754b2f8a2475426931329c75eb9ae48af64ba020b0a8a69",
+        "id": "event:r:92f5af392fb9bc912754b2f8a2475426931329c75eb9ae48af64ba020b0a8a69",
+        "modulePath": "C:\\Windows\\SysWOW64\\MSVCP140.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:8c4758042e764f6e0054a46964a09bcefd8372e327615c45c039a051b0fc8a7c",
+        "id": "event:r:8c4758042e764f6e0054a46964a09bcefd8372e327615c45c039a051b0fc8a7c",
+        "modulePath": "C:\\Windows\\SysWOW64\\RPCRT4.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:cf9cbe651e17701c80e341f20b2e1537ab38d5309c4c9bccc39b7e7e0402cebd",
+        "id": "event:r:cf9cbe651e17701c80e341f20b2e1537ab38d5309c4c9bccc39b7e7e0402cebd",
+        "modulePath": "C:\\Windows\\SysWOW64\\USER32.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:bc0a216b3b25966bb4dd28e26cde6b314a8d825fbff8ded6c4f427f5a3c245de",
+        "id": "event:r:bc0a216b3b25966bb4dd28e26cde6b314a8d825fbff8ded6c4f427f5a3c245de",
+        "modulePath": "C:\\Windows\\SysWOW64\\VCRUNTIME140.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:c7ebc7a805532d9d658ec83f88aa1ff383b2a23a88c036f77878504e34ba86a2",
+        "id": "event:r:c7ebc7a805532d9d658ec83f88aa1ff383b2a23a88c036f77878504e34ba86a2",
+        "modulePath": "C:\\Windows\\SysWOW64\\bcryptPrimitives.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:7e12025efb794db62fe88ebc9179ff2c1d93f175de5210d8854ba8b1d57e35c6",
+        "id": "event:r:7e12025efb794db62fe88ebc9179ff2c1d93f175de5210d8854ba8b1d57e35c6",
+        "modulePath": "C:\\Windows\\SysWOW64\\gdi32full.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:3e219c2e909376df6b0a0dddabcbd0280c27abfd5e8c98d81b11ae80742211fe",
+        "id": "event:r:3e219c2e909376df6b0a0dddabcbd0280c27abfd5e8c98d81b11ae80742211fe",
+        "modulePath": "C:\\Windows\\SysWOW64\\kernel.appcore.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:5376870015371c12acaec588ff094af29ca2aabc01ef503aad834b9e6295dcb6",
+        "id": "event:r:5376870015371c12acaec588ff094af29ca2aabc01ef503aad834b9e6295dcb6",
+        "modulePath": "C:\\Windows\\SysWOW64\\msvcp_win.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:036fb96583d383976409ed330dcf847ee4b5c30410ca7dbc68f56ad164075f1d",
+        "id": "event:r:036fb96583d383976409ed330dcf847ee4b5c30410ca7dbc68f56ad164075f1d",
+        "modulePath": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:832ce3a16d9f3c95e3557c6ec05e039bbf34bba087b5d05fa6407e41c6d0c9d6",
+        "id": "event:r:832ce3a16d9f3c95e3557c6ec05e039bbf34bba087b5d05fa6407e41c6d0c9d6",
+        "modulePath": "C:\\Windows\\SysWOW64\\ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:bd3c12801d60dcf23f771b79551029a0bb555197f47ddd18f4ecf042e6868f94",
+        "id": "event:r:bd3c12801d60dcf23f771b79551029a0bb555197f47ddd18f4ecf042e6868f94",
+        "modulePath": "C:\\Windows\\SysWOW64\\ucrtbase.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:734a482b3a766696edf3bd5b9aeeee5592cad03e36eef458e6963dd4f362c2e7",
+        "id": "event:r:734a482b3a766696edf3bd5b9aeeee5592cad03e36eef458e6963dd4f362c2e7",
+        "modulePath": "C:\\Windows\\SysWOW64\\win32u.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:8a9b8cca1f2ec307e74d324ca22cdfbce22915d5e2ec9e1f4c431b00f635d669",
+        "id": "event:r:8a9b8cca1f2ec307e74d324ca22cdfbce22915d5e2ec9e1f4c431b00f635d669",
+        "modulePath": "C:\\Windows\\System32\\wow64.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:97fca2512e9e8d4fcfa137ca30528e23971287a992c272db09ad05cc45e1dc08",
+        "id": "event:r:97fca2512e9e8d4fcfa137ca30528e23971287a992c272db09ad05cc45e1dc08",
+        "modulePath": "C:\\Windows\\System32\\wow64base.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:f672bfbb39c10332a8f7f1888ba36e4bb6eb610480bbd1fba28038f76068cf29",
+        "id": "event:r:f672bfbb39c10332a8f7f1888ba36e4bb6eb610480bbd1fba28038f76068cf29",
+        "modulePath": "C:\\Windows\\System32\\wow64con.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:9285cba888da19fca2036652a5e80f020132ebe896ee49172e504afb7af54511",
+        "id": "event:r:9285cba888da19fca2036652a5e80f020132ebe896ee49172e504afb7af54511",
+        "modulePath": "C:\\Windows\\System32\\wow64cpu.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      },
+      {
+        "cycle": 0,
+        "evidenceId": "r:4b2177251257a6fa10bd2e141f06d94917f72ed4d449d217563000385acc3210",
+        "id": "event:r:4b2177251257a6fa10bd2e141f06d94917f72ed4d449d217563000385acc3210",
+        "modulePath": "C:\\Windows\\System32\\wow64win.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+        "source": "toolhelp_snapshot",
+        "type": "module_observed"
+      }
+    ],
+    "limitations": [
+      "SNAPSHOT_NOT_EVENT_HISTORY",
+      "SHORT_LIVED_PROCESSES_MAY_BE_MISSED",
+      "MODULE_PRESENCE_NOT_API_USAGE",
+      "MODULE_ARCHITECTURE_NOT_VERIFIED",
+      "PATH_NOT_MEMORY_IMAGE_AUTHENTICATION",
+      "TREE_MAY_BE_INCOMPLETE"
+    ],
+    "modules": [
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbb800000",
+        "cycle": 0,
+        "evidenceId": "r:d9e0504ec12f53b47f08596de19d7078014f4293c18767150527ba1912991da1",
+        "name": "ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 2519040,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba770000",
+        "cycle": 0,
+        "evidenceId": "r:9008990b056f617728e9f8321d89d1b4a79e1b2bc635f22401b86a83f073aaeb",
+        "name": "GDI32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\GDI32.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 176128,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbaad0000",
+        "cycle": 0,
+        "evidenceId": "r:f3557dff1cf36405cb8ec50958a9d4dbd4db57dd95da4ce7b91701e9bac3853f",
+        "name": "IMM32.DLL",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\IMM32.DLL",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 200704,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba0b0000",
+        "cycle": 0,
+        "evidenceId": "r:b1b5fdf3b6ca8c715ca76bfa25a603b034d4f0d3c539b6ab2a5e31005102d073",
+        "name": "KERNEL32.DLL",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 831488,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb8b70000",
+        "cycle": 0,
+        "evidenceId": "r:3486e3fe745237b607bec71ac840851203992436324cf3d45b9a486bed1c0075",
+        "name": "KERNELBASE.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\KERNELBASE.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 4202496,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb99c0000",
+        "cycle": 0,
+        "evidenceId": "r:4c480517ca5a71f7feb36e579b3bf6c0207878ecd46326f940e20e5114c6e4d7",
+        "name": "RPCRT4.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\RPCRT4.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1146880,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba7a0000",
+        "cycle": 0,
+        "evidenceId": "r:89e918e9c749466aee08ed6c4920f644812fafc4548a3333ffc01209d3fb73ab",
+        "name": "advapi32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\advapi32.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 770048,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9b70000",
+        "cycle": 0,
+        "evidenceId": "r:54ff6fe7b6e10886abd5719d5f4995c4815a87904c16016a77e92991f2fb9ca8",
+        "name": "combase.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\combase.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 3690496,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9260000",
+        "cycle": 0,
+        "evidenceId": "r:157dac95f291ece29c333f252313820edacdec2c08222dfcb9ea2087d458c616",
+        "name": "gdi32full.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\gdi32full.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1216512,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb8a00000",
+        "cycle": 0,
+        "evidenceId": "r:dd785ab2441108f299731d601061be607a8f0075730762cf2acc17a79d1d66b4",
+        "name": "msvcp_win.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\msvcp_win.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 667648,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9ff0000",
+        "cycle": 0,
+        "evidenceId": "r:74204c9b4ab204a09ca4bf0bdc1a27ab0468d569b3cbfccf50fb057162e8690a",
+        "name": "msvcrt.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\msvcrt.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 692224,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba180000",
+        "cycle": 0,
+        "evidenceId": "r:be4c30b53037594db8e6796456feb94fd8fbe70a30d60ae1e1b622f9ffc9fb23",
+        "name": "sechost.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\sechost.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 692224,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9100000",
+        "cycle": 0,
+        "evidenceId": "r:ac37df94b8665e45504ae92da533dd870f59ee44c06e2b0840f9938e00e95155",
+        "name": "ucrtbase.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\ucrtbase.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1359872,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbab90000",
+        "cycle": 0,
+        "evidenceId": "r:935a39238dbe7d6e8a196a860575505b54437e972bdf9e36051eb7682025ce01",
+        "name": "user32.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\user32.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1896448,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb8f80000",
+        "cycle": 0,
+        "evidenceId": "r:e96b049111a963b86d396926b592a1f30a39153cfff27afbe8599e0dbc5875e5",
+        "name": "win32u.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\System32\\win32u.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 159744,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7ff6c11c0000",
+        "cycle": 0,
+        "evidenceId": "r:b6c41281db19bbd7b7391ff5b0a6a783729294979734e5dc921f18de88174f5c",
+        "name": "conhost.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\system32\\conhost.exe",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 1015808,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb5aa0000",
+        "cycle": 0,
+        "evidenceId": "r:70a4b2c7ac34644f03294b23a65631c94c650b5a758905225bc0403837847864",
+        "name": "uxtheme.dll",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Windows\\system32\\uxtheme.dll",
+        "pathReliable": true,
+        "pid": 15416,
+        "processId": "p:15416:134351639037199483",
+        "size": 688128,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74410000",
+        "cycle": 0,
+        "evidenceId": "r:b5f3e3c734e2ba18b6cd49019d75083078543656bda2808ee3cf4b965f363b51",
+        "name": "trace_caller.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_caller.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 24576,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0xd10000",
+        "cycle": 0,
+        "evidenceId": "r:c53f8e5b236bd740ebe1e92cf91a5b3a28a46e4f747d601be9d655875e1f6285",
+        "name": "trace_fixture.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 81920,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbb800000",
+        "cycle": 0,
+        "evidenceId": "r:02bd751de53f67f4fe971d98fcf8bbacaec1a9b22463b9f78bed15c166dfd2a8",
+        "name": "ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SYSTEM32\\ntdll.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 2519040,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74b40000",
+        "cycle": 0,
+        "evidenceId": "r:9d34356712687cf005ee305f42a8be4941e9bd9b13b2a802ba1d09cbe73a590e",
+        "name": "GDI32.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\GDI32.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 139264,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74b70000",
+        "cycle": 0,
+        "evidenceId": "r:222877cf5319e640e2c3b15ba037f67e81c6136b1984f9d8708455cb6089170d",
+        "name": "IMM32.DLL",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\IMM32.DLL",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 151552,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x76930000",
+        "cycle": 0,
+        "evidenceId": "r:1737dfdfdf5d3d1c420850a349288ff88e744eb8d3f31cacd220f3830248161b",
+        "name": "KERNEL32.DLL",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\KERNEL32.DLL",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 983040,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75320000",
+        "cycle": 0,
+        "evidenceId": "r:d1000cbd7060ba59aabb03075f9a713189c03891cfc2a29d0c7b8915d7a9128a",
+        "name": "KERNELBASE.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\KERNELBASE.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 2990080,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x743a0000",
+        "cycle": 0,
+        "evidenceId": "r:92f5af392fb9bc912754b2f8a2475426931329c75eb9ae48af64ba020b0a8a69",
+        "name": "MSVCP140.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\MSVCP140.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 446464,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75a80000",
+        "cycle": 0,
+        "evidenceId": "r:8c4758042e764f6e0054a46964a09bcefd8372e327615c45c039a051b0fc8a7c",
+        "name": "RPCRT4.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\RPCRT4.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 770048,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75600000",
+        "cycle": 0,
+        "evidenceId": "r:cf9cbe651e17701c80e341f20b2e1537ab38d5309c4c9bccc39b7e7e0402cebd",
+        "name": "USER32.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\USER32.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 1994752,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74380000",
+        "cycle": 0,
+        "evidenceId": "r:bc0a216b3b25966bb4dd28e26cde6b314a8d825fbff8ded6c4f427f5a3c245de",
+        "name": "VCRUNTIME140.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\VCRUNTIME140.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 86016,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x751d0000",
+        "cycle": 0,
+        "evidenceId": "r:c7ebc7a805532d9d658ec83f88aa1ff383b2a23a88c036f77878504e34ba86a2",
+        "name": "bcryptPrimitives.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\bcryptPrimitives.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 499712,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75ec0000",
+        "cycle": 0,
+        "evidenceId": "r:7e12025efb794db62fe88ebc9179ff2c1d93f175de5210d8854ba8b1d57e35c6",
+        "name": "gdi32full.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\gdi32full.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 958464,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x73f20000",
+        "cycle": 0,
+        "evidenceId": "r:3e219c2e909376df6b0a0dddabcbd0280c27abfd5e8c98d81b11ae80742211fe",
+        "name": "kernel.appcore.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\kernel.appcore.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 86016,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75980000",
+        "cycle": 0,
+        "evidenceId": "r:5376870015371c12acaec588ff094af29ca2aabc01ef503aad834b9e6295dcb6",
+        "name": "msvcp_win.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\msvcp_win.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 544768,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75250000",
+        "cycle": 0,
+        "evidenceId": "r:036fb96583d383976409ed330dcf847ee4b5c30410ca7dbc68f56ad164075f1d",
+        "name": "msvcrt.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 815104,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x77080000",
+        "cycle": 0,
+        "evidenceId": "r:832ce3a16d9f3c95e3557c6ec05e039bbf34bba087b5d05fa6407e41c6d0c9d6",
+        "name": "ntdll.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\ntdll.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 1830912,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x75be0000",
+        "cycle": 0,
+        "evidenceId": "r:bd3c12801d60dcf23f771b79551029a0bb555197f47ddd18f4ecf042e6868f94",
+        "name": "ucrtbase.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\ucrtbase.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 1114112,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x74cd0000",
+        "cycle": 0,
+        "evidenceId": "r:734a482b3a766696edf3bd5b9aeeee5592cad03e36eef458e6963dd4f362c2e7",
+        "name": "win32u.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\SysWOW64\\win32u.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 114688,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbad70000",
+        "cycle": 0,
+        "evidenceId": "r:8a9b8cca1f2ec307e74d324ca22cdfbce22915d5e2ec9e1f4c431b00f635d669",
+        "name": "wow64.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 348160,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffb9620000",
+        "cycle": 0,
+        "evidenceId": "r:97fca2512e9e8d4fcfa137ca30528e23971287a992c272db09ad05cc45e1dc08",
+        "name": "wow64base.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64base.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 49152,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffba230000",
+        "cycle": 0,
+        "evidenceId": "r:f672bfbb39c10332a8f7f1888ba36e4bb6eb610480bbd1fba28038f76068cf29",
+        "name": "wow64con.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64con.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 102400,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x77070000",
+        "cycle": 0,
+        "evidenceId": "r:9285cba888da19fca2036652a5e80f020132ebe896ee49172e504afb7af54511",
+        "name": "wow64cpu.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64cpu.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 40960,
+        "source": "toolhelp_snapshot"
+      },
+      {
+        "architecture": "unknown",
+        "architectureReason": "MODULE_ARCHITECTURE_NOT_VERIFIED",
+        "baseAddress": "0x7fffbaf90000",
+        "cycle": 0,
+        "evidenceId": "r:4b2177251257a6fa10bd2e141f06d94917f72ed4d449d217563000385acc3210",
+        "name": "wow64win.dll",
+        "observedAt": "2026-09-29T13:58:35.495Z",
+        "path": "C:\\Windows\\System32\\wow64win.dll",
+        "pathReliable": true,
+        "pid": 32216,
+        "processId": "p:32216:134351639037093435",
+        "size": 565248,
+        "source": "toolhelp_snapshot"
+      }
+    ],
+    "processes": [
+      {
+        "creationTimeTicks": "134351639037199483",
+        "cycle": 0,
+        "evidenceId": "r:bbfb6df5c622769aa2a4e5a1b3dd58314d023eed6faf9529ef4817787305979b",
+        "id": "p:15416:134351639037199483",
+        "name": "conhost.exe",
+        "observedAt": "2026-09-29T13:58:35.493Z",
+        "parentId": "p:32216:134351639037093435",
+        "parentPid": 32216,
+        "path": "C:\\Windows\\System32\\conhost.exe",
+        "pid": 15416,
+        "runtimeArchitecture": "x64"
+      },
+      {
+        "creationTimeTicks": "134351639037093435",
+        "cycle": 0,
+        "evidenceId": "r:b4690eb4fd3e9750305a57285af93515ec954548bba5fd8d5b7c404e7e9450bc",
+        "id": "p:32216:134351639037093435",
+        "name": "trace_fixture.exe",
+        "observedAt": "2026-09-29T13:58:35.494Z",
+        "parentId": null,
+        "parentPid": 15972,
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+        "pid": 32216,
+        "runtimeArchitecture": "x86"
+      }
+    ],
+    "selection": {
+      "exe": null,
+      "pid": 32216
+    },
+    "sessionId": "5e0bdf6eefc454b8919a39d5535cce65",
+    "startedAt": "2026-09-29T13:58:35.487Z",
+    "status": "complete"
+  },
+  "schemaRevision": 3,
+  "schemaVersion": 1,
+  "staticAnalysis": {
+    "directory": {
+      "attemptedProbeCount": 0,
+      "plannedProbeCount": 0,
+      "probes": [],
+      "root": null,
+      "status": "not_run",
+      "strategy": "fixed_probes"
+    },
+    "imports": {
+      "delay": {
+        "directoryPresent": null,
+        "status": "not_supported"
+      },
+      "normal": {
+        "modules": [],
+        "status": "not_run"
+      }
+    },
+    "pe": {
+      "characteristics": null,
+      "clrHeaderStatus": "not_assessed",
+      "format": "unknown",
+      "isDll": null,
+      "machine": null
+    }
+  },
+  "staticBaseline": null,
+  "timezoneSourceEvidence": {
+    "icu": [],
+    "java": [],
+    "node": [],
+    "registry": [],
+    "win32Api": []
+  },
+  "timezoneSources": {
+    "icu": "unknown",
+    "java": "unknown",
+    "node": "unknown",
+    "registry": "unknown",
+    "win32Api": "unknown"
+  }
+}

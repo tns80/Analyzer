@@ -101,7 +101,7 @@ def main():
         if args.fixture_manifest:
             add(root / "tests/trace_benchmark.py")
         if args.n4:
-            for name in ("tests/trace_handshake_real.py","tests/trace_resources.py","tests/trace_caller.cpp","tests/trace_handshake_tests.cpp"):
+            for name in ("tests/trace_handshake_real.py","tests/trace_resources.py","tests/trace_resources_freeze.py","tests/trace_resource_rules.py","tests/trace_caller.cpp","tests/trace_handshake_tests.cpp"):
                 add(root/name)
         result["sourceAudit"] = str(evidence / "incremental-policy-audit.md")
         result["status"] = "PASS"

@@ -1,0 +1,90 @@
+{
+  "executionStatus": "PASS",
+  "kind": "REAL_OS_PAIRED_LOW_VOLUME_TIMING",
+  "fixtureSha256": "602419655dd4d0e48e0ad90f29af7b38b5cb57cf12b9694f018763fea721cabd",
+  "hostSha256": "b3910b85e6faf918356416c89f33530d3d89e9d1801ffc25260f86eb19fdca98",
+  "workerSha256": "677caf68418cd9e7521df206797c66f9c93842f8d2bbb7a0f1cba2aa071079db",
+  "ready": {
+    "architecture": "x86",
+    "callerModules": {
+      "trace_caller.dll": {
+        "base": "0x0000000074410000",
+        "size": 24576
+      },
+      "trace_fixture.exe": {
+        "base": "0x0000000000d10000",
+        "size": 81920
+      }
+    },
+    "creationTimeTicks": "134351640403312278",
+    "kind": "ready",
+    "oracle": "owned-source GetLocalTime once per GO",
+    "parentPid": 19904,
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-20260929\\fixtures-x86-rva\\Release\\trace_fixture.exe",
+    "pid": 23324
+  },
+  "baseline": {
+    "api": "GetLocalTime",
+    "day": 29,
+    "expectedCount": 16,
+    "kind": "timed_calls",
+    "month": 9,
+    "pid": 23324,
+    "qpcFrequency": "10000000",
+    "qpcTicks": "15",
+    "tid": 8432,
+    "totalCalls": 18,
+    "year": 2026
+  },
+  "warmup": {
+    "api": "GetLocalTime",
+    "day": 29,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 9,
+    "pid": 23324,
+    "tid": 8432,
+    "totalCalls": 19,
+    "year": 2026
+  },
+  "traced": {
+    "api": "GetLocalTime",
+    "day": 29,
+    "expectedCount": 16,
+    "kind": "timed_calls",
+    "month": 9,
+    "pid": 23324,
+    "qpcFrequency": "10000000",
+    "qpcTicks": "9020",
+    "tid": 8432,
+    "totalCalls": 35,
+    "year": 2026
+  },
+  "baselineUsPerEntry": 0.09375,
+  "tracedUsPerEntry": 56.375,
+  "addedUsPerEntry": 56.28125,
+  "rawEventCount": 17,
+  "heartbeatBefore": {
+    "kind": "heartbeat",
+    "totalCalls": 18,
+    "value": 0
+  },
+  "heartbeatAfter": {
+    "kind": "heartbeat",
+    "totalCalls": 35,
+    "value": 116
+  },
+  "postDetachCall": {
+    "api": "GetLocalTime",
+    "day": 29,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 9,
+    "pid": 23324,
+    "tid": 8432,
+    "totalCalls": 36,
+    "year": 2026
+  },
+  "targetExitCode": 0,
+  "finalTargetExitCode": 0
+}

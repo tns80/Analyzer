@@ -311,12 +311,16 @@ int wmain(int argc,wchar_t** argv) {
     if(argc<5)return 2;
     const std::filesystem::path evidence(argv[4]);
     const auto mode=argc==6?std::wstring(argv[5]):L"";
-    if(mode!=L"--cycle20" && mode!=L"--observe20" && mode!=L"--inputs20" && mode!=L"--worker20")return sessionRun(argc,argv,evidence);
+    const bool warmupMode=mode==L"--cycle21" || mode==L"--observe21";
+    if(!warmupMode && mode!=L"--cycle20" && mode!=L"--observe20" && mode!=L"--inputs20" && mode!=L"--worker20")return sessionRun(argc,argv,evidence);
     std::filesystem::create_directories(evidence);
     Json record{{"status","FAIL"},{"mode",utf8(mode)},{"before",resources(GetCurrentProcess())},{"cycles",Json::array()}};
-    for(unsigned cycle=1;cycle<=20;++cycle) {
-        const auto status=sessionRun(5,argv,evidence/("cycle-"+std::to_string(cycle)),mode==L"--observe20",mode==L"--inputs20",mode==L"--worker20");
-        record["cycles"].push_back({{"cycle",cycle},{"exitCode",status},{"after",resources(GetCurrentProcess())}});
+    for(unsigned cycle=1;cycle<=(warmupMode?21u:20u);++cycle) {
+        const auto directory=warmupMode?(cycle==1?"warmup":"measured-"+std::to_string(cycle-1)):"cycle-"+std::to_string(cycle);
+        const auto status=sessionRun(5,argv,evidence/directory,mode==L"--observe20" || mode==L"--observe21",mode==L"--inputs20",mode==L"--worker20");
+        Json row{{"cycle",cycle},{"exitCode",status},{"after",resources(GetCurrentProcess())}};
+        if(warmupMode) {row["phase"]=cycle==1?"warmup":"measured";row["measuredIndex"]=cycle==1?Json(nullptr):Json(cycle-1);row["directory"]=directory;}
+        record["cycles"].push_back(row);
         save(evidence/"cycles.json",record);
         if(status)return status;
         Sleep(50);
