@@ -2,6 +2,7 @@
 // Links the unchanged N2 Observer and SessionModel. No Frida headers here.
 #include "runtime.h"
 #include "trace_model.h"
+#include "trace_aggregate.h"
 #include <bcrypt.h>
 #include <psapi.h>
 #include <array>
@@ -162,8 +163,15 @@ TraceFailure failure(const Json& body) {
 }
 int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bool observationOnly=false,bool inputsOnly=false,bool workerOnly=false) {
     // PID, exact fixture path, worker, evidence; only tests invoke this binary.
-    if (argc != 5 && !(argc == 6 && std::wstring(argv[5]) == L"--fixed-timing-17")) return 2;
-    const std::size_t expectedEvents=argc==6?17u:1u; // One measured-path warmup plus fixed 16-call loop.
+    std::size_t expectedEvents=1;
+    if(argc==6) {
+        const std::wstring mode=argv[5];
+        if(mode==L"--fixed-timing-17")expectedEvents=17;
+        else if(mode==L"--caller-three")expectedEvents=3;
+        else if(mode==L"--caller-threads")expectedEvents=40;
+        else if(mode==L"--caller-reload")expectedEvents=2;
+        else return 2;
+    } else if(argc!=5)return 2;
     std::filesystem::create_directories(evidence);
     Json result{{"kind","REAL_OS_CONTROLLED_FIXTURE"},{"status","FAIL"},{"realAttach","NOT_RUN"}};
     try {
@@ -262,8 +270,8 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                     e.api=binding.api;e.apiCandidates=binding.apiCandidates;e.apiModule=binding.apiModule;e.implementationModule=binding.implementationModule;e.implementationModulePath=binding.implementationModulePath;
                     e.callerAddress=opt(raw.at("callerAddress"));e.callerModule=opt(raw.at("callerModule"));e.callerModulePath=opt(raw.at("callerModulePath"));e.callerRva=opt(raw.at("callerRva"));
                     if (!raw.at("callerGeneration").is_null())e.callerGeneration=raw.at("callerGeneration").get<std::uint64_t>();
-                    check(raw.at("callerStatus")=="matched" || raw.at("callerStatus")=="unknown","caller status");
-                    e.callerStatus=raw.at("callerStatus")=="matched"?CallerStatus::matched:CallerStatus::unknown;e.callerReason=opt(raw.at("callerReason"));
+                    check(raw.at("callerStatus")=="matched" || raw.at("callerStatus")=="unknown" || raw.at("callerStatus")=="failed","caller status");
+                    e.callerStatus=raw.at("callerStatus")=="matched"?CallerStatus::matched:raw.at("callerStatus")=="unknown"?CallerStatus::unknown:CallerStatus::failed;e.callerReason=opt(raw.at("callerReason"));
                     e.timezoneContext=TimezoneContext::system_default_requested;e.provenance={descriptorId(descriptor),descriptor.agentBuildHash,specVersion,target.processEvidenceId,binding.bindingId};
                     batch.events.push_back(e);
                 }
@@ -276,6 +284,13 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                         {"processPath",e.processPath},{"architecture",retained->arch},{"bindingId",e.bindingId},{"api",*e.api},{"callerModule",e.callerModule.value_or("")},
                         {"callerModulePath",e.callerModulePath.value_or("")},{"callerAddress",e.callerAddress.value_or("")},{"callerRva",e.callerRva.value_or("")},
                         {"backendDescriptorId",e.provenance.backendDescriptorId},{"agentBuildHash",e.provenance.agentBuildHash}});
+                    auto& saved=events.back();
+                    saved["callerGeneration"]=e.callerGeneration?Json(*e.callerGeneration):Json(nullptr);
+                    saved["callerStatus"]=e.callerStatus==CallerStatus::matched?"matched":e.callerStatus==CallerStatus::unknown?"unknown":"failed";
+                    saved["callerReason"]=e.callerReason?Json(*e.callerReason):Json(nullptr);
+                    if(!e.callerModule)saved["callerModule"]=nullptr;
+                    if(!e.callerModulePath)saved["callerModulePath"]=nullptr;
+                    if(!e.callerRva)saved["callerRva"]=nullptr;
                 }
                 if (!requestedStop && model.events().size()>=expectedEvents) { requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop"); }
             } else if (opcode=="loss") {
@@ -294,6 +309,17 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
         verifyIdentityLease(*retained);result["sameLeaseAfterDetach"]=retained->handle.h==originalHandle;
         result["targetAliveAfterDetach"]=WaitForSingleObject(retained->handle.h,0)==WAIT_TIMEOUT;
         result["events"]=events;result["modelEventCount"]=model.events().size();
+        result["aggregates"]=Json::array();
+        for(const auto& a:aggregateTrace(model)) result["aggregates"].push_back({
+            {"aggregateId",a.aggregateId},{"sessionId",a.sessionId},{"processId",a.processId},{"tid",a.tid},
+            {"bindingId",a.bindingId},{"api",a.api?Json(*a.api):Json(nullptr)},{"apiCandidates",a.apiCandidates},
+            {"callerAddress",a.callerAddress?Json(*a.callerAddress):Json(nullptr)},
+            {"callerModulePath",a.callerModulePath?Json(*a.callerModulePath):Json(nullptr)},
+            {"callerGeneration",a.callerGeneration?Json(*a.callerGeneration):Json(nullptr)},
+            {"callerStatus",a.callerStatus==CallerStatus::matched?"matched":a.callerStatus==CallerStatus::unknown?"unknown":"failed"},
+            {"timezoneContext","system_default_requested"},{"eventIds",a.eventIds},{"count",a.count},{"countMeaning",a.countMeaning},
+            {"firstObservedAt",a.firstObservedAt},{"lastObservedAt",a.lastObservedAt},{"evidenceId",a.evidenceId},
+            {"coverageStatus",a.coverageStatus==AggregateCoverage::complete?"complete":a.coverageStatus==AggregateCoverage::partial?"partial":"unknown"}});
         result["resourceSamples"]={{"hostPrivatePeakEstimate",worker.peakHostPrivateBytes},{"workerPrivatePeakEstimate",worker.peakWorkerPrivateBytes},
             {"samples",worker.memorySamples},{"unavailableSamples",worker.unavailableMemorySamples},{"nominalIntervalMs",5},{"limitations","Sampled while waiting on worker pipe; not an exact continuous peak"}};
         check(!result.contains("backendError"),"backend reported failure");

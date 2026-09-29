@@ -1,0 +1,129 @@
+{
+  "status": "PASS",
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "-S",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\fixture-project",
+        "-B",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64",
+        "-G",
+        "Visual Studio 17 2022",
+        "-A",
+        "x64",
+        "-T",
+        "version=14.44.35207",
+        "-DCMAKE_SYSTEM_VERSION=10.0.26100.0",
+        "-DANALYZER_CALLER_FIXTURE=ON"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "--build",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64",
+        "--config",
+        "Release",
+        "--target",
+        "trace_fixture"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "-S",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\fixture-project",
+        "-B",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86",
+        "-G",
+        "Visual Studio 17 2022",
+        "-A",
+        "Win32",
+        "-T",
+        "version=14.44.35207",
+        "-DCMAKE_SYSTEM_VERSION=10.0.26100.0",
+        "-DANALYZER_CALLER_FIXTURE=ON"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "--build",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86",
+        "--config",
+        "Release",
+        "--target",
+        "trace_fixture"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\fixture-project\\CMakeLists.txt",
+      "sha256": "adc34d3b925781d2a5dad04e12d1591dfdc5854241e953aba111b7166bedf182"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_fixture.cpp",
+      "sha256": "8e12adc49f11c20c04ae4517242f30c0ffd37f2de15707cf7d7fde987faae429"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_caller.cpp",
+      "sha256": "53a8b655d1f601ed886a830bc90851b1236beed87e19848dd3337f03dd571d77"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_caller.def",
+      "sha256": "f03ac40e8791554346fc6566b18023b273dec351f412350da1f93a5cc1441013"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\BuildTraceCallerFixtures.py",
+      "sha256": "d16b4b58f0635bedfb44f963279c55de4196abac192f0be6ced6337109a833e1"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\CMakeCache.txt",
+      "sha256": "37dc2427d1ef94c8e9c1b419f11f4f18eadad48816109da41cc3b9d687a3cab7"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\CMakeCache.txt",
+      "sha256": "37f12280ca35fc818f444fe47c081056281573ea3deb004c1d588a766bf32177"
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\trace_fixture.exe",
+      "sha256": "1a5c1333e3f0b142609a81a50dd92490273d246be9291681e1947333f59f8dca"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\trace_caller.dll",
+      "sha256": "b0211389b9df7a148e0d8f66822e6696640967cab4a999f6e44a86903a9380ae"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\caller_a.dll",
+      "sha256": "90dc1bc2ed4052da0303ca89accb1ffa3834f8f95d547b8677bbb2acd4d10d6e"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\caller_b.dll",
+      "sha256": "e8e2d934c993ca62262ca49a6fbf8485ef061f539efc1b0ff1efa00f36a9602f"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\trace_fixture.exe",
+      "sha256": "597f3a5a6259db0a23e3e170b016a7e7cb1e14baa03d922e222710f038ef7485"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\trace_caller.dll",
+      "sha256": "99fee44c9b4f6980c09a3247eb18e5c4ee7c38aaa822e0810bd4079f628473bd"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\caller_a.dll",
+      "sha256": "9be0f65f20b6b9236af54734ef1943a19ce002b3d80cfb6d2f7595eca145f624"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\caller_b.dll",
+      "sha256": "c8b32e20a0808c6e6c09b86867d30ef4e5ac61199381bfac808b9d7749c720a7"
+    }
+  ]
+}

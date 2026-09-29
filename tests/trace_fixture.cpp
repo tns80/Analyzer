@@ -7,6 +7,10 @@
 #include <thread>
 #include <iomanip>
 #include <sstream>
+#include <filesystem>
+#include <array>
+#include <cstring>
+#include <barrier>
 using Json=nlohmann::json;
 #ifdef ANALYZER_CALLER_FIXTURE
 extern "C" __declspec(dllimport) void __cdecl TraceCaller(SYSTEMTIME*);
@@ -45,7 +49,17 @@ int main() {
     Json ready{{"kind","ready"},{"pid",pid},{"parentPid",parent},{"creationTimeTicks",std::to_string(ticks)},
         {"path",utf8},{"architecture",sizeof(void*)==8?"x64":"x86"},{"oracle","owned-source GetLocalTime once per GO"}};
 #ifdef ANALYZER_CALLER_FIXTURE
+    using Caller=void (__cdecl*)(SYSTEMTIME*);
+    const auto directory=std::filesystem::path(path).parent_path();
+    HMODULE callerA=LoadLibraryW((directory/L"caller_a.dll").c_str());
+    HMODULE callerB=LoadLibraryW((directory/L"caller_b.dll").c_str());
+    if(!callerA || !callerB)return 8;
+    auto callA=reinterpret_cast<Caller>(GetProcAddress(callerA,"TraceCaller"));
+    auto callB=reinterpret_cast<Caller>(GetProcAddress(callerB,"TraceCaller"));
+    if(!callA || !callB)return 9;
     ready["callerModules"]={{"trace_fixture.exe",moduleOracle(nullptr)},{"trace_caller.dll",moduleOracle(L"trace_caller.dll")}};
+    ready["callerModules"]["caller_a.dll"]=moduleOracle(L"caller_a.dll");
+    ready["callerModules"]["caller_b.dll"]=moduleOracle(L"caller_b.dll");
 #endif
     if (!emit(ready)) return 6;
     std::atomic<bool> quit=false;std::atomic<unsigned> heartbeat=0;
@@ -58,6 +72,60 @@ int main() {
                 {"expectedCount",1},{"totalCalls",calls},{"year",local.wYear},{"month",local.wMonth},{"day",local.wDay}});
         }
 #ifdef ANALYZER_CALLER_FIXTURE
+        else if(command=='m' || command=='t' || command=='r' || command=='j') {
+            Json expected=Json::array();SYSTEMTIME local{};
+            if(command=='m') {
+                GetLocalTime(&local);callA(&local);callB(&local);
+                for(const char* name:{"trace_fixture.exe","caller_a.dll","caller_b.dll"})
+                    expected.push_back({{"tid",GetCurrentThreadId()},{"module",name},{"count",1},{"generation",0}});
+                calls+=3;
+            } else if(command=='t') {
+                std::array<DWORD,4> tids{};std::array<WORD,4> years{};std::array<std::thread,4> threads;
+                std::barrier start(5);
+                for(std::size_t i=0;i<4;++i)threads[i]=std::thread([&,i] {
+                    tids[i]=GetCurrentThreadId();SYSTEMTIME value{};
+                    start.arrive_and_wait();
+                    for(unsigned j=0;j<5;++j){callA(&value);callB(&value);}years[i]=value.wYear;
+                });
+                start.arrive_and_wait();for(auto& thread:threads)thread.join();
+                for(std::size_t i=0;i<4;++i) {
+                    if(years[i]<2020)okay=false;
+                    for(const char* name:{"caller_a.dll","caller_b.dll"})
+                        expected.push_back({{"tid",tids[i]},{"module",name},{"count",5},{"generation",0}});
+                }
+                calls+=40;local.wYear=years[0];
+            } else if(command=='r') {
+                callA(&local);
+                const auto before=moduleOracle(L"caller_a.dll");
+                if(!FreeLibrary(callerA) || GetModuleHandleW(L"caller_a.dll")) {okay=false;break;}
+                callerA=LoadLibraryW((directory/L"caller_a.dll").c_str());
+                if(!callerA) {okay=false;break;}
+                callA=reinterpret_cast<Caller>(GetProcAddress(callerA,"TraceCaller"));
+                if(!callA) {okay=false;break;}
+                const auto after=moduleOracle(L"caller_a.dll");callA(&local);calls+=2;
+                expected.push_back({{"tid",GetCurrentThreadId()},{"module","caller_a.dll"},{"count",1},{"generation",0},{"range",before}});
+                expected.push_back({{"tid",GetCurrentThreadId()},{"module","caller_a.dll"},{"count",1},{"generation",1},{"range",after}});
+            } else {
+                // Owned JIT-like callsite: immutable machine-code thunk, never target/product memory access.
+#ifdef _WIN64
+                unsigned char code[]={0x48,0x83,0xec,0x28,0x48,0xb8,0,0,0,0,0,0,0,0,0xff,0xd0,0x48,0x83,0xc4,0x28,0xc3};
+                constexpr std::size_t operand=6;
+#else
+                unsigned char code[]={0xff,0x74,0x24,0x04,0xb8,0,0,0,0,0xff,0xd0,0xc3};
+                constexpr std::size_t operand=5;
+#endif
+                const auto entry=reinterpret_cast<std::uintptr_t>(&GetLocalTime);std::memcpy(code+operand,&entry,sizeof(entry));
+                void* page=VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);DWORD old=0;
+                if(!page){okay=false;break;}std::memcpy(page,code,sizeof(code));
+                if(!VirtualProtect(page,4096,PAGE_EXECUTE_READ,&old) || !FlushInstructionCache(GetCurrentProcess(),page,sizeof(code))) {
+                    VirtualFree(page,0,MEM_RELEASE);okay=false;break;
+                }
+                reinterpret_cast<Caller>(page)(&local);VirtualFree(page,0,MEM_RELEASE);++calls;
+                expected.push_back({{"tid",GetCurrentThreadId()},{"module",nullptr},{"count",1},{"generation",nullptr}});
+            }
+            okay=okay && emit({{"kind","matrix"},{"command",std::string(1,command)},{"expected",expected},
+                {"pid",pid},{"totalCalls",calls},{"year",local.wYear}});
+        }
         else if (command=='d') {
             SYSTEMTIME local{};TraceCaller(&local);++calls;
             okay=emit({{"kind","call"},{"api","GetLocalTime"},{"pid",pid},{"tid",GetCurrentThreadId()},
@@ -80,5 +148,9 @@ int main() {
         else if (command=='q') break;
         if (!okay) break;
     }
-    quit=true;beat.join();return okay?0:7;
+    quit=true;beat.join();
+#ifdef ANALYZER_CALLER_FIXTURE
+    FreeLibrary(callerA);FreeLibrary(callerB);
+#endif
+    return okay?0:7;
 }

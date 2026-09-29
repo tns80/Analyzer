@@ -1,0 +1,153 @@
+{
+  "status": "PASS",
+  "mode": "no-attach",
+  "kind": "REAL_OS_CONTROLLED_FIXTURE",
+  "gateSha256": "a0a2442d68b7325aa6058dac0f79b698e29fb4038975924b2cc4fcbb0bd8d291",
+  "binaries": {
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-host-20260930\\trace-bringup-host.exe": "5eb52e088ca3cd58e75e42e7806e5bbaaa3b437c59a206b332a295b4d4452ec0",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-worker-20260930\\analyzer-trace-worker.exe": "0d7cc702b72d6531ee7799c23d9b1392f0759547dacfde8ab71e4e51e96188cf",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\trace_fixture.exe": "1a5c1333e3f0b142609a81a50dd92490273d246be9291681e1947333f59f8dca"
+  },
+  "oracles": [
+    {
+      "command": "m",
+      "expected": [
+        {
+          "count": 1,
+          "generation": 0,
+          "module": "trace_fixture.exe",
+          "tid": 12208
+        },
+        {
+          "count": 1,
+          "generation": 0,
+          "module": "caller_a.dll",
+          "tid": 12208
+        },
+        {
+          "count": 1,
+          "generation": 0,
+          "module": "caller_b.dll",
+          "tid": 12208
+        }
+      ],
+      "kind": "matrix",
+      "pid": 43884,
+      "totalCalls": 3,
+      "year": 2026
+    },
+    {
+      "command": "t",
+      "expected": [
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_a.dll",
+          "tid": 14580
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_b.dll",
+          "tid": 14580
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_a.dll",
+          "tid": 2372
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_b.dll",
+          "tid": 2372
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_a.dll",
+          "tid": 9136
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_b.dll",
+          "tid": 9136
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_a.dll",
+          "tid": 19188
+        },
+        {
+          "count": 5,
+          "generation": 0,
+          "module": "caller_b.dll",
+          "tid": 19188
+        }
+      ],
+      "kind": "matrix",
+      "pid": 43884,
+      "totalCalls": 43,
+      "year": 2026
+    },
+    {
+      "command": "r",
+      "expected": [
+        {
+          "count": 1,
+          "generation": 0,
+          "module": "caller_a.dll",
+          "range": {
+            "base": "0x00007fff9ad70000",
+            "size": 28672
+          },
+          "tid": 12208
+        },
+        {
+          "count": 1,
+          "generation": 1,
+          "module": "caller_a.dll",
+          "range": {
+            "base": "0x00007fff9ad70000",
+            "size": 28672
+          },
+          "tid": 12208
+        }
+      ],
+      "kind": "matrix",
+      "pid": 43884,
+      "totalCalls": 45,
+      "year": 2026
+    },
+    {
+      "command": "j",
+      "expected": [
+        {
+          "count": 1,
+          "generation": null,
+          "module": null,
+          "tid": 12208
+        }
+      ],
+      "kind": "matrix",
+      "pid": 43884,
+      "totalCalls": 46,
+      "year": 2026
+    }
+  ],
+  "heartbeatBefore": {
+    "kind": "heartbeat",
+    "totalCalls": 0,
+    "value": 0
+  },
+  "heartbeatAfter": {
+    "kind": "heartbeat",
+    "totalCalls": 46,
+    "value": 7
+  },
+  "targetExitCode": 0,
+  "finalTargetExitCode": 0
+}

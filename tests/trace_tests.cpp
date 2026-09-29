@@ -1,6 +1,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
 #include "trace_model.h"
+#include "trace_aggregate.h"
 #include "fake_trace_backend.h"
 #include "runtime.h"
 #include <set>
@@ -41,6 +42,62 @@ void closeWindow(SessionModel& m,const BindingRegistration& b,std::optional<std:
     auto c=opened(b);c.window.activeUntil="2026-09-28T00:00:01.000Z";c.window.complete=true;c.window.sequenceFirst=first;c.window.sequenceLast=last;
     REQUIRE_FALSE(m.accept(c,"host-close"));
 }
+}
+TEST_CASE("TR-017 TR-018 retained raw aggregation dedup sequence and stable identity") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"open"));
+    std::vector<EventEntry> raw;
+    for (auto n:{1u,2u,10u,11u}) raw.push_back(event(binding(),n));
+    raw.front().observedAt="2026-09-28T12:00:00.000Z";
+    raw.back().observedAt="2026-09-28T01:00:00.000Z"; // Wall clock moved backward.
+    REQUIRE_FALSE(m.accept(EventBatch{identity().processId,1,raw},"first receipt"));
+    auto before=aggregateTrace(m);REQUIRE(before.size()==1);
+    CHECK(before[0].coverageStatus==AggregateCoverage::partial);
+    REQUIRE_FALSE(m.accept(EventBatch{identity().processId,2,raw},"second receipt"));
+    CHECK(aggregateTrace(m)==before);CHECK(m.events().size()==4);
+    for (const auto& e:m.events()) CHECK(e.receivedAt=="first receipt");
+    closeWindow(m,binding(),"1","11");m.finish(CleanupStatus::complete);
+    const auto final=aggregateTrace(m);REQUIRE(final.size()==1);const auto& a=final[0];
+    CHECK(a.count==4);CHECK(a.countMeaning=="retained_entry_events");
+    CHECK(a.firstObservedAt==raw.front().observedAt);CHECK(a.lastObservedAt==raw.back().observedAt);
+    CHECK(a.eventIds==std::vector<std::string>{raw[0].eventId,raw[1].eventId,raw[2].eventId,raw[3].eventId});
+    CHECK(a.coverageStatus==AggregateCoverage::complete);CHECK(a.aggregateId==before[0].aggregateId);
+    CHECK(a.evidenceId==before[0].evidenceId);CHECK(aggregateTrace(m)==final);
+    CHECK(a.aggregateId.starts_with("ta:"));CHECK(a.evidenceId.starts_with("t:"));
+}
+TEST_CASE("TR-016 TR-017 aggregate key separates thread caller generation status and context") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"open"));
+    for (unsigned n=1;n<=8;++n) {
+        auto e=event(binding(),n);
+        switch(n) {
+        case 2:e.tid=18;break;
+        case 3:e.callerAddress="0x0000000010000031";e.callerRva="0x0000000000000031";break;
+        case 4:e.callerModulePath="C:\\caller_a.dll";e.callerModule="caller_a.dll";break;
+        case 5:e.callerGeneration=1;break;
+        case 6:e.timezoneContext=TimezoneContext::unknown;break;
+        case 7:case 8:e.callerModule.reset();e.callerModulePath.reset();e.callerRva.reset();e.callerGeneration.reset();
+            e.callerStatus=n==7?CallerStatus::unknown:CallerStatus::failed;e.callerReason=n==7?"UNMAPPED_ADDRESS":"MODULE_QUERY_FAILED";break;
+        }
+        REQUIRE_FALSE(m.accept(EventBatch{e.processId,n,{e}},"host"));
+    }
+    auto groups=aggregateTrace(m);CHECK(groups.size()==8);std::set<std::string> referenced;
+    for(const auto& a:groups) { CHECK(a.count==1);referenced.insert(a.eventIds.begin(),a.eventIds.end()); }
+    CHECK(referenced.size()==m.events().size());
+}
+TEST_CASE("TR-017 conflicting duplicate never adds raw or aggregate count") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"open"));auto e=event();
+    REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"first"));e.observedAt="different";
+    auto error=m.accept(EventBatch{e.processId,2,{e}},"later");REQUIRE(error.has_value());
+    CHECK(error->code==FailureCode::protocol_error);CHECK(m.events().size()==1);
+    CHECK(aggregateTrace(m).front().count==1);CHECK(m.events().front().receivedAt=="first");
+}
+TEST_CASE("TR-013 alias ambiguity and loss remain visible in aggregates") {
+    auto b=binding();b.api.reset();b.apiCandidates={"alias_a","alias_b"};b.bindingId=bindingId(request().sessionId,b);
+    auto m=model();prepare(m,{b});REQUIRE_FALSE(m.accept(opened(b),"open"));auto e=event(b);e.timezoneContext=TimezoneContext::unknown;
+    REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"host"));closeWindow(m,b,"1","1");
+    REQUIRE_FALSE(m.accept(Loss{e.processId,1,false,0,{}},"loss"));m.finish(CleanupStatus::complete);
+    auto a=aggregateTrace(m);REQUIRE(a.size()==1);CHECK_FALSE(a[0].api.has_value());CHECK(a[0].apiCandidates==b.apiCandidates);
+    CHECK(a[0].timezoneContext==TimezoneContext::unknown);CHECK(a[0].coverageStatus==AggregateCoverage::partial);
+    CHECK(a[0].count==1);
 }
 TEST_CASE("TR-004 TEST_SEAM bounded interface start poll stop close cancel") {
     FakeBackend backend;auto r=request();auto started=backend.start(r);REQUIRE(std::holds_alternative<SessionHandle>(started));auto h=std::get<SessionHandle>(started);

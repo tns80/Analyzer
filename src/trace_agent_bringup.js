@@ -33,6 +33,47 @@ let lastLease = Date.now();
 const busy = new Set();
 const hex = value => '0x' + value.toString().replace(/^0x/, '').padStart(16, '0');
 let binding = null;
+// The pinned module observer enumerates initial modules under the registry lock,
+// then serializes add/remove callbacks through the same JS scope as onEnter.
+const modules = new Map();
+const generations = new Map();
+let moduleMapReliable = true;
+const moduleObserver = Process.attachModuleObserver({
+    onAdded(module) {
+        try {
+            const key = module.path.toLowerCase();
+            if (modules.size >= 4096 || (!generations.has(key) && generations.size >= 4096)) {
+                moduleMapReliable = false;return;
+            }
+            const generation = generations.has(key) ? generations.get(key) + 1 : 0;
+            generations.set(key, generation);
+            modules.set(hex(module.base), {base: module.base, size: module.size,
+                name: module.name.toLowerCase(), path: module.path, generation});
+        } catch (_) { moduleMapReliable = false; }
+    },
+    onRemoved(module) {
+        try { modules.delete(hex(module.base)); }
+        catch (_) { moduleMapReliable = false; }
+    }
+});
+function callerAt(address) {
+    const result = {callerAddress: hex(address), callerModule: null, callerModulePath: null,
+        callerRva: null, callerGeneration: null, callerStatus: 'unknown',
+        callerReason: 'ADDRESS_NOT_IN_MODULE_SNAPSHOT'};
+    try {
+        if (!moduleMapReliable) { result.callerReason = 'MODULE_SNAPSHOT_UNRELIABLE';return result; }
+        for (const module of modules.values()) {
+            if (address.compare(module.base) < 0 || address.compare(module.base.add(module.size)) >= 0) continue;
+            if (!module.path || unescape(encodeURIComponent(module.path)).length > 8192) {
+                result.callerReason = 'PATH_NOT_RELIABLE';return result;
+            }
+            return {...result, callerModule: module.name, callerModulePath: module.path,
+                callerRva: hex(address.sub(module.base)), callerGeneration: module.generation,
+                callerStatus: 'matched', callerReason: null};
+        }
+    } catch (_) { result.callerStatus = 'failed';result.callerReason = 'MODULE_QUERY_FAILED'; }
+    return result;
+}
 
 function stop(reason) {
     active = false;
@@ -73,23 +114,16 @@ function control(message) {
                 if (busy.has(tid)) { ++suppressed; return; }
                 busy.add(tid);
                 try {
-                    const caller = Process.findModuleByAddress(this.returnAddress);
-                    if (caller !== null && caller.name.toLowerCase() === 'frida-agent.dll') {
+                    const caller = callerAt(this.returnAddress);
+                    if (caller.callerModule === 'frida-agent.dll') {
                         ++suppressed;
                         return;
                     }
-                    if (sent >= 32) { ++dropped; return; } // Minimal fixture budget, not full-profile throughput.
                     seq = seq.add(1);
+                    if (sent >= 256) { ++dropped; return; } // Bounded N4 fixture matrix, not full-profile throughput.
                     ++sent;
                     send({kind: 'entry', observedAt: new Date().toISOString(), sequence: seq.toString(),
-                        pid: Process.id, tid,
-                        callerAddress: hex(this.returnAddress),
-                        callerModule: caller === null ? null : caller.name.toLowerCase(),
-                        callerModulePath: caller === null ? null : caller.path,
-                        callerRva: caller === null ? null : hex(this.returnAddress.sub(caller.base)),
-                        callerGeneration: caller === null ? null : 0,
-                        callerStatus: caller === null ? 'unknown' : 'matched',
-                        callerReason: caller === null ? 'ADDRESS_NOT_IN_MODULE_SNAPSHOT' : null});
+                        pid: Process.id, tid, ...caller});
                 } catch (error) {
                     ++dropped; // Fail open: never throw through the target callback.
                 } finally {

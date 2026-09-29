@@ -1,0 +1,3439 @@
+Start testing: Sep 30 02:59 台北标准时间
+----------------------------------------------------------
+1/12 Testing: CORE-REGRESSION
+1/12 Test: CORE-REGRESSION
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer_tests.exe"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"CORE-REGRESSION" start time: Sep 30 02:59 台北标准时间
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:      29 |      29 passed | 0 failed | 0 skipped
+[doctest] assertions: 1393015 | 1393015 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   9.95 sec
+----------------------------------------------------------
+Test Passed.
+"CORE-REGRESSION" end time: Sep 30 02:59 台北标准时间
+"CORE-REGRESSION" time elapsed: 00:00:09
+----------------------------------------------------------
+
+2/12 Testing: FILESYSTEM-INTEGRATION
+2/12 Test: FILESYSTEM-INTEGRATION
+Command: "C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe" "-NoProfile" "-File" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/tests/filesystem.ps1" "-Analyzer" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer.exe" "-Native" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x64/Release/native_no_tz.exe" "-EvidenceDir" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/filesystem"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"FILESYSTEM-INTEGRATION" start time: Sep 30 02:59 台北标准时间
+Output:
+----------------------------------------------------------
+
+TestId                Status         ExpectedExit ActualExit
+------                ------         ------------ ----------
+TEST-FILE-006         PASS                      0          0
+TEST-FILE-007         PASS                      0          0
+TEST-FILE-008         PASS                      3          3
+TEST-FILE-005         PASS                      3          3
+TEST-FILE-009-ADS     PASS                      3          3
+TEST-FILE-009-UNC     PASS                      3          3
+TEST-FILE-009-DEVICE  PASS                      3          3
+TEST-DIR-006          PASS                      0          0
+TEST-FILE-009-REPARSE PASS                      3          3
+TEST-DIR-007          PASS                      0          0
+TEST-FILE-009-OFFLINE PASS                      3          3
+TEST-FILE-009-MAPPED  NOT_APPLICABLE            3           
+
+<end of output>
+Test time =   2.05 sec
+----------------------------------------------------------
+Test Passed.
+"FILESYSTEM-INTEGRATION" end time: Sep 30 02:59 台北标准时间
+"FILESYSTEM-INTEGRATION" time elapsed: 00:00:02
+----------------------------------------------------------
+
+3/12 Testing: CLI-SCOPE-INTEGRATION
+3/12 Test: CLI-SCOPE-INTEGRATION
+Command: "C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe" "-NoProfile" "-File" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/tests/cli.ps1" "-Analyzer" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer.exe" "-Native" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x64/Release/native_no_tz.exe" "-Canary" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x64/Release/canary.exe" "-EvidenceDir" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/cli"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"CLI-SCOPE-INTEGRATION" start time: Sep 30 02:59 台北标准时间
+Output:
+----------------------------------------------------------
+
+TestId                   Status ExpectedExit ActualExit
+------                   ------ ------------ ----------
+TEST-CLI-001             PASS              0          0
+TEST-CLI-002             PASS              0          0
+TEST-CLI-003             PASS              0          0
+TEST-CLI-004             PASS              3          3
+TEST-CLI-005             PASS              0          0
+TEST-CLI-006             PASS              0          0
+TEST-CLI-007-existing    PASS              6          6
+TEST-CLI-008-input       PASS              6          6
+TEST-CLI-008-signature   PASS              6          6
+TEST-CLI-011-combination PASS              6          6
+TEST-CLI-011-fatal       PASS              3          3
+TEST-CLI-010-bad         PASS              2          2
+TEST-CLI-010-help        PASS              0          0
+TEST-CLI-010-version     PASS              0          0
+TEST-SCOPE-001           PASS              0          0
+TEST-SCOPE-006           PASS              0          0
+TEST-SCOPE-004           PASS              0          0
+TEST-CLI-007-permission  PASS              6          6
+TEST-CLI-008-alias       PASS              6          6
+TEST-CLI-009             PASS              0          0
+
+<end of output>
+Test time =   2.21 sec
+----------------------------------------------------------
+Test Passed.
+"CLI-SCOPE-INTEGRATION" end time: Sep 30 02:59 台北标准时间
+"CLI-SCOPE-INTEGRATION" time elapsed: 00:00:02
+----------------------------------------------------------
+
+4/12 Testing: PERFORMANCE-1
+4/12 Test: PERFORMANCE-1
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer_perf.exe" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n4-completion-20260930\performance-100MiB.exe" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/performance-1.json"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"PERFORMANCE-1" start time: Sep 30 02:59 台北标准时间
+Output:
+----------------------------------------------------------
+{
+  "allocationMethod": "Test executable global C++ new/delete accounting after report destruction; private commit also recorded independently",
+  "firstTenMaximumPrivateAfterRelease": 1089536,
+  "handlesStable": true,
+  "lastPrivateAfterRelease": 1155072,
+  "limitBytes": 134217728,
+  "liveCppAllocationsStable": true,
+  "peakMethod": "GetProcessMemoryInfo.PeakPagefileUsage; process private commit high-water mark",
+  "peakPrivateCommitBytes": 2326528,
+  "samples": [
+    {
+      "condition": "first analysis in fresh process; OS disk cache not flushed",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 0,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1040384,
+      "privateBytesDuringReport": 1159168
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 1,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1028096,
+      "privateBytesDuringReport": 1179648
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 2,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 3,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 4,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 5,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1032192,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 6,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1069056,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 7,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 983040,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 8,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 9,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 974848,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 10,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 11,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 991232,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 92,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 12,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 13,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1028096,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 14,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1228800
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 101,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 15,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 999424,
+      "privateBytesDuringReport": 1232896
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 96,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 16,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1232896
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 17,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1011712,
+      "privateBytesDuringReport": 1232896
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 95,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 18,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 19,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1052672,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 94,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 20,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 93,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 21,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1024000,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 22,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 23,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1028096,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 24,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 25,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1032192,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 26,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1146880,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 27,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1052672,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 28,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1150976,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 29,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 30,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 31,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 32,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 33,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1056768,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 105,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 34,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 99,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 35,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1048576,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 97,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 36,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 37,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1052672,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 38,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 39,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1052672,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 40,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 41,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 42,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 43,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 44,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 45,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 46,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 47,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1150976,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 48,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 49,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 50,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 51,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1200128,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 52,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 53,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1196032,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 54,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1175552,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 55,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1191936,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 95,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 56,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 57,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1191936,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 58,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 59,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 60,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 61,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1179648,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 62,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 63,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 64,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 65,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 66,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 92,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 67,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 68,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 69,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1183744,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 70,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1191936,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 71,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1183744,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 72,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 73,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 74,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 75,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 76,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 77,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 78,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 79,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 80,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 81,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1204224,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 82,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 83,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 84,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 85,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 86,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 87,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 88,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 89,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 90,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 91,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 92,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 93,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 94,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 95,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 96,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 97,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1175552,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 98,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 99,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 100,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 101,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1187840,
+      "privateBytesDuringReport": 1269760
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 102,
+      "iteration": 102,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "privateBytesDuringReport": 1269760
+    }
+  ],
+  "status": "PASS"
+}
+<end of output>
+Test time =   9.19 sec
+----------------------------------------------------------
+Test Passed.
+"PERFORMANCE-1" end time: Sep 30 03:00 台北标准时间
+"PERFORMANCE-1" time elapsed: 00:00:09
+----------------------------------------------------------
+
+5/12 Testing: PERFORMANCE-2
+5/12 Test: PERFORMANCE-2
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer_perf.exe" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n4-completion-20260930\performance-100MiB.exe" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/performance-2.json"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"PERFORMANCE-2" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+{
+  "allocationMethod": "Test executable global C++ new/delete accounting after report destruction; private commit also recorded independently",
+  "firstTenMaximumPrivateAfterRelease": 1105920,
+  "handlesStable": true,
+  "lastPrivateAfterRelease": 1110016,
+  "limitBytes": 134217728,
+  "liveCppAllocationsStable": true,
+  "peakMethod": "GetProcessMemoryInfo.PeakPagefileUsage; process private commit high-water mark",
+  "peakPrivateCommitBytes": 2301952,
+  "samples": [
+    {
+      "condition": "first analysis in fresh process; OS disk cache not flushed",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 0,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1073152,
+      "privateBytesDuringReport": 1122304
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 1,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 978944,
+      "privateBytesDuringReport": 1122304
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 2,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1179648
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 3,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1179648
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 4,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1048576,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 5,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 974848,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 6,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 7,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 962560,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 8,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 9,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1011712,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 10,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 11,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 954368,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 12,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1216512
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 103,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 13,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1069056,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 14,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 15,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1003520,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 16,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 17,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 983040,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 18,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 19,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 20,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1073152,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 21,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1007616,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 22,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1052672,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 23,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 987136,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 24,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1073152,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 25,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 978944,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 26,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 27,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1003520,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 28,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1077248,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 29,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 987136,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 30,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 31,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1019904,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 32,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 33,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 999424,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 34,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 35,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 995328,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 36,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 37,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1003520,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 38,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1138688,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 39,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1077248,
+      "privateBytesDuringReport": 1196032
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 40,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 41,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 42,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1077248,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 43,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1073152,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 44,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1081344,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 45,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 46,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 47,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 48,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 49,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 50,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 51,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 52,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1077248,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 53,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 54,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 55,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 56,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 57,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 58,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 59,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 60,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 61,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1146880,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 62,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 63,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 64,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 65,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 66,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 67,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 68,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 69,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 70,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 71,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1163264,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 72,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 73,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 74,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 75,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 76,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 77,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1163264,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 78,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 79,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 80,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 81,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1081344,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 82,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 83,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1069056,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 84,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 85,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 86,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 87,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 88,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1146880,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 89,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 90,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 91,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1183744,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 92,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 93,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 94,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1155072,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 95,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1146880,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 96,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 97,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 98,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 99,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1150976,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 100,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1114112,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 101,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1257472
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 84,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 102,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1257472
+    }
+  ],
+  "status": "PASS"
+}
+<end of output>
+Test time =   8.91 sec
+----------------------------------------------------------
+Test Passed.
+"PERFORMANCE-2" end time: Sep 30 03:00 台北标准时间
+"PERFORMANCE-2" time elapsed: 00:00:08
+----------------------------------------------------------
+
+6/12 Testing: PERFORMANCE-3
+6/12 Test: PERFORMANCE-3
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer_perf.exe" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\build\v0.3-n4-completion-20260930\performance-100MiB.exe" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/performance-3.json"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"PERFORMANCE-3" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+{
+  "allocationMethod": "Test executable global C++ new/delete accounting after report destruction; private commit also recorded independently",
+  "firstTenMaximumPrivateAfterRelease": 1064960,
+  "handlesStable": true,
+  "lastPrivateAfterRelease": 1142784,
+  "limitBytes": 134217728,
+  "liveCppAllocationsStable": true,
+  "peakMethod": "GetProcessMemoryInfo.PeakPagefileUsage; process private commit high-water mark",
+  "peakPrivateCommitBytes": 2379776,
+  "samples": [
+    {
+      "condition": "first analysis in fresh process; OS disk cache not flushed",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 0,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1040384,
+      "privateBytesDuringReport": 1134592
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 1,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1003520,
+      "privateBytesDuringReport": 1146880
+    },
+    {
+      "condition": "same-process warm measurement",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 2,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1028096,
+      "privateBytesDuringReport": 1183744
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 3,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1183744
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 4,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1028096,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 5,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 942080,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 6,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1032192,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 93,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 7,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 942080,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 8,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 9,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 978944,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 10,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1220608
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 11,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 970752,
+      "privateBytesDuringReport": 1224704
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 12,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1224704
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 13,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 999424,
+      "privateBytesDuringReport": 1224704
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 14,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1224704
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 15,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1224704
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 16,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1097728,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 17,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 991232,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 92,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 18,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 19,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1024000,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 20,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 21,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1212416
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 22,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 23,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1036288,
+      "privateBytesDuringReport": 1212416
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 24,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 25,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1011712,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 26,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1138688,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 27,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1048576,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 28,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 29,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 30,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 31,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1028096,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 97,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 32,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1077248,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 93,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 33,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1146880,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 34,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 35,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1183744,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 36,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 37,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 38,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 39,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1204224
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 40,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 41,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 42,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1081344,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 43,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1191936
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 44,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 45,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1187840
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 46,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 47,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1224704
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 48,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 49,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1212416
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 94,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 50,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1146880,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 51,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1036288,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 52,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1101824,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 53,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 54,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 55,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 56,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1105920,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 57,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1036288,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 95,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 58,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 93,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 59,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1069056,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 89,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 60,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 61,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1208320
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 62,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1150976,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 63,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1052672,
+      "privateBytesDuringReport": 1261568
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 64,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 65,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1060864,
+      "privateBytesDuringReport": 1249280
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 66,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1179648,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 94,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 67,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 93,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 68,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 91,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 69,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1040384,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 90,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 70,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 71,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1085440,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 72,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1138688,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 73,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1044480,
+      "privateBytesDuringReport": 1245184
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 74,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 75,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1257472,
+      "privateBytesDuringReport": 1232896
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 76,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 77,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1036288,
+      "privateBytesDuringReport": 1245184
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 78,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1167360,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 79,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 80,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1138688,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 88,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 81,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1040384,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 82,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1089536,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 83,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1073152,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 84,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 85,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1064960,
+      "privateBytesDuringReport": 1236992
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 86,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 87,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1241088
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 88,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1163264,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 89,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1171456,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 90,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 91,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1118208,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 92,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1130496,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 93,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1245184
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 94,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1159168,
+      "privateBytesDuringReport": 1245184
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 87,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 95,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1126400,
+      "privateBytesDuringReport": 1245184
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 96,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1093632,
+      "privateBytesDuringReport": 1245184
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 97,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1175552,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 98,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1122304,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 99,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1134592,
+      "privateBytesDuringReport": 1241088
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 86,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 100,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1175552,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 101,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1110016,
+      "privateBytesDuringReport": 1298432
+    },
+    {
+      "condition": "100 repeated analyses in same process",
+      "durationMs": 85,
+      "fileSize": 104857600,
+      "handles": 96,
+      "iteration": 102,
+      "liveCppBytesAfterRelease": 0,
+      "privateBytesAfterRelease": 1142784,
+      "privateBytesDuringReport": 1298432
+    }
+  ],
+  "status": "PASS"
+}
+<end of output>
+Test time =   9.06 sec
+----------------------------------------------------------
+Test Passed.
+"PERFORMANCE-3" end time: Sep 30 03:00 台北标准时间
+"PERFORMANCE-3" time elapsed: 00:00:09
+----------------------------------------------------------
+
+7/12 Testing: TRACE-INTERFACE-TYPES
+7/12 Test: TRACE-INTERFACE-TYPES
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/trace_interface_types.exe"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"TRACE-INTERFACE-TYPES" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"TRACE-INTERFACE-TYPES" end time: Sep 30 03:00 台北标准时间
+"TRACE-INTERFACE-TYPES" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/12 Testing: TRACE-NORMALIZED
+8/12 Test: TRACE-NORMALIZED
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/trace_tests.exe"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"TRACE-NORMALIZED" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  18 |  18 passed | 0 failed | 0 skipped
+[doctest] assertions: 342 | 342 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.05 sec
+----------------------------------------------------------
+Test Passed.
+"TRACE-NORMALIZED" end time: Sep 30 03:00 台北标准时间
+"TRACE-NORMALIZED" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/12 Testing: RUNTIME-UNIT
+9/12 Test: RUNTIME-UNIT
+Command: "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/runtime_tests.exe"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"RUNTIME-UNIT" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  12 |  12 passed | 0 failed | 0 skipped
+[doctest] assertions: 300 | 300 passed | 0 failed |
+[doctest] Status: SUCCESS!
+<end of output>
+Test time =   0.29 sec
+----------------------------------------------------------
+Test Passed.
+"RUNTIME-UNIT" end time: Sep 30 03:00 台北标准时间
+"RUNTIME-UNIT" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/12 Testing: RUNTIME-INTEGRATION
+10/12 Test: RUNTIME-INTEGRATION
+Command: "C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe" "-NoProfile" "-File" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/tests/runtime_integration.ps1" "-Analyzer" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer/Release/analyzer.exe" "-Fixtures64" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x64/Release" "-Fixtures86" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x86/Release" "-EvidenceDir" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/runtime" "-BaselineAnalyzer" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.2-n0-static/analyzer/Release/analyzer.exe"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"RUNTIME-INTEGRATION" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+
+Test                                 Status Detail
+----                                 ------ ------
+RT-003-tree-exit                     PASS   expected=0 actual=0
+RT-003-x64                           PASS   
+RT-007-real-tree                     PASS   
+RT-007-creation-15308                PASS   
+RT-007-parent-15308                  PASS   
+RT-007-creation-21012                PASS   
+RT-007-parent-21012                  PASS   
+RT-007-creation-37052                PASS   
+RT-011-known-dll                     PASS   
+RT-019-unicode                       PASS   
+RT-004-x86-exit                      PASS   expected=0 actual=0
+RT-004-real-x86                      PASS   
+RT-012-x86-module                    PASS   
+RT-025-static-runtime                PASS   
+RT-026-comparison                    PASS   
+RT-020-path-exit                     PASS   expected=0 actual=0
+RT-020-exact-path                    PASS   
+RT-021-ambiguous-exit                PASS   expected=7 actual=7
+RT-021-no-name-guess                 PASS   
+RT-020-mismatch-exit                 PASS   expected=7 actual=7
+RT-020-mismatch-rejected             PASS   
+RT-005-invalid-exit                  PASS   expected=7 actual=7
+RT-005-no-facts                      PASS   
+RT-006-system-exit                   PASS   expected=7 actual=7
+RT-006-real-denied                   PASS   
+RT-028-static-exit                   PASS   expected=0 actual=0
+RT-028-no-runtime                    PASS   
+RT-026-baseline-exit                 PASS   expected=0 actual=0
+RT-026-exact-baseline-preserved      PASS   
+RT-026-static-evidence-preserved     PASS   
+RT-001-static-framework              PASS   
+RT-001-static-staticAnalysis         PASS   
+RT-001-static-timezoneSources        PASS   
+RT-001-static-timezoneSourceEvidence PASS   
+RT-001-static-processModel           PASS   
+RT-001-static-recommendedAdapters    PASS   
+RT-027-hash-mismatch-exit            PASS   expected=7 actual=7
+RT-027-no-mixed-identity             PASS   
+RT-008-short-child-exit              PASS   expected=0 actual=0
+RT-008-no-invented-child             PASS   
+RT-017-exit-exit                     PASS   expected=0 actual=0
+RT-017-preserve-exited-facts         PASS   
+RT-018-unload-exit                   PASS   expected=0 actual=0
+RT-018-module-history                PASS   
+RT-030-medium-integrity              PASS   
+RT-029-bad-1                         PASS   
+RT-029-bad-2                         PASS   
+RT-029-bad-3                         PASS   
+RT-029-bad-4                         PASS   
+RT-029-bad-5                         PASS   
+RT-029-bad-6                         PASS   
+RT-029-bad-7                         PASS   
+RT-029-no-overwrite                  PASS   
+RT-030-fixture-exit-37052            PASS   
+RT-030-fixture-exit-7468             PASS   
+RT-030-fixture-exit-33088            PASS   
+RT-030-fixture-exit-35056            PASS   
+RT-030-fixture-exit-40132            PASS   
+
+<end of output>
+Test time =  18.88 sec
+----------------------------------------------------------
+Test Passed.
+"RUNTIME-INTEGRATION" end time: Sep 30 03:00 台北标准时间
+"RUNTIME-INTEGRATION" time elapsed: 00:00:18
+----------------------------------------------------------
+
+11/12 Testing: TRACE-FIXTURE-ORACLE
+11/12 Test: TRACE-FIXTURE-ORACLE
+Command: "C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe" "-NoProfile" "-File" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/tests/trace_fixture_smoke.ps1" "-Fixtures64" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x64/Release" "-Fixtures86" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/fixtures-x86/Release" "-EvidenceDir" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression/trace-fixture"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"TRACE-FIXTURE-ORACLE" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+
+Case              Architecture Status Source
+----              ------------ ------ ------
+N2-FIXTURE-ORACLE x64          PASS   REAL_OS owned fixture WITHOUT attach
+N2-FIXTURE-ORACLE x86          PASS   REAL_OS owned fixture WITHOUT attach
+
+<end of output>
+Test time =   0.98 sec
+----------------------------------------------------------
+Test Passed.
+"TRACE-FIXTURE-ORACLE" end time: Sep 30 03:00 台北标准时间
+"TRACE-FIXTURE-ORACLE" time elapsed: 00:00:00
+----------------------------------------------------------
+
+12/12 Testing: REPORT-CONTRACTS
+12/12 Test: REPORT-CONTRACTS
+Command: "C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/powershell/pwsh.exe" "-NoProfile" "-File" "C:/Users/a6044/Documents/ChatGPT/Analyzer-B/tools/ValidateV02Reports.ps1" "-EvidenceRoot" "C:\Users\a6044\Documents\ChatGPT\Analyzer-B\artifacts\v0.3\n4-completion-20260930\regression"
+Directory: C:/Users/a6044/Documents/ChatGPT/Analyzer-B/build/v0.3-n4-completion-20260930/analyzer
+"REPORT-CONTRACTS" start time: Sep 30 03:00 台北标准时间
+Output:
+----------------------------------------------------------
+Report contracts: 35 PASS
+<end of output>
+Test time =   1.23 sec
+----------------------------------------------------------
+Test Passed.
+"REPORT-CONTRACTS" end time: Sep 30 03:00 台北标准时间
+"REPORT-CONTRACTS" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Sep 30 03:00 台北标准时间

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 
 
 def sha(path):
@@ -20,6 +21,7 @@ def main():
     parser.add_argument("no_target", type=Path)
     parser.add_argument("--fixture-manifest", type=Path)
     parser.add_argument("--n4",action="store_true")
+    parser.add_argument("--regression-manifest", type=Path, help="Actual current 12-group regression evidence for changed normalized core/CMake")
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
     evidence = args.evidence.resolve()
@@ -68,17 +70,43 @@ def main():
             for item in fixtures["inputs"] + fixtures["binaries"]:
                 verify(Path(item["path"]), item["sha256"])
             add(args.fixture_manifest)
-        # No old product source/ABI changes: no reason to rerun all N2 regression.
+        regression_paths = set()
+        if args.regression_manifest:
+            regression = json.loads(args.regression_manifest.read_text(encoding="utf-8"))
+            if regression["status"] != "PASS":
+                raise ValueError("current regression not PASS")
+            for item in regression["inputs"] + regression["outputs"]:
+                verify(Path(item["path"]), item["sha256"])
+                regression_paths.add(Path(item["path"]).resolve())
+            junit = Path(regression["junit"])
+            if junit.resolve() not in regression_paths:
+                raise ValueError("unlocked regression JUnit")
+            cases = ET.parse(junit).getroot().findall(".//testcase")
+            required = {"CORE-REGRESSION", "FILESYSTEM-INTEGRATION", "CLI-SCOPE-INTEGRATION", "PERFORMANCE-1",
+                        "PERFORMANCE-2", "PERFORMANCE-3", "TRACE-INTERFACE-TYPES", "TRACE-NORMALIZED", "RUNTIME-UNIT",
+                        "RUNTIME-INTEGRATION", "TRACE-FIXTURE-ORACLE", "REPORT-CONTRACTS"}
+            if {c.attrib["name"] for c in cases} != required or len(cases) != 12 or any(
+                    c.find("failure") is not None or c.find("error") is not None or c.find("skipped") is not None for c in cases):
+                raise ValueError("incomplete or failing regression groups")
+            linked_core = [r for r in host["inputs"] if Path(r["path"]).name == "analyzer_core.lib"]
+            if len(linked_core) != 1 or Path(linked_core[0]["path"]).resolve() not in regression_paths:
+                raise ValueError("host does not use regression core")
+            for name in ("src/trace_aggregate.h", "src/trace_aggregate.cpp", "tests/trace_tests.cpp"):
+                if (root / name).resolve() not in regression_paths:
+                    raise ValueError("new normalized input outside regression manifest: " + name)
+            add(args.regression_manifest)
+            result["checks"].append("current normalized core and host library bound to 12/12 actual regression groups")
+        # Shared changes require actual matching regression, not bypassing the historical guard.
         for path in ["src/runtime.cpp", "src/runtime.h", "src/process_identity.h", "src/trace_backend.h", "src/trace_backend.cpp", "src/trace_model.h", "src/trace_model.cpp", "CMakeLists.txt"]:
             data = subprocess.check_output(["git", "show", "41cf079:" + path], cwd=root)
-            if (root / path).read_bytes() != data:
+            if (root / path).read_bytes() != data and (root / path).resolve() not in regression_paths:
                 raise ValueError("N2 shared input changed; affected regression required: " + path)
             add(root / path)
         tests = json.loads(args.no_target.read_text())
         verify(Path(tests["binary"]), tests["sha256"])
         if tests["sha256"] != worker["binary"]["sha256"] or len(tests["results"]) != 7 or any(r["status"] != "PASS" for r in tests["results"]):
             raise ValueError("current no-target validation incomplete")
-        result["checks"].append("seven current worker no-target tests PASS; N2 shared source unchanged")
+        result["checks"].append("seven current worker no-target tests PASS; shared inputs unchanged or covered by current regression")
         pins = json.loads((root / "third_party/frida-policy/build-toolchain.json").read_text(encoding="utf-8-sig"))
         dumpbin = Path(pins["MsvcDirectory"]) / "bin/Hostx64/x64/dumpbin.exe"
         forbidden = re.compile(r"\b(?:ShellExecute[AW]?|AdjustTokenPrivileges|LookupPrivilegeValue[AW]?|SetNamedSecurityInfo[AW]?|SetSecurityInfo|SetFileSecurity[AW]?)\b")
@@ -102,6 +130,9 @@ def main():
             add(root / "tests/trace_benchmark.py")
         if args.n4:
             for name in ("tests/trace_handshake_real.py","tests/trace_resources.py","tests/trace_resources_freeze.py","tests/trace_resource_rules.py","tests/trace_caller.cpp","tests/trace_handshake_tests.cpp"):
+                add(root/name)
+        if args.regression_manifest:
+            for name in ("tests/trace_caller_matrix.py", "tests/trace_agent_caller_tests.cjs", "tests/trace_caller.def"):
                 add(root/name)
         result["sourceAudit"] = str(evidence / "incremental-policy-audit.md")
         result["status"] = "PASS"

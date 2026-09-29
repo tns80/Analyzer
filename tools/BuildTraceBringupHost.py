@@ -1,4 +1,4 @@
-"""Compile the internal N3B driver against the unchanged, already-tested N2 core."""
+"""Compile the internal bring-up driver against the explicitly supplied tested core."""
 import argparse
 import hashlib
 import json
@@ -36,7 +36,8 @@ def main():
                "bcrypt.lib", "version.lib", "psapi.lib", "/Fe:" + str(binary), "/Fo:" + str(output / "trace_bringup_host.obj"),
                "/link", "/DYNAMICBASE", "/NXCOMPAT", "/MAP:" + str(output / "trace-bringup-host.map")]
     inputs = [source, core, compiler, Path(__file__), args.worker_build,
-              root / "src/runtime.h", root / "src/process_identity.h", root / "src/trace_backend.h", root / "src/trace_model.h"]
+              root / "src/runtime.h", root / "src/process_identity.h", root / "src/trace_backend.h", root / "src/trace_model.h",
+              root / "src/trace_aggregate.h"]
     record = {"command": command, "inputs": [{"path": str(p.resolve()), "sha256": sha(p)} for p in inputs],
               "environment": worker["environment"]}
     with (args.evidence / "host-build.log").open("wb") as log:

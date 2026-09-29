@@ -1,0 +1,514 @@
+{
+  "status": "PASS",
+  "realAttach": "NOT_RUN",
+  "kind": "INCREMENTAL_PRE_ATTACH_GATE",
+  "baseline": "fbf79079ebe9d99523989d0b3cfceefa85893aff",
+  "checks": [
+    "current worker/host build input and output hashes",
+    "six actually reused N3A devkit/helper/agent components unchanged",
+    "current normalized core and host library bound to 12/12 actual regression groups",
+    "seven current worker no-target tests PASS; shared inputs unchanged or covered by current regression",
+    "actual current PE architecture/import/dependency reports saved; forbidden imports absent"
+  ],
+  "reusedN3AComponents": [
+    {
+      "path": "build\\v0.3-n3a-20260928\\policy-x64\\src\\devkit\\frida-core.lib",
+      "kind": "core-backend-component",
+      "bytes": 138133014,
+      "sha256": "cc7527045cedf138048fad943a9c2fd37c0d23e6f58091d868b0248820a43885"
+    },
+    {
+      "path": "build\\v0.3-n3a-20260928\\policy-x64\\src\\devkit\\frida-core.h",
+      "kind": "core-backend-component",
+      "bytes": 2645178,
+      "sha256": "164e14fec1cb02550af690c5122f96f86a88069e40f3953f96acbd001a425b43"
+    },
+    {
+      "path": "build\\v0.3-n3a-20260928\\policy-x64\\src\\frida-helper.exe",
+      "kind": "x64-helper",
+      "bytes": 2012160,
+      "sha256": "01c7f7fa5c342e5db68129a88bb788e6e5de85909d4a99d1b562476e49e6ff13"
+    },
+    {
+      "path": "build\\v0.3-n3a-20260928\\policy-x64\\lib\\agent\\frida-agent.dll",
+      "kind": "x64-agent",
+      "bytes": 6170624,
+      "sha256": "05db599c84a7db86081123301aaf1adad040ba8309d857f5754ae8e717fa8ff4"
+    },
+    {
+      "path": "build\\v0.3-n3a-20260928\\policy-x64\\compat\\frida-helper.exe",
+      "kind": "x86-helper",
+      "bytes": 1670656,
+      "sha256": "530b6d24f0d986a3d9e4f5f84eeef69543a3d8334d75d44f3004226d6daacc40"
+    },
+    {
+      "path": "build\\v0.3-n3a-20260928\\policy-x64\\compat\\frida-agent.dll",
+      "kind": "x86-agent",
+      "bytes": 5411328,
+      "sha256": "68e90c1486f3bc7f75807526220455cf7b5a965f4c142a7c064e87a2706f7747"
+    }
+  ],
+  "sourceAudit": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\incremental-policy-audit.md",
+  "inputs": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_worker.cpp",
+      "sha256": "a94516cc71c60b70856fb65239b4c4de926010f121f42852856be27302348302",
+      "bytes": 12102
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\BuildFridaWorker.py",
+      "sha256": "b0e78ac9576bf9ec654840a0f3e79ab12c5432aa5a855cb9b26c2976a87992d4",
+      "bytes": 6012
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619",
+      "bytes": 677776
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\third_party\\nlohmann\\json.hpp",
+      "sha256": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63",
+      "bytes": 953436
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\src\\devkit\\frida-core.h",
+      "sha256": "164e14fec1cb02550af690c5122f96f86a88069e40f3953f96acbd001a425b43",
+      "bytes": 2645178
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\src\\devkit\\frida-core.lib",
+      "sha256": "cc7527045cedf138048fad943a9c2fd37c0d23e6f58091d868b0248820a43885",
+      "bytes": 138133014
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\frida-env.dat",
+      "sha256": "ee4ff13f136f03d1582d2b9cae0118d6bf2401b0fdb15c518a495ae95746afc8",
+      "bytes": 2177
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_agent_bringup.js",
+      "sha256": "dff7328c6b2292f10dbb3b4d6bae21707ac62d2bec6b9924610704dfd5e205bb",
+      "bytes": 7070
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-worker-20260930\\trace_agent_compiled.js",
+      "sha256": "dff7328c6b2292f10dbb3b4d6bae21707ac62d2bec6b9924610704dfd5e205bb",
+      "bytes": 7070
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_worker_bringup.h",
+      "sha256": "4500dfc0ad466e3461597ddf424f2ce9fadf678312a375713dfdbba7438e8c01",
+      "bytes": 13300
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-worker-20260930\\trace_agent_embedded.h",
+      "sha256": "e00a059b8922952f58ab4f15e2724a61771d168a7882aaaf8e3d90f5e20aa577",
+      "bytes": 7415
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_identity_handshake.h",
+      "sha256": "938b89715437a018d4f01dfbde89df6d3b936c966df09107ae5a6235de67874d",
+      "bytes": 1779
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_backend.h",
+      "sha256": "6189043d3994f0b0c3bfe8db8220dac72754bd63fe5ddf1cfa7750290b5695ee",
+      "bytes": 7055
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\third_party\\frida-policy\\build-toolchain.json",
+      "sha256": "3cde69a0090b2aae3d5898d83925cc9e40fa4ae1062ece1a835dece256e00d02",
+      "bytes": 563
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-worker-20260930\\analyzer-trace-worker.exe",
+      "sha256": "0d7cc702b72d6531ee7799c23d9b1392f0759547dacfde8ab71e4e51e96188cf",
+      "bytes": 24425472
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_bringup_host.cpp",
+      "sha256": "e07ad3f3c73d407da380881568559d357e90c9da6778f4e6a6d6cb76ebc1eb5c",
+      "bytes": 27565
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-20260930\\analyzer\\Release\\analyzer_core.lib",
+      "sha256": "1ca3268d0a8e7f7b1f769d706ba909ca4e2995e2033efd4c7783184efadc7973",
+      "bytes": 31353278
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\BuildTraceBringupHost.py",
+      "sha256": "018dd90d2fccda01e7accc8c9cac7b0d32a4144b8329f04fdf5afa9ee1d2e775",
+      "bytes": 2691
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\worker-build\\worker-build.json",
+      "sha256": "87f1ed8325092cba64caa94ad5bd3813fffc2fe27fb3ecbd2f91f4a24115f965",
+      "bytes": 5836
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\runtime.h",
+      "sha256": "2b658991b5198d9a66b5dcb7cbdee03dc1ee8d16e8377652d6d0a72415859a94",
+      "bytes": 1032
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\process_identity.h",
+      "sha256": "1f6162ea412222e5a63b985ed39f2610faa42be89c0d6ef1b7e8cfecc6c848c3",
+      "bytes": 759
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_model.h",
+      "sha256": "c290ff23017d795ad716b3624497a3a559355f5aa76b7cc7b520117e98595e69",
+      "bytes": 2706
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_aggregate.h",
+      "sha256": "de498c5fa3ec6224f40f487889eb2fe43bc2a1616cf8f6e553e0b76f737cd8fa",
+      "bytes": 1151
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-host-20260930\\trace-bringup-host.exe",
+      "sha256": "5eb52e088ca3cd58e75e42e7806e5bbaaa3b437c59a206b332a295b4d4452ec0",
+      "bytes": 720384
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\src\\frida-helper.exe",
+      "sha256": "01c7f7fa5c342e5db68129a88bb788e6e5de85909d4a99d1b562476e49e6ff13",
+      "bytes": 2012160
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\lib\\agent\\frida-agent.dll",
+      "sha256": "05db599c84a7db86081123301aaf1adad040ba8309d857f5754ae8e717fa8ff4",
+      "bytes": 6170624
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\compat\\frida-helper.exe",
+      "sha256": "530b6d24f0d986a3d9e4f5f84eeef69543a3d8334d75d44f3004226d6daacc40",
+      "bytes": 1670656
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n3a-20260928\\policy-x64\\compat\\frida-agent.dll",
+      "sha256": "68e90c1486f3bc7f75807526220455cf7b5a965f4c142a7c064e87a2706f7747",
+      "bytes": 5411328
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n2-regression-20260928-115320\\fixtures-x64\\Release\\trace_fixture.exe",
+      "sha256": "10121532e33e61d9d8bcae23ed9fd2e99b2146e1b78ae27240fdb966df3caeea",
+      "bytes": 56832
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n2-regression-20260928-115320\\fixtures-x86\\Release\\trace_fixture.exe",
+      "sha256": "54cc047540803daa83166a9aa423fb6dc8870dd42030f1617e2d2bb305c033a9",
+      "bytes": 49664
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\fixture-project\\CMakeLists.txt",
+      "sha256": "adc34d3b925781d2a5dad04e12d1591dfdc5854241e953aba111b7166bedf182",
+      "bytes": 1802
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_fixture.cpp",
+      "sha256": "8e12adc49f11c20c04ae4517242f30c0ffd37f2de15707cf7d7fde987faae429",
+      "bytes": 9393
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_caller.cpp",
+      "sha256": "53a8b655d1f601ed886a830bc90851b1236beed87e19848dd3337f03dd571d77",
+      "bytes": 287
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_caller.def",
+      "sha256": "f03ac40e8791554346fc6566b18023b273dec351f412350da1f93a5cc1441013",
+      "bytes": 24
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\BuildTraceCallerFixtures.py",
+      "sha256": "d16b4b58f0635bedfb44f963279c55de4196abac192f0be6ced6337109a833e1",
+      "bytes": 2321
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\CMakeCache.txt",
+      "sha256": "37dc2427d1ef94c8e9c1b419f11f4f18eadad48816109da41cc3b9d687a3cab7",
+      "bytes": 14345
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\CMakeCache.txt",
+      "sha256": "37f12280ca35fc818f444fe47c081056281573ea3deb004c1d588a766bf32177",
+      "bytes": 14353
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\trace_fixture.exe",
+      "sha256": "1a5c1333e3f0b142609a81a50dd92490273d246be9291681e1947333f59f8dca",
+      "bytes": 92672
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\trace_caller.dll",
+      "sha256": "b0211389b9df7a148e0d8f66822e6696640967cab4a999f6e44a86903a9380ae",
+      "bytes": 9728
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\caller_a.dll",
+      "sha256": "90dc1bc2ed4052da0303ca89accb1ffa3834f8f95d547b8677bbb2acd4d10d6e",
+      "bytes": 9728
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x64\\Release\\caller_b.dll",
+      "sha256": "e8e2d934c993ca62262ca49a6fbf8485ef061f539efc1b0ff1efa00f36a9602f",
+      "bytes": 9728
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\trace_fixture.exe",
+      "sha256": "597f3a5a6259db0a23e3e170b016a7e7cb1e14baa03d922e222710f038ef7485",
+      "bytes": 85504
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\trace_caller.dll",
+      "sha256": "99fee44c9b4f6980c09a3247eb18e5c4ee7c38aaa822e0810bd4079f628473bd",
+      "bytes": 9216
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\caller_a.dll",
+      "sha256": "9be0f65f20b6b9236af54734ef1943a19ce002b3d80cfb6d2f7595eca145f624",
+      "bytes": 9216
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-callers-20260930-02\\x86\\Release\\caller_b.dll",
+      "sha256": "c8b32e20a0808c6e6c09b86867d30ef4e5ac61199381bfac808b9d7749c720a7",
+      "bytes": 9216
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\caller-build-02\\fixture-build.json",
+      "sha256": "77f828570d90986d2a3a459c09069537a28a383fe1594f5363946d841fee8624",
+      "bytes": 5570
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\collect.cpp",
+      "sha256": "01c6480f60a671e0fef06a888f6442024545df1e96367a55d0b957362399d5e9",
+      "bytes": 12344
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\core.cpp",
+      "sha256": "c2ab327244ed11b1aafa68f2015de48f0d1db0bf361ad7ec791907da2c49b33c",
+      "bytes": 14817
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\directory.cpp",
+      "sha256": "8c82c3713a11e768943083e48bc433a8d6b48d1223f369a04c5b80423c845d51",
+      "bytes": 3576
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\main.cpp",
+      "sha256": "7d8c105516ba610aea939d01d61af5b407829317e2674b81f178965fbbcb997f",
+      "bytes": 3859
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\output.cpp",
+      "sha256": "09543d2b812ebda601766379d63d775b9b25572000451c042aa1441bbaa90a46",
+      "bytes": 4381
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\pe.cpp",
+      "sha256": "70a293f57e106bb24fb901121dbe0df890f9ab8ee0dade76aa1b4bea692ad2ab",
+      "bytes": 3818
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\rules.cpp",
+      "sha256": "0a251867f02f97bb576d1443110b7ff09524921c54628148f7eeeceecfcdf645",
+      "bytes": 6393
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\runtime.cpp",
+      "sha256": "2d0828811017fc1f1963dcbef1c0c5327197cb866afdd51c5a96dfe2db9e6d7c",
+      "bytes": 22705
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_aggregate.cpp",
+      "sha256": "cca7486299fb4f6517a954ce041f584853224e037297716006a00fddf3e72755",
+      "bytes": 4528
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_backend.cpp",
+      "sha256": "3e2e74ce8f4c6864e0492dce28e6603fdea9f4a2e07290eb16a36b339a280ca5",
+      "bytes": 4442
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\trace_model.cpp",
+      "sha256": "d93492cfc75f4a01a426fcb950f08c89596d22c2f5fd3df1198e3768660d865c",
+      "bytes": 18446
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\src\\core.h",
+      "sha256": "86263cf8d6c6d583bb8a3d88a6dc6c8b14ad27a3149c02323386a22c561c0364",
+      "bytes": 2905
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\CMakeLists.txt",
+      "sha256": "2977921829cf3579382711c3fd135e6be6a2fde22e85e8205fb2d7f7ba5ce6c4",
+      "bytes": 5481
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_tests.cpp",
+      "sha256": "6ce255f201dce32ba23b1ba8775e3be30c25dcfc9bd5b77a4e72f9d249bdc385",
+      "bytes": 18801
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_interface_types.cpp",
+      "sha256": "c861c48ead07d400ae70fa488db9700f747f5db1e4c20a5d74b313e6276cfc40",
+      "bytes": 557
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\dependencies.lock.json",
+      "sha256": "276ecd300c4959cd44bb32d015d06ccc96298cb5424cb4387b097b7e07ea62de",
+      "bytes": 1348
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\BuildAndTest.ps1",
+      "sha256": "cde2cf1d63a2587ad752c693445ddff5732948391f9dddb14ca5f01659022572",
+      "bytes": 5766
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-20260930\\analyzer\\Release\\analyzer.exe",
+      "sha256": "3961256514be335f1d0a6c95b3cabcffd4cae3c1997b54faac4622c0291d4728",
+      "bytes": 493568
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n4-completion-20260930\\analyzer\\Release\\trace_tests.exe",
+      "sha256": "9f704a7c97acbd97d6dd2169f7f3818655079a1e3bd9a16391b17f14df4502e5",
+      "bytes": 994816
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\regression\\ctest-results.xml",
+      "sha256": "a5a161fe15ba1ca07d7bd0b935a142ea1d68607be7604d3134adcacb640bb557",
+      "bytes": 9871
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\regression\\ctest.log",
+      "sha256": "bb78a35cff0d4c0dbdb630c9142dacb38a822b80da1cd20cd16a2a8a8db56885",
+      "bytes": 1464
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\regression\\build.log",
+      "sha256": "433fbb92361db53fed47ce309941fa5cdec2c819a95b817f24287535eb73fae4",
+      "bytes": 2510
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\regression\\configure.log",
+      "sha256": "afe121633c14c5811f99edbaa5aa25b7453eac44146573095be6f4a53c0a1025",
+      "bytes": 552
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\regression\\run.json",
+      "sha256": "cfc513f7f2260002c0c0b0dbaa14af40793b58bb4026d6762df0536ed3bd64b6",
+      "bytes": 549
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\regression\\regression-manifest.json",
+      "sha256": "4ee99f017e56c7e541b55d17251b7e58bb2dd961026b03d40e8eaa1475fab0ab",
+      "bytes": 6176
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\worker-current.imports.txt",
+      "sha256": "e8feb638919933c72f75f8d22ca677deb3a0fd0f79fe20ac9f0cfe4caf8d26c9",
+      "bytes": 16538
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\worker-current.headers.txt",
+      "sha256": "3c1ae09cedbf8a1da0d47e5cf3565ef12e47205196ca58cc48581ffa8eb05d2e",
+      "bytes": 5725
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\worker-current.dependents.txt",
+      "sha256": "219b582d2278266e5b21ebe834b69b5b95a4714c6e76c42d0efa513c1475e089",
+      "bytes": 621
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\host-current.imports.txt",
+      "sha256": "0fdcbaafbb79f74b3031047cb542f71f2d73562f0eae7f28da5c80ceebc55c7a",
+      "bytes": 18992
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\host-current.headers.txt",
+      "sha256": "b9aed51cbcf884d111c29a94ac91706d3e66a7a1701d3d8b7dbf389bc58b3af4",
+      "bytes": 5277
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\host-current.dependents.txt",
+      "sha256": "4d3d7ed890c17b6d571cde4dc4e8a9384b60fa72a4149d0ce78871a2ec525de0",
+      "bytes": 850
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\host-build\\host-build.json",
+      "sha256": "51d2afb62e4f4cf4eae99f6eb1644a8d86d346274384973e7bb5360d7b52cead",
+      "bytes": 4880
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\worker-no-target",
+      "sha256": "d1c97cf28c3731878b9860798e74e38c48939ad9c3cb7a858a80047020107ddd",
+      "bytes": 3329
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\AuditTraceBringup.py",
+      "sha256": "dfb1612854b594de2dd3c6dce934d3d525e239c262c9d8eb36e52a30a177613a",
+      "bytes": 9382
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_worker_policy.py",
+      "sha256": "876904fc77493680c4c5394cdf560341c88944d2c3e9f23b8540dd7ed9c3428c",
+      "bytes": 8478
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_bringup.py",
+      "sha256": "942f61f82666436e649a222a2c760404cb42716e1f93a94897ea3033a1cb6b82",
+      "bytes": 8486
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_denied_fixture.py",
+      "sha256": "a728af78ad582150581074ac934f03dad4d857501a3944a1ea296eacd78ee906",
+      "bytes": 13439
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\artifacts\\v0.3\\n4-completion-20260930\\audit\\incremental-policy-audit.md",
+      "sha256": "dbca55bd45228c7f12b55d5c7ca41aa9fb9c2ccc6abfd8189de120c563027f92",
+      "bytes": 3180
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_benchmark.py",
+      "sha256": "db0e3866e822650c9fe860652c434e60b4689dc46ae2f657283107901828eb07",
+      "bytes": 8859
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_handshake_real.py",
+      "sha256": "8795a4a8c108ed34b4853fe49d35c810cf987bbe4b705f23d79fdc14e3bf77a3",
+      "bytes": 4684
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_resources.py",
+      "sha256": "606445c46f92ede01f0dffd097a593db6345a09de0d5f637a60c2a84a3b8ff77",
+      "bytes": 9037
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_resources_freeze.py",
+      "sha256": "b57c07c52539bf29bbe0ca57fa264242100087b24bcf7c11c6ed54d4be2f8e05",
+      "bytes": 10187
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_resource_rules.py",
+      "sha256": "13a057ee74815fb759604dd633ec8e48129cfee67eba24734896bd047acd6f99",
+      "bytes": 2213
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_handshake_tests.cpp",
+      "sha256": "7649459f80d68d1778b6a34b894b1bf39ed278b5874b88dfbbd838b718fe0cf2",
+      "bytes": 1678
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_caller_matrix.py",
+      "sha256": "40ae71383097db42d1514b64d18223f096ad106c9ec6231e9c9fe6e43a75230b",
+      "bytes": 9229
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_agent_caller_tests.cjs",
+      "sha256": "be8dfab8a2c3798e2979f3f60ef6cac19e18b55f3ececc295f618370824db1ea",
+      "bytes": 3135
+    }
+  ]
+}
