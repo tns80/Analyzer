@@ -7,4 +7,7 @@ namespace analyzer::trace {
 // Neither historical JSON nor a PID can supply a replacement lease.
 ObservedIdentityLease currentTraceRoot(const Result&, const IdentityLeases&);
 TargetIdentity traceTargetFromObservation(const Json&, const ObservedIdentityLease&);
+// Freeze preserves a verified snapshot identity even if its held process exits afterward.
+// It never authorizes attach: verifyIdentityLease is still mandatory before an attempt ACK.
+TargetIdentity frozenTraceTargetFromObservation(const Json&, const ObservedIdentityLease&);
 }

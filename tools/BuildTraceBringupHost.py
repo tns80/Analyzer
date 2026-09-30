@@ -37,7 +37,7 @@ def main():
                "/link", "/DYNAMICBASE", "/NXCOMPAT", "/MAP:" + str(output / "trace-bringup-host.map")]
     inputs = [source, core, compiler, Path(__file__), args.worker_build,
               root / "src/runtime.h", root / "src/process_identity.h", root / "src/trace_backend.h", root / "src/trace_model.h",
-              root / "src/trace_aggregate.h", root / "src/trace_identity.h"]
+              root / "src/trace_aggregate.h", root / "src/trace_identity.h", root / "src/trace_worker_client.h",root / "src/trace_host_deadlines.h"]
     record = {"command": command, "inputs": [{"path": str(p.resolve()), "sha256": sha(p)} for p in inputs],
               "environment": worker["environment"]}
     with (args.evidence / "host-build.log").open("wb") as log:

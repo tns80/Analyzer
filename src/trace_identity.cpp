@@ -19,11 +19,10 @@ unsigned lastProcessCycle(const Json& report) {
     return *last;
 }
 }
-TargetIdentity traceTargetFromObservation(const Json& report,const ObservedIdentityLease& observed) {
+static TargetIdentity referenceFromObservation(const Json& report,const ObservedIdentityLease& observed) {
     try {
         if(!observed.identity || observed.cycle!=lastProcessCycle(report))invalid();
         const auto& lease=*observed.identity;
-        verifyIdentityLease(lease);
         const auto path=utf8(lease.path);
         if(path.empty() || path.size()>8192 || path.find('\0')!=std::string::npos)invalid();
         const auto& rt=report.at("runtimeObservation");
@@ -47,8 +46,26 @@ TargetIdentity traceTargetFromObservation(const Json& report,const ObservedIdent
         }
         if(matches!=1)invalid();
         return {lease.id,lease.pid,std::to_string(lease.created),path,
-                lease.arch=="x64"?Architecture::x64:Architecture::x86,observed.processEvidenceId};
+                lease.arch=="x64"?Architecture::x64:lease.arch=="x86"?Architecture::x86:Architecture::unsupported,observed.processEvidenceId};
     } catch(const Error&) {throw;} catch(const Json::exception&) {invalid();}
+}
+TargetIdentity traceTargetFromObservation(const Json& report,const ObservedIdentityLease& observed) {
+    const auto target=referenceFromObservation(report,observed);
+    verifyIdentityLease(*observed.identity);
+    return target;
+}
+TargetIdentity frozenTraceTargetFromObservation(const Json& report,const ObservedIdentityLease& observed) {
+    const auto target=referenceFromObservation(report,observed);
+    try {verifyIdentityLease(*observed.identity);}
+    catch(const Error& e) {
+        if(e.code!="PROCESS_EXITED")throw;
+        // Preserve the original object's identity, never reopen a numeric PID.
+        FILETIME c{},exit{},kernel{},user{};
+        if(GetProcessId(observed.identity->handle.h)!=target.pid ||
+           !GetProcessTimes(observed.identity->handle.h,&c,&exit,&kernel,&user) ||
+           ((std::uint64_t(c.dwHighDateTime)<<32)|c.dwLowDateTime)!=observed.identity->created)invalid();
+    }
+    return target;
 }
 ObservedIdentityLease currentTraceRoot(const Result& observation,const IdentityLeases& leases) {
     if(observation.exitCode)invalid();

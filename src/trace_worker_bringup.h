@@ -2,6 +2,8 @@
 // Private fixed-profile N3B engine. Never crosses ITraceBackend's value boundary.
 #include "trace_agent_embedded.h"
 #include "trace_identity_handshake.h"
+#include "trace_worker_schedule.h"
+#include "trace_internal_progress.h"
 #include <chrono>
 #include <condition_variable>
 #include <deque>
@@ -9,15 +11,100 @@
 #include <mutex>
 #include <map>
 #include <thread>
+#include <memory>
+#include <atomic>
+#include <cstdio>
 
 namespace analyzer::worker {
 using Json = nlohmann::json;
+template<class F> auto boundedCallWithCancel(unsigned ms,GCancellable* cancel,F operation N7_PROGRESS_PARAMETERS) {
+    N7_PROGRESS(subject,stage,"start");
+    std::mutex mutex;std::condition_variable condition;bool done=false;
+    std::thread timer([&]{std::unique_lock lock(mutex);if(!condition.wait_for(lock,std::chrono::milliseconds(ms),[&]{return done;})){N7_PROGRESS(subject,stage,"cancel_begin");g_cancellable_cancel(cancel);N7_PROGRESS(subject,stage,"cancel_done");}});
+    const auto finish=[&]{{std::lock_guard lock(mutex);done=true;}condition.notify_one();timer.join();};
+    try{auto result=operation(cancel);N7_PROGRESS(subject,stage,"operation_returned");finish();N7_PROGRESS(subject,stage,"done");return result;}catch(...){N7_PROGRESS(subject,stage,"exception");finish();throw;}
+}
+template<class F> auto boundedCall(unsigned ms,F operation N7_PROGRESS_PARAMETERS) {
+    auto* cancel=g_cancellable_new();
+    try{auto value=boundedCallWithCancel(ms,cancel,std::move(operation) N7_PROGRESS_CONTEXT(subject,stage));g_object_unref(cancel);return value;}
+    catch(...){g_object_unref(cancel);throw;}
+}
+// One local device/runtime per private worker; the existing target engine owns its
+// own session/script. Lazy open keeps initialization after the verified attempt ACK.
+class LocalBackend {
+public:
+    ~LocalBackend(){close();}
+    bool open(std::string& detail) {
+        if(device_)return true;
+        if(closed_){detail="backend already closed";return false;}
+        if(attempted_){detail=error_;return false;}
+        attempted_=true;
+        N7_PROGRESS("shared","backend_open","start");
+        frida_init();initialized_=true;manager_=frida_device_manager_new();
+        GError* error=nullptr;
+        device_=frida_device_manager_get_device_by_type_sync(manager_,FRIDA_DEVICE_TYPE_LOCAL,0,nullptr,&error);
+        if(!device_){detail=error?error->message:"no local device";error_=detail;g_clear_error(&error);return false;}
+        N7_PROGRESS("shared","backend_open","done");return true;
+    }
+    FridaDevice* device()const{return device_;}
+    bool close() noexcept {
+        if(closed_)return complete_;
+        GError* error=nullptr;
+        if(device_){g_object_unref(device_);device_=nullptr;}
+        if(manager_){N7_PROGRESS("shared","manager_close","start");try{boundedCall(500,[&](GCancellable* cancel){frida_device_manager_close_sync(manager_,cancel,&error);return 0;} N7_PROGRESS_CONTEXT("shared","manager_close"));}catch(...){complete_=false;}N7_PROGRESS("shared","manager_close",error?"error":"returned");if(error){complete_=false;g_clear_error(&error);}g_object_unref(manager_);manager_=nullptr;}
+        if(initialized_){N7_PROGRESS("shared","deinit","start");frida_deinit();N7_PROGRESS("shared","deinit","done");initialized_=false;}
+        closed_=true;return complete_;
+    }
+private:
+    FridaDeviceManager* manager_=nullptr;FridaDevice* device_=nullptr;
+    bool initialized_=false,closed_=false,complete_=true,attempted_=false;std::string error_;
+};
+class NoticeBudget {
+public:
+    bool reserve(std::size_t bytes) {std::lock_guard lock(mutex_);if(count_>=256 || bytes>512*1024-bytes_)return false;++count_;bytes_+=bytes;return true;}
+    void release(std::size_t count,std::size_t bytes) {std::lock_guard lock(mutex_);count_-=count;bytes_-=bytes;}
+private:
+    std::mutex mutex_;std::size_t count_=0,bytes_=0;
+};
 class BringupEngine {
 public:
     using Emit = std::function<void(const char*, Json)>;
-    BringupEngine(std::string nonce, Emit emit) : nonce_(std::move(nonce)), emit_(std::move(emit)) {}
-    ~BringupEngine() { cleanup(false); }
-    bool closed() const { return state_ == State::closed; }
+    BringupEngine(std::string nonce, Emit emit,std::shared_ptr<LocalBackend> backend={},std::shared_ptr<NoticeBudget> budget={})
+        : nonce_(std::move(nonce)), emit_(std::move(emit)),backend_(backend?std::move(backend):std::make_shared<LocalBackend>()),
+          budget_(budget?std::move(budget):std::make_shared<NoticeBudget>()) {}
+    ~BringupEngine() { cancelPreparation();task_.join();cleanupResources();if(preparationCancel_)g_object_unref(preparationCancel_); }
+    bool closed() const { return !task_.active() && state_ == State::closed; }
+    bool prepared() const { return !task_.active() && state_ == State::prepared; }
+    bool needsPreparation()const{return !task_.active() && authorized_ && state_==State::attemptAck;}
+    bool preparing()const{return task_.active() && taskKind_==TaskKind::prepare;}
+    void startPreparation() {
+        if(!needsPreparation())throw std::runtime_error("PROTOCOL_ERROR");
+        std::string detail;if(!backend_->open(detail)){fail("BACKEND_UNAVAILABLE","prepare",detail);return;}
+        preparationCancel_=g_cancellable_new();taskKind_=TaskKind::prepare;
+        task_.launch([this]{boundedCallWithCancel(2000,preparationCancel_,[this](GCancellable*){attach();return 0;} N7_PROGRESS_CONTEXT(target_.at("processId"),"native_attempt"));});
+    }
+    void advancePreparation() {
+        if(!task_.active() || !task_.done())return;
+        const auto kind=taskKind_;
+        try{task_.finish();}catch(const std::exception& e){pendingFailure_=Json{{"code","BACKEND_UNAVAILABLE"},{"stage","prepare"},{"message",e.what()}};}
+        catch(...){pendingFailure_=Json{{"code","BACKEND_UNAVAILABLE"},{"stage","prepare"},{"message","unknown preparation exception"}};}
+        taskKind_=TaskKind::none;
+        if(preparationCancel_){g_object_unref(preparationCancel_);preparationCancel_=nullptr;}
+        if(kind==TaskKind::cleanup) {
+            state_=State::closed;
+            if(cleanupNotify_ && !cleanupComplete_)emit_("error",{{"code","CLEANUP_UNCONFIRMED"},{"stage","stop"},{"processId",target_.value("processId","")},{"message","cleanup stopped/unconfirmed at "+cleanupStage_+": "+cleanupDetail_}});
+            if(cleanupNotify_)emit_("sessionStopped",{{"cleanupStatus",cleanupComplete_?"complete":"unconfirmed"},{"reasonCode",failed_?"BACKEND_UNAVAILABLE":"TRACE_CANCELLED"}});
+        } else if(!pendingFailure_.is_null()) {
+            const auto failure=pendingFailure_;pendingFailure_=nullptr;
+            fail(failure.at("code").get<std::string>().c_str(),failure.at("stage").get<std::string>().c_str(),failure.at("message"));
+        } else if(stopRequested_)cleanup(true);
+    }
+    void cancelPreparation()noexcept{if(preparationCancel_){N7_PROGRESS(target_.value("processId",""),"explicit_cancel","start");g_cancellable_cancel(preparationCancel_);N7_PROGRESS(target_.value("processId",""),"explicit_cancel","done");}}
+#ifdef ANALYZER_N7_TEST_ONLY_CHILD_DENIAL
+    void denyAttachForTest(){denyAttach_=true;}
+#endif
+    void skipAttempt() {if(closed())return;if(state_!=State::attemptAck)throw std::runtime_error("PROTOCOL_ERROR");failed_=true;cleanup(true);}
+    void skipReady() {if(closed())return;if(state_!=State::readyAck)throw std::runtime_error("PROTOCOL_ERROR");failed_=true;cleanup(true);}
     void prepare(const Json& body) {
         if (state_ != State::idle || body.size() != 3 || body.at("phase") != "prepare" ||
             body.at("profile") != "tz-core-1") throw std::runtime_error("PROTOCOL_ERROR");
@@ -36,12 +123,13 @@ public:
     void acknowledged(const std::string& opcode, const Json& body) {
         if (opcode == "attachAttemptStarted") {
             if (state_ != State::attemptAck) throw std::runtime_error("PROTOCOL_ERROR");
-            attach(); // Parent rechecks the retained Observer lease BEFORE this ACK.
+            authorized_=true; // Parent rechecks the retained lease BEFORE ACK; bounded pump launches later.
         } else if (opcode == "ready") {
             if (state_ != State::readyAck || !body.contains("bindings") || body.at("bindings").size()!=bindings_.size())
                 throw std::runtime_error("PROTOCOL_ERROR");
             for(const auto& accepted:body.at("bindings")) acceptBinding(accepted);
             state_ = State::prepared;
+            N7_PROGRESS(target_.at("processId"),"ready_ack","accepted");
         } else if(opcode=="bindingRegistered") {
             if(state_!=State::recording)throw std::runtime_error("PROTOCOL_ERROR");
             acceptBinding(body);post("bindingAccepted",{{"token",body.at("token")},{"bindingId",body.at("bindingId")}});
@@ -55,16 +143,19 @@ public:
         for(const auto& [token,binding]:bindings_)accepted.push_back({{"token",token},{"bindingId",binding.at("bindingId")}});
         post("record",{{"bindings",accepted}});
     }
-    void heartbeat() { if (script_ && state_ != State::closed) post("lease"); }
+    void heartbeat() { if (!task_.active() && script_ && state_ != State::closed && !detachedReason_.load()) post("lease"); }
     void stop() {
+        stopRequested_=true;
+        if(task_.active()){cancelPreparation();return;}
         if (closed()) return;
         if (state_ == State::recording) { state_ = State::stopping; post("stop"); }
         else cleanup(true);
     }
     void poll() {
+        if(task_.active())return;
         std::deque<Json> messages;
         bool overflow;
-        { std::lock_guard lock(mutex_); messages.swap(messages_); queuedBytes_=0;overflow = overflow_; }
+        { std::lock_guard lock(mutex_); messages.swap(messages_);budget_->release(messages.size(),queuedBytes_);queuedBytes_=0;overflow = overflow_; }
         if (overflow) { fail("TRACE_BUDGET_EXCEEDED", "collect", "bounded agent notice queue overflow"); return; }
         for (const auto& message : messages) {
             if (closed()) break;
@@ -73,6 +164,7 @@ public:
             }
             const auto& p = message.at("payload");
             const auto kind = p.at("kind").get<std::string>();
+            N7_PROGRESS(target_.at("processId"),kind=="recording"?"agent_recording":kind=="identity"?"agent_identity":kind=="bindings"?"agent_bindings":kind=="closed"?"agent_closed":"agent_notice","worker_poll_received");
             if (kind == "identity" && state_ == State::handshake) {
                 const auto& i = p.at("identity");
                 const analyzer::trace::TargetIdentity expected{target_.at("processId").get<std::string>(),target_.at("pid").get<std::uint32_t>(),
@@ -110,6 +202,10 @@ public:
                 bool registered=false;
                 for(const auto& [token,binding]:bindings_)if(binding.contains("bindingId") && binding.at("bindingId")==event.at("bindingId"))registered=true;
                 if(!registered)throw std::runtime_error("PROTOCOL_ERROR");
+                for(auto& [token,window]:windows_)if(window.at("bindingId")==event.at("bindingId")) {
+                    if(window.at("sequenceFirst").is_null())window["sequenceFirst"]=event.at("sequence");
+                    window["sequenceLast"]=event.at("sequence");
+                }
                 emit_("eventBatch", {{"processId", target_.at("processId")}, {"events", Json::array({event})}});
             } else if (kind == "closed" && (state_ == State::recording || state_ == State::stopping)) {
                 for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
@@ -123,6 +219,24 @@ public:
                 fail("HOOK_INSTALL_FAILED","hook",p.at("detail").get<std::string>());
             } else throw std::runtime_error("PROTOCOL_ERROR");
         }
+        const auto detached=detachedReason_.load();
+        if(!closed() && detached) {
+            if(detached==FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED) {
+                // Actual backend detach closes observed windows partially; no agent
+                // notification is fabricated and no exited PID is reopened.
+                const auto end=utcFileTime(detachedAt_.load());
+                while(!windows_.empty()) {
+                    auto window=windows_.begin()->second;
+                    window["activeUntil"]=end;window["complete"]=false;window["status"]="partial";
+                    window["reasonCodes"]=Json::array({"PROCESS_EXITED"});
+                    emit_("coverage",coverage(window));
+                }
+                if(crashed_.load())emit_("error",{{"code","BACKEND_UNAVAILABLE"},{"stage","collect"},{"processId",target_.at("processId")},{"message","Target crash observed; stop further attach"}});
+                emit_("processStopped",{{"processId",target_.at("processId")},{"reasonCode","PROCESS_EXITED"}});
+                failed_=true;cleanup(true);
+            } else fail(detached==FRIDA_SESSION_DETACH_REASON_PROCESS_REPLACED?"TARGET_IDENTITY_MISMATCH":"IPC_ERROR",
+                        "transport","Frida session detached unexpectedly; no reattach");
+        }
     }
 private:
     enum class State { idle, attemptAck, handshake, resolving, readyAck, prepared, starting, recording, stopping, closed };
@@ -132,48 +246,52 @@ private:
     Emit emit_;
     Json target_;
     Json bootstrapFacts_;
-    FridaDeviceManager* manager_ = nullptr;
-    FridaDevice* device_ = nullptr;
+    std::shared_ptr<LocalBackend> backend_;
+    std::shared_ptr<NoticeBudget> budget_;
     FridaSession* session_ = nullptr;
     FridaScript* script_ = nullptr;
     gulong signal_ = 0;
-    bool initialized_ = false, failed_ = false, overflow_ = false;
+    gulong detachSignal_=0;
+    std::atomic<int> detachedReason_=0;std::atomic<bool> crashed_=false;
+    std::atomic<std::uint64_t> detachedAt_=0;
+    std::map<std::string,Json> windows_;
+    bool failed_ = false, overflow_ = false;
+    enum class TaskKind {none,prepare,cleanup};TaskKind taskKind_=TaskKind::none;
+    OwnedPreparationTask task_;GCancellable* preparationCancel_=nullptr;
+    bool authorized_=false,stopRequested_=false,cleanupNotify_=false,cleanupComplete_=false;
+    Json pendingFailure_=nullptr;
+    std::string cleanupStage_="not_started",cleanupDetail_;
+#ifdef ANALYZER_N7_TEST_ONLY_CHILD_DENIAL
+    bool denyAttach_=false;
+#endif
     std::mutex mutex_;
     std::deque<Json> messages_;
     std::size_t queuedBytes_=0;
     // Cancellation bounds each blocking C API operation. The parent additionally
     // has a wall-clock watchdog and owns the worker Job, never the target process.
-    template<class F> static auto bounded(unsigned ms, F operation) {
-        auto* cancel = g_cancellable_new();
-        std::mutex mutex;
-        std::condition_variable condition;
-        bool done = false;
-        std::thread timer([&] {
-            std::unique_lock lock(mutex);
-            if (!condition.wait_for(lock, std::chrono::milliseconds(ms), [&] { return done; }))
-                g_cancellable_cancel(cancel);
-        });
-        const auto finish = [&] {
-            { std::lock_guard lock(mutex); done = true; }
-            condition.notify_one(); timer.join(); g_object_unref(cancel);
-        };
-        try { auto result = operation(cancel); finish(); return result; }
-        catch (...) { finish(); throw; }
+    template<class F> static auto bounded(unsigned ms, F operation N7_PROGRESS_PARAMETERS) {
+        return boundedCall(ms,std::move(operation) N7_PROGRESS_CONTEXT(subject,stage));
     }
     static void message(FridaScript*, const gchar* text, GBytes*, gpointer data) noexcept {
         auto& self = *static_cast<BringupEngine*>(data);
         try {
             if (strlen(text) > 1024 * 1024) throw std::runtime_error("oversized agent notice");
             auto value = Json::parse(text);
+            N7_PROGRESS(self.target_.at("processId"),"agent_callback","received");
             std::lock_guard lock(self.mutex_);
             const auto bytes=strlen(text);
-            if (self.messages_.size() >= 256 || bytes>512*1024-self.queuedBytes_) self.overflow_ = true;
-            else {self.queuedBytes_+=bytes;self.messages_.push_back(std::move(value));}
+            if (!self.budget_->reserve(bytes)) self.overflow_ = true;
+            else {
+                try{self.messages_.push_back(std::move(value));self.queuedBytes_+=bytes;}
+                catch(...){self.budget_->release(1,bytes);throw;}
+            }
         } catch (...) { std::lock_guard lock(self.mutex_); self.overflow_ = true; }
     }
     void post(const char* type,Json body=Json::object()) {
         body["type"]=type;const auto text = body.dump();
+        N7_PROGRESS(target_.at("processId"),type,"post_start");
         frida_script_post(script_, text.c_str(), nullptr);
+        N7_PROGRESS(target_.at("processId"),type,"post_returned_enqueue_only");
     }
     Json registerBinding(const Json& item) {
         const auto token=item.at("token").get<std::string>();auto binding=item.at("binding");
@@ -186,25 +304,40 @@ private:
         if(!bindings_.contains(token) || bindings_.at(token).contains("bindingId") || id.size()!=67 || id.substr(0,3)!="tb:")throw std::runtime_error("PROTOCOL_ERROR");
         bindings_.at(token)["bindingId"]=id;
     }
-    Json coverage(const Json& p) const {
+    Json coverage(const Json& p) {
         const auto& binding=bindings_.at(p.at("token").get<std::string>());
         if(!binding.contains("bindingId") || binding.at("bindingId")!=p.at("bindingId") || binding.at("generation")!=p.at("generation"))throw std::runtime_error("PROTOCOL_ERROR");
-        auto result=p;result.erase("token");result["processId"]=target_.at("processId");return result;
+        auto result=p;result.erase("token");result["processId"]=target_.at("processId");
+        if(p.at("activeUntil").is_null())windows_[p.at("token").get<std::string>()]=p;
+        else windows_.erase(p.at("token").get<std::string>());
+        return result;
+    }
+    static void detached(FridaSession*,FridaSessionDetachReason reason,FridaCrash* crash,gpointer data) noexcept {
+        auto& self=*static_cast<BringupEngine*>(data);FILETIME at{};GetSystemTimeAsFileTime(&at);
+        self.detachedAt_.store((std::uint64_t(at.dwHighDateTime)<<32)|at.dwLowDateTime);
+        self.crashed_.store(crash!=nullptr);self.detachedReason_.store(reason);
+    }
+    static std::string utcFileTime(std::uint64_t ticks) {
+        FILETIME at{static_cast<DWORD>(ticks),static_cast<DWORD>(ticks>>32)};SYSTEMTIME time{};
+        if(!FileTimeToSystemTime(&at,&time))throw std::runtime_error("backend detach clock invalid");char text[32]{};
+        std::snprintf(text,sizeof(text),"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ",unsigned(time.wYear),unsigned(time.wMonth),unsigned(time.wDay),unsigned(time.wHour),unsigned(time.wMinute),unsigned(time.wSecond),unsigned(time.wMilliseconds));
+        return text;
     }
     void fail(const char* code, const char* stage, const std::string& detail) {
+        if(taskKind_==TaskKind::prepare){pendingFailure_={{"code",code},{"stage",stage},{"message",detail}};return;}
         failed_ = true;
         emit_("error", {{"code", code}, {"stage", stage}, {"processId", target_.value("processId", "")}, {"message", detail}});
         cleanup(true);
     }
     void attach() {
-        frida_init(); initialized_ = true;
-        manager_ = frida_device_manager_new();
+#ifdef ANALYZER_N7_TEST_ONLY_CHILD_DENIAL
+        if(denyAttach_){fail("ATTACH_DENIED","attach","N7_TEST_ONLY_CHILD_DENIAL: compiled second-queue-target fault");return;}
+#endif
         GError* error = nullptr;
-        device_ = frida_device_manager_get_device_by_type_sync(manager_, FRIDA_DEVICE_TYPE_LOCAL, 0, nullptr, &error);
-        if (!device_) { const std::string detail = error ? error->message : "no local device";
-            g_clear_error(&error); fail("BACKEND_UNAVAILABLE", "prepare", detail); return; }
         const auto pid = target_.at("pid").get<guint>();
-        session_ = bounded(2000, [&](GCancellable* cancel) { return frida_device_attach_sync(device_, pid, nullptr, cancel, &error); });
+        N7_PROGRESS(target_.at("processId"),"attach","start");
+        session_ = frida_device_attach_sync(backend_->device(),pid,nullptr,preparationCancel_,&error);
+        N7_PROGRESS(target_.at("processId"),"attach",error?"error":"returned");
         if (!session_) {
             const char* code = "BACKEND_UNAVAILABLE";
             if (error && error->domain == FRIDA_ERROR) {
@@ -216,6 +349,7 @@ private:
             const std::string detail = error ? error->message : "attach failed";
             g_clear_error(&error); fail(code, "attach", detail); return;
         }
+        detachSignal_=g_signal_connect(session_,"detached",G_CALLBACK(detached),this);
         Json config{{"nonce",nonce_}};
 #ifdef ANALYZER_TRACE_MINIMAL_SMOKE
         config["minimalSmoke"]=true; // Compile-time internal smoke subset only.
@@ -224,42 +358,61 @@ private:
         auto* options = frida_script_options_new();
         frida_script_options_set_runtime(options, FRIDA_SCRIPT_RUNTIME_QJS);
         frida_script_options_set_name(options, "analyzer-tz-core-1");
-        script_ = bounded(2000, [&](GCancellable* cancel) { return frida_session_create_script_sync(session_, source.c_str(), options, cancel, &error); });
+        N7_PROGRESS(target_.at("processId"),"create_script","start");
+        script_ = frida_session_create_script_sync(session_,source.c_str(),options,preparationCancel_,&error);
+        N7_PROGRESS(target_.at("processId"),"create_script",error?"error":"returned");
         g_object_unref(options);
         if (!script_) { const std::string detail = error ? error->message : "script creation failed";
             g_clear_error(&error); fail("SCRIPT_ERROR", "prepare", detail); return; }
         signal_ = g_signal_connect(script_, "message", G_CALLBACK(message), this);
         state_ = State::handshake;
-        bounded(2000, [&](GCancellable* cancel) { frida_script_load_sync(script_, cancel, &error); return 0; });
+        N7_PROGRESS(target_.at("processId"),"load_script","start");
+        frida_script_load_sync(script_,preparationCancel_,&error);
+        N7_PROGRESS(target_.at("processId"),"load_script",error?"error":"returned");
         if (error) { const std::string detail = error->message; g_clear_error(&error); fail("SCRIPT_ERROR", "prepare", detail); }
     }
     void cleanup(bool notify) noexcept {
-        if (closed()) return;
+        if (closed() || task_.active()) return;
+        cleanupNotify_=notify;taskKind_=TaskKind::cleanup;
+        try{task_.launch([this]{cleanupComplete_=cleanupResources();});}
+        catch(...){taskKind_=TaskKind::none;cleanupComplete_=false;state_=State::closed;}
+    }
+    bool cleanupResources() noexcept {
+        if(state_==State::closed)return cleanupComplete_;
         bool complete = true;
         try {
+            cleanupStage_="disconnect_handlers";
             GError* error = nullptr;
+            const bool alreadyDetached=session_ && frida_session_is_detached(session_);
+            N7_PROGRESS("cleanup","disconnect_handlers","start");
+            if(session_ && detachSignal_){g_signal_handler_disconnect(session_,detachSignal_);detachSignal_=0;}
             if (script_) {
                 if (signal_) g_signal_handler_disconnect(script_, signal_);
-                bounded(1000, [&](GCancellable* cancel) { frida_script_unload_sync(script_, cancel, &error); return 0; });
-                if (error) { complete = false; g_clear_error(&error); }
+                cleanupStage_="script_unload";
+                N7_PROGRESS(target_.at("processId"),"unload","start");
+                if(!alreadyDetached)bounded(1000, [&](GCancellable* cancel) { frida_script_unload_sync(script_, cancel, &error); return 0; } N7_PROGRESS_CONTEXT(target_.at("processId"),"unload"));
+                N7_PROGRESS(target_.at("processId"),"unload",alreadyDetached?"skipped_detached":error?"error":"returned");
+                if (error) { complete = false;cleanupDetail_+="script_unload: "+std::string(error->message)+"; ";g_clear_error(&error); }
                 g_object_unref(script_); script_ = nullptr;
             }
             if (session_) {
-                bounded(1000, [&](GCancellable* cancel) { frida_session_detach_sync(session_, cancel, &error); return 0; });
-                if (error) { complete = false; g_clear_error(&error); }
+                cleanupStage_="session_detach";
+                N7_PROGRESS(target_.at("processId"),"detach","start");
+                if(!alreadyDetached)bounded(1000, [&](GCancellable* cancel) { frida_session_detach_sync(session_, cancel, &error); return 0; } N7_PROGRESS_CONTEXT(target_.at("processId"),"detach"));
+                N7_PROGRESS(target_.at("processId"),"detach",alreadyDetached?"skipped_detached":error?"error":"returned");
+                if (error) { complete = false;cleanupDetail_+="session_detach: "+std::string(error->message)+"; ";g_clear_error(&error); }
                 g_object_unref(session_); session_ = nullptr;
             }
-            if (device_) { g_object_unref(device_); device_ = nullptr; }
-            if (manager_) {
-                bounded(500, [&](GCancellable* cancel) { frida_device_manager_close_sync(manager_, cancel, &error); return 0; });
-                if (error) { complete = false; g_clear_error(&error); }
-                g_object_unref(manager_); manager_ = nullptr;
-            }
-            if (initialized_) { frida_deinit(); initialized_ = false; }
+            cleanupStage_="backend_close";
+            if(backend_.use_count()==1)complete=backend_->close()&&complete;
+            cleanupStage_="release_callback_queue";
+            {std::lock_guard lock(mutex_);budget_->release(messages_.size(),queuedBytes_);messages_.clear();queuedBytes_=0;}
             state_ = State::closed;
-            if (notify) emit_("sessionStopped", {{"cleanupStatus", complete ? "complete" : "unconfirmed"},
-                {"reasonCode", failed_ ? "BACKEND_UNAVAILABLE" : "TRACE_CANCELLED"}});
-        } catch (...) { state_ = State::closed; }
+            cleanupStage_="resources_released";
+            N7_PROGRESS("cleanup","resources_released",complete?"complete":"unconfirmed");
+        } catch (const std::exception& error) { complete=false;cleanupDetail_=error.what();state_=State::closed; }
+        catch (...) { complete=false;cleanupDetail_="unknown cleanup exception";state_=State::closed; }
+        return complete;
     }
 };
 }

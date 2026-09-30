@@ -1,0 +1,46 @@
+// BUILD_TESTING-only fixed owned-tree driver. The shared coordinator is product code.
+#include "trace_group_host.h"
+#include <atomic>
+#include <iostream>
+using namespace analyzer;
+using namespace analyzer::trace;
+using namespace analyzer::trace::workerclient;
+int wmain(int argc,wchar_t** argv) {
+    if(argc!=6)return 2;
+    const std::filesystem::path evidence=argv[4];std::filesystem::create_directories(evidence);
+    Json record{{"driverStatus","FAIL"},{"kind","REAL_OS_OWNED_TREE"}};
+    std::unique_ptr<TraceGroupHost> ownedGroup;
+    try {
+        const auto scope=std::wstring(argv[2])==L"root"?Scope::root:Scope::existing_tree;
+        check(std::wstring(argv[2])==L"root" || std::wstring(argv[2])==L"existing-tree","fixed scope required");
+        ObserveOptions options;options.pid=static_cast<DWORD>(std::stoul(argv[1]));
+        IdentityLeases leases;const auto observation=observeWithLeases(options,leases);save(evidence/"observer.json",observation.report);
+        const auto frozen=freezeTraceSelection(observation,leases,scope);
+        const auto name=std::filesystem::path(wide(frozen.candidates.at(0).path)).filename();
+        check(name==L"trace_tree_fixture.exe" || name==L"trace_tree_child.exe","owned fixture required");
+        Json description{{"kind","frozen"},{"observerCycle",frozen.observerCycle},{"frozenAt",frozen.frozenAt},{"scope",utf8(argv[2])},{"candidateCount",frozen.candidates.size()}};
+        save(evidence/"freeze.json",description);std::cout<<description.dump()<<std::endl;
+        std::string command;check(bool(std::getline(std::cin,command)) && command=="prepare","owned preparation control");
+        ownedGroup=std::make_unique<TraceGroupHost>(frozen,scope,argv[3],evidence);auto& group=*ownedGroup;
+        group.hooks.milestone=[&](const char* kind,const Json& body){auto value=body;value["kind"]=kind;std::cout<<value.dump()<<std::endl;};
+        if(std::wstring(argv[5])==L"attempt-exit")group.hooks.afterAttemptBeforeAck=[&](const TargetIdentity& target) {
+            if(target.processId==frozen.attemptQueue.at(1).processId) {
+                std::cout<<Json{{"kind","attempted"},{"pid",target.pid}}.dump()<<std::endl;
+                check(bool(std::getline(std::cin,command)) && command=="continue","owned attempt control");
+            }
+        };
+        group.prepare();
+        if(!group.closed()) {
+            std::cout<<Json{{"kind","prepared"},{"workerPid",group.workerPid()}}.dump()<<std::endl;
+            check(bool(std::getline(std::cin,command)) && command=="record","owned record control");
+            group.record();group.run();
+        }
+        record=group.result();record["kind"]="REAL_OS_OWNED_TREE";
+        // Snapshot facts are preserved independently; no trace facts added to this old report.
+        std::ifstream savedObservation(evidence/"observer.json");
+        check(observation.report==Json::parse(savedObservation),"Observer facts mutated");
+        save(evidence/"result.json",record);std::cout<<Json{{"kind","detached"},{"driverStatus","PASS"}}.dump()<<std::endl;return 0;
+    }catch(const std::exception& e){
+        if(ownedGroup)try{record=ownedGroup->failureResult(e.what());record["kind"]="REAL_OS_OWNED_TREE";}catch(const std::exception& snapshot){record["snapshotError"]=snapshot.what();}
+        record["error"]=e.what();save(evidence/"result.json",record);std::cerr<<e.what()<<std::endl;return 1;}
+}

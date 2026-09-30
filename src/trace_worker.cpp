@@ -79,20 +79,21 @@ bool hexNonce(std::string_view value) {
 }
 
 #ifdef ANALYZER_N3B_BRINGUP
-#include "trace_worker_bringup.h"
+#include "trace_worker_group.h"
+#include "trace_worker_schedule.h"
 
 // Deliberately one unacknowledged frame (the protocol permits at most two).
 // Agent callbacks enqueue; they never wait for a pipe write or a host ACK.
 int bringup(HANDLE input, HANDLE output, const std::string& session, const std::string& nonce) {
     using Clock = std::chrono::steady_clock;
     std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
-    std::string pendingOpcode;
+    std::string pendingOpcode,pendingProcessId;
     std::deque<std::pair<std::string, Json>> queue;
     std::size_t queueBytes=0;
     bool described = false;
     auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
-    bool recording = false, stopping = false;
-    analyzer::worker::BringupEngine engine(nonce, [&](const char* opcode, Json body) {
+    bool recording = false, stopping = false, failed = false;
+    analyzer::worker::GroupEngine engine(nonce, [&](const char* opcode, Json body) {
         const auto bytes=body.dump().size();
         if (queue.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
         if (std::string_view(opcode) == "coverage" && body.at("activeUntil").is_null()) recording = true;
@@ -100,6 +101,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
         queueBytes+=bytes;
     });
     for (;;) {
+      try {
         const auto now = Clock::now();
         if (now - lastHost > std::chrono::seconds(3)) throw std::runtime_error("IPC_ERROR");
         if (!recording && !stopping && now - started > std::chrono::seconds(10))
@@ -124,31 +126,36 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             const auto& body = frame.at("body");
             if (opcode == "ack") {
                 if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
-                    body.size() != (pendingOpcode == "ready" ? 2u : pendingOpcode=="bindingRegistered"?3u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
+                    body.size() != (pendingOpcode == "ready" ? (body.contains("skipReason")?3u:2u) : pendingOpcode=="bindingRegistered"?3u:pendingOpcode=="attachAttemptStarted"&&body.contains("skipReason")?2u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
                 unacked = 0;
-                engine.acknowledged(pendingOpcode, body);
+                engine.acknowledged(pendingOpcode, body,pendingProcessId);
             } else if (opcode == "describe") {
                 if (described || !body.empty()) throw std::runtime_error("PROTOCOL_ERROR");
                 described = true;
                 queue.emplace_back("describe", Json{{"backend", "frida"}, {"version", frida_version_string()},
                     {"policyId", "analyzer-observe-only-1"}, {"hostArchitecture", "x64"},
-                    {"stage", "N5"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}, {"agentVariant", fixedAgentVariant}});
+                    {"stage", "N7"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}, {"agentVariant", fixedAgentVariant}});
                 queueBytes+=queue.back().second.dump().size();
             } else if (opcode == "start") {
                 if (!described) throw std::runtime_error("PROTOCOL_ERROR");
                 if (body.at("phase") == "lease") {
                     if (body.size() != 1) throw std::runtime_error("PROTOCOL_ERROR");
                 } else {
-                    if (unacked || !queue.empty()) throw std::runtime_error("PROTOCOL_ERROR");
-                    if (body.at("phase") == "prepare") engine.prepare(body);
-                    else engine.record(body);
+                    if (body.at("phase") == "prepare") {
+                        if (unacked || !queue.empty()) throw std::runtime_error("PROTOCOL_ERROR");
+                        engine.prepare(body);
+                    }
+                    else {engine.record(body);recording=true;}
                 }
             } else if (opcode == "stop") {
                 if (!body.empty() || stopping) throw std::runtime_error("PROTOCOL_ERROR");
                 stopping = true; started = Clock::now(); engine.stop();
             } else throw std::runtime_error("PROTOCOL_ERROR");
         }
-        engine.poll();
+        // Native operations progress without blocking incoming ACK/lease traffic.
+        // Only wire notice draining remains behind the existing backpressure gate.
+        engine.advancePreparation();
+        if(analyzer::worker::mayPollNotices(unacked,queue.size()))engine.poll();
         if (!engine.closed() && Clock::now() - lastLease >= std::chrono::milliseconds(500)) {
             engine.heartbeat(); lastLease = Clock::now();
         }
@@ -156,13 +163,21 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             auto notice = std::move(queue.front()); queue.pop_front();
             queueBytes-=notice.second.dump().size();
             pendingOpcode = notice.first;
+            pendingProcessId=notice.second.value("processId","");
             if (!writeFrame(output, {{"protocolVersion", 1}, {"sessionId", session}, {"nonce", nonce},
                 {"batchSequence", ++outgoing}, {"opcode", notice.first}, {"body", notice.second}}))
                 throw std::runtime_error("IPC_ERROR");
             unacked = outgoing;
-            if (pendingOpcode == "sessionStopped") return notice.second.at("cleanupStatus") == "complete" ? 0 : 3;
+            if (pendingOpcode == "sessionStopped") return failed?4:notice.second.at("cleanupStatus") == "complete" ? 0 : 3;
         }
         Sleep(5);
+      } catch(const std::exception& error) {
+        if(failed || recording || stopping)throw;
+        failed=true;stopping=true;started=Clock::now();
+        const std::string cause=error.what();
+        const auto code=cause=="TRACE_TIMEOUT" || cause=="PROTOCOL_ERROR" || cause=="IPC_ERROR" || cause=="TRACE_BUDGET_EXCEEDED"?cause:"BACKEND_UNAVAILABLE";
+        engine.preparationFailed(code,"worker preparation exception: "+cause);
+      }
     }
 }
 #endif

@@ -1,0 +1,455 @@
+{
+  "kind": "OFFLINE_SOURCE_AND_SAVED_REAL_OS_EVIDENCE",
+  "historicalTR028": "FAIL",
+  "newAttach": "NOT_RUN",
+  "workerExitCode": "UNKNOWN; original driver did not query before closing its Job",
+  "workerException": "UNKNOWN; catch-all returned4 without retaining exception; cannot infer that actual code was4",
+  "IPCclose": "Host PeekNamedPipe failed. Worker process/output handle close versus other pipe failure was not retained; no exact origin proved.",
+  "watchdog": "Possible direct trigger, not historically proved. Source throws TRACE_TIMEOUT after10s from worker bringup entry; wire spans9.884s.",
+  "cleanup": "UNCONFIRMED; no sessionStopped or per-target cleanup progress retained. Destructor cleanup exists, but path execution/outcome unknown.",
+  "starvation": "PROVED in source: GroupEngine initially emits16 attempts; ACK synchronously attaches/creates/loads. Poll identity/resolve/ready requires all outgoing notices drained. Shared-predicate TEST_SEAM reproduces13x800ms crossing10s with0polls.",
+  "noReady": "Compatible with this mandatory queue gating; does not prove target bootstrap failed or no identity callback existed.",
+  "preserved": {
+    "backendNoticeCounts": {
+      "describe": 1,
+      "attachAttemptStarted": 13
+    },
+    "allOwnedActualExitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "timeline": [
+    {
+      "elapsedMs": 0,
+      "direction": "host-worker",
+      "sequence": 1,
+      "opcode": "describe",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 36,
+      "direction": "worker-host",
+      "sequence": 1,
+      "opcode": "describe",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 197,
+      "direction": "host-worker",
+      "sequence": 2,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 198,
+      "direction": "host-worker",
+      "sequence": 3,
+      "opcode": "start",
+      "processId": null,
+      "phase": "prepare"
+    },
+    {
+      "elapsedMs": 238,
+      "direction": "worker-host",
+      "sequence": 2,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:8892:134352596405806867",
+      "phase": null
+    },
+    {
+      "elapsedMs": 238,
+      "direction": "host-worker",
+      "sequence": 4,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 331,
+      "direction": "worker-host",
+      "sequence": 3,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:2500:134352596406046931",
+      "phase": null
+    },
+    {
+      "elapsedMs": 331,
+      "direction": "host-worker",
+      "sequence": 5,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 362,
+      "direction": "worker-host",
+      "sequence": 4,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:4388:134352596406229954",
+      "phase": null
+    },
+    {
+      "elapsedMs": 362,
+      "direction": "host-worker",
+      "sequence": 6,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 393,
+      "direction": "worker-host",
+      "sequence": 5,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:5124:134352596406412399",
+      "phase": null
+    },
+    {
+      "elapsedMs": 393,
+      "direction": "host-worker",
+      "sequence": 7,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 424,
+      "direction": "worker-host",
+      "sequence": 6,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:6084:134352596406367814",
+      "phase": null
+    },
+    {
+      "elapsedMs": 424,
+      "direction": "host-worker",
+      "sequence": 8,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 456,
+      "direction": "worker-host",
+      "sequence": 7,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:11840:134352596406638332",
+      "phase": null
+    },
+    {
+      "elapsedMs": 456,
+      "direction": "host-worker",
+      "sequence": 9,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 487,
+      "direction": "worker-host",
+      "sequence": 8,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:12960:134352596406686778",
+      "phase": null
+    },
+    {
+      "elapsedMs": 487,
+      "direction": "host-worker",
+      "sequence": 10,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 518,
+      "direction": "worker-host",
+      "sequence": 9,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:14020:134352596406284078",
+      "phase": null
+    },
+    {
+      "elapsedMs": 518,
+      "direction": "host-worker",
+      "sequence": 11,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 549,
+      "direction": "worker-host",
+      "sequence": 10,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:14796:134352596406326113",
+      "phase": null
+    },
+    {
+      "elapsedMs": 549,
+      "direction": "host-worker",
+      "sequence": 12,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 580,
+      "direction": "worker-host",
+      "sequence": 11,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:16736:134352596406461750",
+      "phase": null
+    },
+    {
+      "elapsedMs": 580,
+      "direction": "host-worker",
+      "sequence": 13,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 938,
+      "direction": "worker-host",
+      "sequence": 12,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:21748:134352596405964184",
+      "phase": null
+    },
+    {
+      "elapsedMs": 938,
+      "direction": "host-worker",
+      "sequence": 14,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 1451,
+      "direction": "host-worker",
+      "sequence": 15,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 1965,
+      "direction": "host-worker",
+      "sequence": 16,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 2478,
+      "direction": "host-worker",
+      "sequence": 17,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 2680,
+      "direction": "worker-host",
+      "sequence": 13,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:22380:134352596406593660",
+      "phase": null
+    },
+    {
+      "elapsedMs": 2680,
+      "direction": "host-worker",
+      "sequence": 18,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 3195,
+      "direction": "host-worker",
+      "sequence": 19,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 3708,
+      "direction": "host-worker",
+      "sequence": 20,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 4221,
+      "direction": "host-worker",
+      "sequence": 21,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 4734,
+      "direction": "host-worker",
+      "sequence": 22,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 5248,
+      "direction": "host-worker",
+      "sequence": 23,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 5761,
+      "direction": "host-worker",
+      "sequence": 24,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 5776,
+      "direction": "worker-host",
+      "sequence": 14,
+      "opcode": "attachAttemptStarted",
+      "processId": "p:22576:134352596406506135",
+      "phase": null
+    },
+    {
+      "elapsedMs": 5776,
+      "direction": "host-worker",
+      "sequence": 25,
+      "opcode": "ack",
+      "processId": null,
+      "phase": null
+    },
+    {
+      "elapsedMs": 6290,
+      "direction": "host-worker",
+      "sequence": 26,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 6804,
+      "direction": "host-worker",
+      "sequence": 27,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 7317,
+      "direction": "host-worker",
+      "sequence": 28,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 7830,
+      "direction": "host-worker",
+      "sequence": 29,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 8344,
+      "direction": "host-worker",
+      "sequence": 30,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 8857,
+      "direction": "host-worker",
+      "sequence": 31,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 9370,
+      "direction": "host-worker",
+      "sequence": 32,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    },
+    {
+      "elapsedMs": 9884,
+      "direction": "host-worker",
+      "sequence": 33,
+      "opcode": "start",
+      "processId": null,
+      "phase": "lease"
+    }
+  ],
+  "sourceEvidence": [
+    "src/trace_worker.cpp",
+    "src/trace_worker_group.h",
+    "src/trace_worker_bringup.h",
+    "src/trace_worker_client.h",
+    "src/trace_group_host.h"
+  ],
+  "inputs": [
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\budget-x64\\result.json",
+      "sha256": "1e42c082763c2e7612752b44432026568e284e1127d660fe04bb72c0ad34b87a"
+    },
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\budget-x64\\session\\result.json",
+      "sha256": "e2d35c05dc0de2a4fa321f00c540863c7d09941c9f77135bbb9e5e4d84f59b9c"
+    },
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\budget-x64\\session\\wire.jsonl",
+      "sha256": "8d5c52b405cb1d10beb1a04382518efc4a4e8371417ad07de009bb0b0dcb7ad2"
+    },
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\budget-x64\\host.stderr.log",
+      "sha256": "0d8999c03cdf09c58ae493b49b6802cd0313f520b246826554298733093962b2"
+    },
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\budget-x64\\failure-diagnosis.json",
+      "sha256": "9b71ac65d9ade19e8ef6cb737d0107460e5052c815d74ab856694379ab5662ca"
+    },
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\stop-review.md",
+      "sha256": "83d9963d6ae63eb60d0b94aa635721b18c05dde86eda49bf00f9f3473654c499"
+    },
+    {
+      "path": "artifacts\\v0.3\\n7-multiprocess-20260930\\recovery-state.json",
+      "sha256": "69ecaeaf3b35fdab42063ebeadc9d8e1aeeb6518fc9ad92742e18e131950db7f"
+    }
+  ]
+}

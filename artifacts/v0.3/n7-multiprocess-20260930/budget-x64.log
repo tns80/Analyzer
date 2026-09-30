@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\trace_tree_real.py", line 51, in wait
+    item = messages.get(timeout=.1)
+  File "C:\Users\a6044\AppData\Local\Programs\Python\Python314\Lib\queue.py", line 209, in get
+    raise Empty
+_queue.Empty
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\trace_tree_real.py", line 190, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\trace_tree_real.py", line 109, in main
+    wait('prepared')
+    ~~~~^^^^^^^^^^^^
+  File "C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\trace_tree_real.py", line 54, in wait
+    raise RuntimeError('host exited before ' + kind)
+RuntimeError: host exited before prepared

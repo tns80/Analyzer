@@ -26,7 +26,10 @@ def main():
     parser.add_argument("--handshake-fault", choices=("nonce","ticks","path","arch"), help="Internal compiled N4 negative-test seam; not a runtime script option")
     parser.add_argument("--minimal-smoke",action="store_true",help="Internal compiled GetLocalTime-only smoke build, never a runtime profile selection")
     parser.add_argument("--lifecycle-fixture",action="store_true",help="Isolated TEST_ONLY fixed owned-DLL descriptor; no runtime DLL/API/address input")
+    parser.add_argument("--child-denial",action="store_true",help="Isolated N7 TEST_ONLY compiled denial of second frozen queue target")
     args = parser.parse_args()
+    if args.child_denial and (not args.bringup_output or args.handshake_fault or args.minimal_smoke or args.lifecycle_fixture):
+        raise ValueError("child denial requires a separate fixed-profile build with no other seams")
     if args.handshake_fault and not args.bringup_output:
         raise ValueError("handshake fault is only an isolated bring-up test build")
     if args.minimal_smoke and not args.bringup_output:
@@ -67,6 +70,9 @@ def main():
               devkit / "frida-core.h", devkit / "frida-core.lib", build / "frida-env.dat"]
     if args.bringup_output:
         agent = root / "src/trace_agent_bringup.js"
+        inputs.append(root / "src/trace_worker_group.h")
+        inputs.append(root / "src/trace_worker_schedule.h")
+        inputs.append(root / "src/trace_internal_progress.h")
         embedded = output / "trace_agent_embedded.h"
         profile = root / "src/trace_timezone_profile.js"
         script = profile.read_text(encoding="utf-8") + "\n" + agent.read_text(encoding="utf-8")
@@ -95,6 +101,7 @@ def main():
                             ('N5_TEST_ONLY_LIFECYCLE' if args.lifecycle_fixture else 'TZ_CORE_1_MINIMAL_SMOKE' if args.minimal_smoke else 'TZ_CORE_1') + '";\n', encoding="utf-8")
         command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
         if args.minimal_smoke:command.insert(1,"/DANALYZER_TRACE_MINIMAL_SMOKE")
+        if args.child_denial:command.insert(1,"/DANALYZER_N7_TEST_ONLY_CHILD_DENIAL")
         inputs += [agent, profile, compiled_script,root / "src/trace_worker_bringup.h", embedded,
                    root / "src/trace_identity_handshake.h",root / "src/trace_backend.h",
                    root / "third_party/frida-policy/build-toolchain.json"]

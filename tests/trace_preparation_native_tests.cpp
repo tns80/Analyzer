@@ -1,0 +1,87 @@
+// Explicit unit-level TEST_SEAM. Skip ACKs prevent ALL native target attach.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <frida-core.h>
+#include <nlohmann/json.hpp>
+#include "trace_worker_group.h"
+#include <iostream>
+#include <sstream>
+using namespace analyzer::worker;
+static void require(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
+static Json input(unsigned count=16) {
+    Json targets=Json::array();for(unsigned i=0;i<count;++i)targets.push_back({{"processId","test:"+std::to_string(i)},
+        {"pid",std::uint32_t(i+1)},{"creationTimeTicks","42"},{"path","C:\\unit-only.exe"},
+        {"runtimeArchitecture","x64"},{"processEvidenceId","r:unit"}});
+    return {{"phase","prepare"},{"profile","tz-core-1"},{"targets",targets}};
+}
+struct OwnContextBlock {std::atomic<bool> entered=false,release=false,exited=false;};
+static gboolean blockOwnContext(gpointer data) {
+    auto block=*static_cast<std::shared_ptr<OwnContextBlock>*>(data);block->entered.store(true);
+    while(!block->release.load())Sleep(1);
+    block->exited.store(true);return FALSE;
+}
+static void freeContextBlock(gpointer data){delete static_cast<std::shared_ptr<OwnContextBlock>*>(data);}
+int main() {
+    std::cerr<<"unit main entered\n";
+    try {
+        std::ostringstream progress;
+#ifdef ANALYZER_N7_INTERNAL_PROGRESS
+        InternalProgress::setSink([&](const InternalProgressRecord& r){progress<<r.ordinal<<' '<<r.tickMs<<' '<<r.subject<<' '<<r.stage<<' '<<r.action<<'\n';});
+#endif
+        const auto owner=std::this_thread::get_id();std::deque<std::pair<std::string,Json>> notices;
+        GroupEngine group(std::string(32,'a'),[&](const char* op,Json body){require(std::this_thread::get_id()==owner,"wire emit left owner thread");notices.emplace_back(op,std::move(body));});
+        group.prepare(input());std::cerr<<"initial slots emitted\n";require(notices.size()==4,"initial preparation must reserve exactly four slots");
+        unsigned attempts=0,stops=0;const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(2);
+        while(!group.closed() || !notices.empty()) {
+            require(std::chrono::steady_clock::now()<deadline,"skip cleanup did not settle");
+            while(!notices.empty()) {
+                auto [op,body]=std::move(notices.front());notices.pop_front();
+                if(op=="attachAttemptStarted") {
+                    require(body.at("processId")=="test:"+std::to_string(attempts++),"frozen prefix reordered/refilled");
+                    group.acknowledged(op,{{"skipReason","TRACE_CANCELLED"}},body.at("processId"));
+                    std::cerr<<"skipped "<<attempts<<'\n';
+                } else {require(op=="sessionStopped" && body.at("cleanupStatus")=="complete","unexpected hook/ready/event or cleanup failure");++stops;}
+            }
+            group.advancePreparation();group.poll();std::this_thread::yield();
+        }
+        require(attempts==16 && stops==1,"full fixed prefix must settle with one global close");
+        group.acknowledged("attachAttemptStarted",Json::object(),"test:0");require(group.closed(),"late ACK revived closed engine");
+        std::cout<<"TEST_SEAM actual GroupEngine: prefix16, initial slots4, skip-before-attach, async cleanup, late ACK, owner-only emit PASS\n";
+        // Production constructs the native cancellable only after LocalBackend
+        // frida_init. Honour that same pinned initialization in this own-process test.
+        frida_init();
+        auto* cancel=g_cancellable_new();
+        const auto started=std::chrono::steady_clock::now();
+        boundedCallWithCancel(20,cancel,[](GCancellable* value){while(!g_cancellable_is_cancelled(value))std::this_thread::yield();return 0;});
+        require(g_cancellable_is_cancelled(cancel),"cancellation did not reach native cancellable");g_object_unref(cancel);
+        require(std::chrono::steady_clock::now()-started<std::chrono::seconds(1),"cancellation helper hung");
+        // Real pinned AsyncTask/MainContext, our own runtime only, zero targets.
+        // Cancel is a request; it cannot preempt an occupied context dispatcher.
+        auto blocked=std::make_shared<OwnContextBlock>();auto* manager=frida_device_manager_new();
+        auto* source=g_idle_source_new();g_source_set_callback(source,blockOwnContext,new std::shared_ptr<OwnContextBlock>(blocked),freeContextBlock);
+        g_source_attach(source,frida_get_main_context());g_source_unref(source);
+        const auto waitUntil=std::chrono::steady_clock::now()+std::chrono::seconds(1);
+        while(!blocked->entered.load() && std::chrono::steady_clock::now()<waitUntil)Sleep(1);
+        if(!blocked->entered.load()){blocked->release.store(true);throw std::runtime_error("own context did not enter controlled block");}
+        auto* queuedCancel=g_cancellable_new();GError* queuedError=nullptr;
+        OwnedPreparationTask queued;
+        struct ReleaseOnFailure {std::shared_ptr<OwnContextBlock> block;~ReleaseOnFailure(){block->release.store(true);}} releaseOnFailure{blocked};
+        queued.launch([&]{boundedCallWithCancel(20,queuedCancel,[&](GCancellable* c){N7_PROGRESS("unit-only","queued_manager_close","native_call_enter");frida_device_manager_close_sync(manager,c,&queuedError);N7_PROGRESS("unit-only","queued_manager_close","native_call_return");return 0;} N7_PROGRESS_CONTEXT("unit-only","queued_manager_close"));});
+        while(!g_cancellable_is_cancelled(queuedCancel) && std::chrono::steady_clock::now()<waitUntil)Sleep(1);
+        const bool cancelled=g_cancellable_is_cancelled(queuedCancel);
+        const bool returnedWhileBlocked=queued.done();
+        blocked->release.store(true);queued.finish();
+        require(cancelled && !returnedWhileBlocked,"expected cancel request without native return while context occupied");
+        require(blocked->exited.load(),"context callback lifetime not settled");
+        require(queuedError && g_error_matches(queuedError,G_IO_ERROR,G_IO_ERROR_CANCELLED),"queued native close cancellation result lost");
+        g_clear_error(&queuedError);g_object_unref(queuedCancel);g_object_unref(manager);
+        N7_PROGRESS("unit-only","deinit","start");frida_deinit();N7_PROGRESS("unit-only","deinit","done");
+#ifdef ANALYZER_N7_INTERNAL_PROGRESS
+        require(!InternalProgress::truncated() && InternalProgress::sinkFailures()==0,"internal progress incomplete");
+        InternalProgress::setSink({});
+#endif
+        std::cout<<progress.str()<<"TEST_SEAM pinned own context: cancel fires while sync caller cannot return until dispatch release PASS\n";
+        std::cout<<"TEST_SEAM shared cancellation helper PASS; native target attach NOT_RUN\n";return 0;
+    }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
+}

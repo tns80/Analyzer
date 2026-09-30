@@ -1,0 +1,219 @@
+#pragma once
+// Internal orchestration; normalized notices use the existing SessionModel.
+// No public backend path/profile/script or arbitrary target function interface.
+#include "trace_selection.h"
+#include "trace_worker_client.h"
+#include "trace_aggregate.h"
+#include <memory>
+
+namespace analyzer::trace {
+#ifdef ANALYZER_TESTING
+struct GroupHostTestHooks {
+    std::function<void(const char*,const Json&)> milestone;
+    std::function<void(const TargetIdentity&)> afterAttemptBeforeAck;
+    std::function<bool()> stopRequested;
+};
+#endif
+class TraceGroupHost {
+public:
+    TraceGroupHost(FrozenSelection frozen,Scope scope,const std::wstring& workerBinary,const std::filesystem::path& evidence)
+        :frozen_(std::move(frozen)),evidence_(evidence) {
+        using namespace workerclient;
+        for(const auto& lease:frozen_.leases)held_.emplace(lease.identity->id,lease.identity);
+        const auto guid=randomHex();
+        request_.sessionId="trace:"+guid.substr(0,8)+"-"+guid.substr(8,4)+"-"+guid.substr(12,4)+"-"+guid.substr(16,4)+"-"+guid.substr(20);
+        request_.nonce=randomHex();request_.rootProcessId=frozen_.candidates.at(0).processId;request_.scope=scope;request_.targets=frozen_.attemptQueue;
+        worker_=std::make_unique<Worker>(workerBinary,request_.sessionId,request_.nonce,evidence_);
+        worker_->send("describe");const auto frame=worker_->receive(2000);const auto& d=frame.at("body");
+        check(frame.at("opcode")=="describe" && d.at("policyId")=="analyzer-observe-only-1" && d.at("hostArchitecture")=="x64","policy descriptor");
+        descriptor_={"frida",d.at("version").get<std::string>(),digest(workerBinary),"analyzer-observe-only-1","x64",
+                     {Architecture::x64},{Architecture::x64,Architecture::x86},{"api_entry","caller_module","existing_targets","frozen_existing_tree"},d.at("agentSourceHash").get<std::string>()};
+        model_=std::make_unique<SessionModel>(request_,frozen_.candidates,descriptor_);worker_->ack();
+        worker_->idle=[this] {
+            if(!stopping_ && WaitForSingleObject(held_.at(request_.rootProcessId)->handle.h,0)==WAIT_OBJECT_0)stop(StopReason::parent_exit);
+            if(!stopping_ && workerclient::durationElapsed(recorded_,workerclient::Clock::now(),started_,request_.limits.durationMs))stop(StopReason::duration_elapsed);
+#ifdef ANALYZER_TESTING
+            if(!stopping_ && hooks.stopRequested && hooks.stopRequested())stop(StopReason::duration_elapsed);
+#endif
+        };
+    }
+#ifdef ANALYZER_TESTING
+    GroupHostTestHooks hooks;
+#endif
+    const SessionModel& model()const{return *model_;}
+    const SessionRequest& request()const{return request_;}
+    const FrozenSelection& frozen()const{return frozen_;}
+    DWORD workerPid()const{return GetProcessId(worker_->process.h);}
+    bool closed()const{return closed_;}
+    void prepare() {
+        Json targets=Json::array();for(const auto& t:request_.targets)targets.push_back(identityJson(t));
+        worker_->send("start",{{"phase","prepare"},{"profile","tz-core-1"},{"targets",targets}});
+        while(!closed_ && settled_.size()<request_.targets.size())step();
+    }
+    void record() {
+        if(closed_ || ready_.empty())return;
+        workerclient::accepted(model_->startRecording({ready_.begin(),ready_.end()}));
+        recorded_=true;started_=workerclient::Clock::now();worker_->send("start",{{"phase","record"}});
+    }
+    void stop(StopReason reason) {
+        if(stopping_ || closed_)return;stopping_=true;model_->requestStop(reason);worker_->send("stop");
+    }
+    void run(){while(!closed_)step();}
+    void step() {
+        using namespace workerclient;
+        const auto frame=worker_->receive(stopping_?3000:10000);const auto op=frame.at("opcode").get<std::string>();
+        const auto& body=frame.at("body");const auto received=now();
+        if(op=="sessionStopped") {
+            const auto cleanup=body.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed;
+            accepted(model_->accept(SessionStopped{cleanup,body.at("reasonCode").get<std::string>()},received));
+            closed_=true;cleanup_=body;return;
+        }
+        const auto id=body.at("processId").get<std::string>();const auto& target=targetFor(id);
+        if(op=="attachAttemptStarted") {
+            if(stopping_) {
+                const auto code=rootStopped_?FailureCode::process_exited:FailureCode::trace_cancelled;
+                accepted(model_->accept(TraceFailure{code,Stage::prepare,id,{},{},rootStopped_?"Root exited before remaining frozen attempt":"Stopped before remaining frozen attempt"},received));
+                settled_.insert(id);worker_->ack({{"skipReason",codeName(code)}});return;
+            }
+            try{verifyIdentityLease(*held_.at(id));}
+            catch(const Error& e){rejectPreflight(id,e,false);worker_->ack({{"skipReason",skipCode(id,e)}});if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}return;}
+            accepted(model_->accept(AttachAttemptStarted{id},received));
+#ifdef ANALYZER_TESTING
+            if(hooks.afterAttemptBeforeAck)hooks.afterAttemptBeforeAck(target);
+#endif
+            try{verifyIdentityLease(*held_.at(id));}
+            catch(const Error& e){rejectPreflight(id,e,true);worker_->ack({{"skipReason",skipCode(id,e)}});if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}return;}
+            worker_->ack();
+        } else if(op=="ready") {
+            if(stopping_) {
+                const auto code=rootStopped_?FailureCode::process_exited:FailureCode::trace_cancelled;
+                accepted(model_->accept(TraceFailure{code,Stage::prepare,id,{},{},"Stopped before initial registration ACK"},received));
+                settled_.insert(id);ready_.erase(id);worker_->ack({{"bindings",Json::array()},{"skipReason",codeName(code)}});return;
+            }
+            try{verifyIdentityLease(*held_.at(id));}
+            catch(const Error& e){rejectPreflight(id,e,true);worker_->ack({{"bindings",Json::array()},{"skipReason",skipCode(id,e)}});if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}return;}
+            std::vector<BindingRegistration> registrations;Json acknowledgments=Json::array();
+            check(body.at("identityVerified")==true,"unverified ready");
+            for(const auto& item:body.at("bindings")) {
+                auto b=registration(item.at("binding"),request_.sessionId);registrations.push_back(b);
+                acknowledgments.push_back({{"token",item.at("token")},{"bindingId",b.bindingId}});
+                if(b.resolution!=Resolution::unresolved)++expectedOpen_[id];
+            }
+            accepted(model_->accept(Ready{id,true,registrations},received));worker_->ack({{"bindings",acknowledgments}});
+            settled_.insert(id);ready_.insert(id);
+        } else if(op=="bindingRegistered") {
+            const auto b=registration(body.at("binding"),request_.sessionId);
+            accepted(model_->accept(BindingRegistered{id,b},received));worker_->ack({{"token",body.at("token")},{"bindingId",b.bindingId}});
+        } else if(op=="coverage") {
+            const auto c=normalizedCoverage(body);accepted(model_->accept(c,received));worker_->ack();
+            if(!c.window.activeUntil)++opened_[id];
+            announceRecording();
+        } else if(op=="eventBatch") {
+            EventBatch batch{id,frame.at("batchSequence").get<std::uint64_t>(),{}};
+            for(const auto& raw:body.at("events")) {
+                const auto& binding=model_->bindings().at(raw.at("bindingId").get<std::string>()).registration;
+                batch.events.push_back(normalizeEntry(raw,request_,target,binding,descriptor_));
+            }
+            accepted(model_->accept(batch,received));worker_->ack();
+#ifdef ANALYZER_TESTING
+            for(const auto& e:batch.events)if(hooks.milestone)hooks.milestone("event",{{"processId",id},{"pid",target.pid},{"api",e.api?Json(*e.api):Json(nullptr)}});
+#endif
+        } else if(op=="loss") {
+            accepted(model_->accept(Loss{id,body.at("droppedKnown").get<std::uint64_t>(),body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),{}},received));worker_->ack();
+        } else if(op=="error") {
+            accepted(model_->accept(failure(body),received));settled_.insert(id);ready_.erase(id);worker_->ack();
+            announceRecording();
+            if(body.at("message").get<std::string>().find("Target crash observed")!=std::string::npos)stop(StopReason::backend_error);
+        } else if(op=="processStopped") {
+            check(body.at("reasonCode")=="PROCESS_EXITED","process stop reason");
+            accepted(model_->accept(ProcessStopped{id,FailureCode::process_exited},received));
+            settled_.insert(id);ready_.erase(id);worker_->ack();if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}
+            announceRecording();
+        } else throw std::runtime_error("unknown normalized notice");
+    }
+    static Json identityJson(const TargetIdentity& t) {
+        return {{"processId",t.processId},{"pid",t.pid},{"creationTimeTicks",t.creationTimeTicks},{"path",t.path},
+            {"processEvidenceId",t.processEvidenceId},{"runtimeArchitecture",t.runtimeArchitecture==Architecture::x64?"x64":"x86"}};
+    }
+    Json failureResult(const std::string& error) {
+        // Preserve facts before Job destruction. A missing shutdown notice remains
+        // unconfirmed even when the actual worker exit code is available.
+        auto out=result(false);out["driverStatus"]="FAIL";out["error"]=error;
+        out["workerObservation"]=worker_->exitObservation();return out;
+    }
+    Json result(bool requireComplete=true) {
+        using namespace workerclient;
+        if(requireComplete)check(closed_ && WaitForSingleObject(worker_->process.h,3000)==WAIT_OBJECT_0,"worker cleanup exit timeout");
+        DWORD exit=STILL_ACTIVE;check(GetExitCodeProcess(worker_->process.h,&exit),"worker exit query");
+        if(!closed_)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","IPC_ERROR"}};
+        Json out{{"driverStatus","PASS"},{"snapshotIsFinal",requireComplete},{"workerPid",workerPid()},{"workerExitCode",exit},{"cleanup",cleanup_},
+                 {"traceStatus",model_->status()==SessionStatus::complete?"complete":model_->status()==SessionStatus::partial?"partial":"failed"},
+                 {"sessionId",request_.sessionId},{"targets",Json::array()},{"excluded",Json::array()},{"events",Json::array()},
+                 {"bindings",Json::array()},{"diagnostics",Json::array()},{"survival",Json::array()}};
+        for(const auto& t:model_->targets()) {
+            auto row=identityJson(t.identity);row["status"]=t.status==TargetStatus::recorded?"recorded":t.status==TargetStatus::partial?"partial":"failed";
+            row["reasonCodes"]=Json::array();for(auto code:t.reasonCodes)row["reasonCodes"].push_back(codeName(code));out["targets"].push_back(row);
+        }
+        for(const auto& t:model_->excluded()){auto row=identityJson(t.identity);row["reasonCode"]=codeName(t.reasonCode);out["excluded"].push_back(row);}
+        for(const auto& e:model_->events())out["events"].push_back({{"eventId",e.entry.eventId},{"sessionId",e.entry.sessionId},{"processId",e.entry.processId},{"pid",e.entry.pid},
+            {"creationTimeTicks",e.entry.creationTimeTicks},{"path",e.entry.processPath},{"processEvidenceId",e.entry.processEvidenceId},{"tid",e.entry.tid},
+            {"api",e.entry.api?Json(*e.entry.api):Json(nullptr)},{"apiCandidates",e.entry.apiCandidates},{"apiModule",e.entry.apiModule?Json(*e.entry.apiModule):Json(nullptr)},
+            {"bindingId",e.entry.bindingId},{"implementationModule",e.entry.implementationModule?Json(*e.entry.implementationModule):Json(nullptr)},
+            {"implementationModulePath",e.entry.implementationModulePath?Json(*e.entry.implementationModulePath):Json(nullptr)},
+            {"callerAddress",e.entry.callerAddress?Json(*e.entry.callerAddress):Json(nullptr)},{"callerRva",e.entry.callerRva?Json(*e.entry.callerRva):Json(nullptr)},
+            {"callerModule",e.entry.callerModule?Json(*e.entry.callerModule):Json(nullptr)},{"callerModulePath",e.entry.callerModulePath?Json(*e.entry.callerModulePath):Json(nullptr)},
+            {"callerGeneration",e.entry.callerGeneration?Json(*e.entry.callerGeneration):Json(nullptr)},{"callerReason",e.entry.callerReason?Json(*e.entry.callerReason):Json(nullptr)},
+            {"callerStatus",e.entry.callerStatus==CallerStatus::matched?"matched":e.entry.callerStatus==CallerStatus::unknown?"unknown":"failed"},
+            {"timezoneContext",contextName(e.entry.timezoneContext)},{"observedAt",e.entry.observedAt},{"sequence",e.entry.sequence},{"receivedAt",e.receivedAt},
+            {"provenance",{{"backendDescriptorId",e.entry.provenance.backendDescriptorId},{"agentBuildHash",e.entry.provenance.agentBuildHash},
+                {"traceSpecVersion",e.entry.provenance.traceSpecVersion},{"processEvidenceId",e.entry.provenance.processEvidenceId},{"bindingId",e.entry.provenance.bindingId}}}});
+        out["aggregates"]=Json::array();
+        for(const auto& a:aggregateTrace(*model_))out["aggregates"].push_back({{"aggregateId",a.aggregateId},{"sessionId",a.sessionId},
+            {"processId",a.processId},{"tid",a.tid},{"bindingId",a.bindingId},{"api",a.api?Json(*a.api):Json(nullptr)},
+            {"eventIds",a.eventIds},{"count",a.count},{"countMeaning",a.countMeaning},{"evidenceId",a.evidenceId},
+            {"coverageStatus",a.coverageStatus==AggregateCoverage::complete?"complete":a.coverageStatus==AggregateCoverage::partial?"partial":"unknown"}});
+        for(const auto& [id,b]:model_->bindings()) {
+            Json row{{"bindingId",id},{"processId",b.registration.processId},{"api",b.registration.api?Json(*b.registration.api):Json(nullptr)},
+                {"processEvidenceId",b.registration.processEvidenceId},{"generation",b.registration.generation},{"terminal",b.terminal},{"windows",Json::array()}};
+            for(const auto& w:b.windows)row["windows"].push_back({{"activeFrom",w.activeFrom},{"activeUntil",w.activeUntil?Json(*w.activeUntil):Json(nullptr)},
+                {"complete",w.complete},{"sequenceFirst",w.sequenceFirst?Json(*w.sequenceFirst):Json(nullptr)},{"sequenceLast",w.sequenceLast?Json(*w.sequenceLast):Json(nullptr)}});
+            out["bindings"].push_back(row);
+        }
+        for(const auto& e:model_->diagnostics())out["diagnostics"].push_back({{"code",codeName(e.code)},{"message",e.message},{"processId",e.processId?Json(*e.processId):Json(nullptr)}});
+        for(const auto& [id,lease]:held_) {
+            const bool alive=WaitForSingleObject(lease->handle.h,0)==WAIT_TIMEOUT;
+            if(alive)verifyIdentityLease(*lease);
+            out["survival"].push_back({{"processId",id},{"pid",lease->pid},{"alive",alive}});
+        }
+        if(requireComplete)check(exit==0 && cleanup_.at("cleanupStatus")=="complete","cleanup unconfirmed");return out;
+    }
+private:
+    const TargetIdentity& targetFor(const std::string& id)const {
+        const auto t=std::find_if(request_.targets.begin(),request_.targets.end(),[&](const auto& t){return t.processId==id;});
+        workerclient::check(t!=request_.targets.end(),"notice outside frozen attempt queue");return *t;
+    }
+    std::string skipCode(const std::string& id,const Error& e)const {
+        return e.code=="PROCESS_EXITED" && id!=request_.rootProcessId?"CHILD_DISAPPEARED":e.code;
+    }
+    void rejectPreflight(const std::string& id,const Error& e,bool attempted) {
+        const auto code=e.code=="PROCESS_EXITED"?(id!=request_.rootProcessId && !attempted?FailureCode::child_disappeared:FailureCode::process_exited):
+            e.code=="ARCHITECTURE_UNSUPPORTED"?FailureCode::architecture_unsupported:e.code=="TARGET_IDENTITY_MISMATCH"?FailureCode::target_identity_mismatch:FailureCode::identity_unverified;
+        workerclient::accepted(model_->accept(TraceFailure{code,Stage::identity,id,{},e.native?std::optional<std::uint32_t>(e.native):std::nullopt,e.what()},now()));settled_.insert(id);ready_.erase(id);
+    }
+    void announceRecording() {
+        if(announced_ || !recorded_ || ready_.empty())return;
+        for(const auto& id:ready_)if(opened_[id]!=expectedOpen_[id])return;
+        announced_=true;
+#ifdef ANALYZER_TESTING
+        if(hooks.milestone)hooks.milestone("recording",{{"workerPid",workerPid()},{"sessionId",request_.sessionId}});
+#endif
+    }
+    FrozenSelection frozen_;std::filesystem::path evidence_;SessionRequest request_;BackendDescriptor descriptor_;
+    std::unique_ptr<workerclient::Worker> worker_;std::unique_ptr<SessionModel> model_;
+    std::map<std::string,std::shared_ptr<const ProcessIdentityLease>> held_;
+    std::set<std::string> settled_,ready_;std::map<std::string,unsigned> expectedOpen_,opened_;
+    bool stopping_=false,recorded_=false,closed_=false,announced_=false;
+    bool rootStopped_=false;
+    workerclient::Clock::time_point started_{};Json cleanup_;
+};
+}
