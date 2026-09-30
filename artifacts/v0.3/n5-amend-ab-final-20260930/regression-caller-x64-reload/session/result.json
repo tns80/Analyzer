@@ -1,0 +1,279 @@
+{
+  "agentVariant": "TZ_CORE_1_MINIMAL_SMOKE",
+  "aggregates": [
+    {
+      "aggregateId": "ta:c73e61484b43c1940c7820f3729a06a151c2b53f4cb64852be988bde91c803d7",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "callerAddress": "0x00007ffa1f7a100f",
+      "callerGeneration": 1,
+      "callerModulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\caller_a.dll",
+      "callerStatus": "matched",
+      "count": 1,
+      "countMeaning": "retained_entry_events",
+      "coverageStatus": "complete",
+      "eventIds": [
+        "te:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f:p:25108:134352426293323322:2"
+      ],
+      "evidenceId": "t:49e0cb7ca9f4e66de583bf2ee70f782356946e6bd4f38dc66fbae0feab573f3d",
+      "firstObservedAt": "2026-09-30T11:50:29.823Z",
+      "lastObservedAt": "2026-09-30T11:50:29.823Z",
+      "processId": "p:25108:134352426293323322",
+      "sessionId": "trace:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f",
+      "tid": 8748,
+      "timezoneContext": "system_default_requested"
+    },
+    {
+      "aggregateId": "ta:e9cd322d661d5d233bc515612f29f202fd9aaa3f4bf8e7e506175d4fbc5c86d4",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "callerAddress": "0x00007ffa1f7a100f",
+      "callerGeneration": 0,
+      "callerModulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\caller_a.dll",
+      "callerStatus": "matched",
+      "count": 1,
+      "countMeaning": "retained_entry_events",
+      "coverageStatus": "complete",
+      "eventIds": [
+        "te:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f:p:25108:134352426293323322:1"
+      ],
+      "evidenceId": "t:ba17848189e95f04ed512297cf0c46b4a9f8a023dac93423f384f9cfa327be4e",
+      "firstObservedAt": "2026-09-30T11:50:29.812Z",
+      "lastObservedAt": "2026-09-30T11:50:29.812Z",
+      "processId": "p:25108:134352426293323322",
+      "sessionId": "trace:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f",
+      "tid": 8748,
+      "timezoneContext": "system_default_requested"
+    }
+  ],
+  "binding": {
+    "address": "0x00007ffa3b3fe6c0",
+    "api": "GetLocalTime",
+    "apiCandidates": [
+      "GetLocalTime"
+    ],
+    "apiModule": "kernel32.dll",
+    "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+    "exportModule": "kernelbase.dll",
+    "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+    "forwarderChain": [],
+    "generation": 0,
+    "implementationModule": "kernelbase.dll",
+    "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+    "phase": "initial",
+    "processEvidenceId": "r:4c59c9684553531bf48a58c8cf22cfbd51b064fcfb1944e42f8b5ac93abe6284",
+    "processId": "p:25108:134352426293323322",
+    "resolution": "export_address"
+  },
+  "bindings": [
+    {
+      "address": "0x00007ffa3b3fe6c0",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:4c59c9684553531bf48a58c8cf22cfbd51b064fcfb1944e42f8b5ac93abe6284",
+      "processId": "p:25108:134352426293323322",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T11:50:29.781Z",
+          "activeUntil": "2026-09-30T11:50:29.907Z",
+          "complete": true,
+          "sequenceFirst": "1",
+          "sequenceLast": "2"
+        }
+      ]
+    }
+  ],
+  "bootstrapFacts": {
+    "afterIdentity": {
+      "dbghelp": false,
+      "ucrt": true
+    },
+    "beforeIdentity": {
+      "dbghelp": false,
+      "ucrt": true
+    }
+  },
+  "cleanup": {
+    "cleanupStatus": "complete",
+    "reasonCode": "TRACE_CANCELLED"
+  },
+  "closedCoverage": {
+    "activeFrom": "2026-09-30T11:50:29.781Z",
+    "activeUntil": "2026-09-30T11:50:29.907Z",
+    "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+    "complete": true,
+    "generation": 0,
+    "processId": "p:25108:134352426293323322",
+    "sequenceFirst": "1",
+    "sequenceLast": "2",
+    "status": "active_window"
+  },
+  "closedCoverages": [
+    {
+      "activeFrom": "2026-09-30T11:50:29.781Z",
+      "activeUntil": "2026-09-30T11:50:29.907Z",
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:25108:134352426293323322",
+      "sequenceFirst": "1",
+      "sequenceLast": "2",
+      "status": "active_window"
+    }
+  ],
+  "events": [
+    {
+      "agentBuildHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "architecture": "x64",
+      "backendDescriptorId": "backend:b10fa864d6acacdce06eae6a2e295bdb1de7b55ada4d6e6a0e11aafd73fd1387",
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "callerAddress": "0x00007ffa1f7a100f",
+      "callerGeneration": 0,
+      "callerModule": "caller_a.dll",
+      "callerModulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\caller_a.dll",
+      "callerReason": null,
+      "callerRva": "0x000000000000100f",
+      "callerStatus": "matched",
+      "creationTimeTicks": "134352426293323322",
+      "eventId": "te:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f:p:25108:134352426293323322:1",
+      "observedAt": "2026-09-30T11:50:29.812Z",
+      "pid": 25108,
+      "processEvidenceId": "r:4c59c9684553531bf48a58c8cf22cfbd51b064fcfb1944e42f8b5ac93abe6284",
+      "processId": "p:25108:134352426293323322",
+      "processPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\trace_fixture.exe",
+      "receivedAt": "2026-09-30T11:50:29.844Z",
+      "sequence": "1",
+      "sessionId": "trace:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f",
+      "tid": 8748,
+      "timezoneContext": "system_default_requested"
+    },
+    {
+      "agentBuildHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "architecture": "x64",
+      "backendDescriptorId": "backend:b10fa864d6acacdce06eae6a2e295bdb1de7b55ada4d6e6a0e11aafd73fd1387",
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "callerAddress": "0x00007ffa1f7a100f",
+      "callerGeneration": 1,
+      "callerModule": "caller_a.dll",
+      "callerModulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\caller_a.dll",
+      "callerReason": null,
+      "callerRva": "0x000000000000100f",
+      "callerStatus": "matched",
+      "creationTimeTicks": "134352426293323322",
+      "eventId": "te:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f:p:25108:134352426293323322:2",
+      "observedAt": "2026-09-30T11:50:29.823Z",
+      "pid": 25108,
+      "processEvidenceId": "r:4c59c9684553531bf48a58c8cf22cfbd51b064fcfb1944e42f8b5ac93abe6284",
+      "processId": "p:25108:134352426293323322",
+      "processPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\trace_fixture.exe",
+      "receivedAt": "2026-09-30T11:50:29.875Z",
+      "sequence": "2",
+      "sessionId": "trace:8e66b1b3-ce2c-d42c-fa40-7de734c7be4f",
+      "tid": 8748,
+      "timezoneContext": "system_default_requested"
+    }
+  ],
+  "identity": {
+    "creationTimeTicks": "134352426293323322",
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\trace_fixture.exe",
+    "pid": 25108,
+    "processEvidenceId": "r:4c59c9684553531bf48a58c8cf22cfbd51b064fcfb1944e42f8b5ac93abe6284",
+    "processId": "p:25108:134352426293323322",
+    "runtimeArchitecture": "x64"
+  },
+  "kind": "REAL_OS_CONTROLLED_FIXTURE",
+  "leaseHandle": 232,
+  "loss": {
+    "droppedKnown": 0,
+    "internalSuppressed": 0,
+    "lossUnknown": false,
+    "processId": "p:25108:134352426293323322"
+  },
+  "modelEventCount": 2,
+  "observerCycle": 0,
+  "realAttach": "ATTEMPTED",
+  "registrations": [
+    {
+      "address": "0x00007ffa3b3fe6c0",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:ac86f8e42e1b528b265c8dcb0255105ed8f123a89a4d125d724b4bc48c3a4376",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:4c59c9684553531bf48a58c8cf22cfbd51b064fcfb1944e42f8b5ac93abe6284",
+      "processId": "p:25108:134352426293323322",
+      "resolution": "export_address"
+    }
+  ],
+  "resourceSamples": {
+    "hostPrivatePeakEstimate": 1654784,
+    "limitations": "Sampled while waiting on worker pipe; not an exact continuous peak",
+    "nominalIntervalMs": 5,
+    "samples": 50,
+    "unavailableSamples": 0,
+    "workerPrivatePeakEstimate": 5300224
+  },
+  "resourceStages": {
+    "afterDigest": {
+      "handles": 62,
+      "privateBytes": 1343488
+    },
+    "afterNonce": {
+      "handles": 63,
+      "privateBytes": 1343488
+    },
+    "afterObserver": {
+      "handles": 62,
+      "privateBytes": 1331200
+    },
+    "entry": {
+      "handles": 56,
+      "privateBytes": 864256
+    }
+  },
+  "sameLeaseAfterDetach": true,
+  "sameLeaseBeforeAttach": true,
+  "selectedEventCount": 2,
+  "sessionStatus": "complete",
+  "status": "PASS",
+  "targetAliveAfterDetach": true,
+  "workerExitCode": 0,
+  "workerSha256": "04c7b584579be9179dd24c7f21b344054d3c0a1161c0c061dde240643fd0ce22"
+}

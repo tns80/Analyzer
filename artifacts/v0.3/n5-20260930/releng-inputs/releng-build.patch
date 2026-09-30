@@ -1,0 +1,37 @@
+diff --git a/devkit.py b/devkit.py
+index b7428ac..a9cf0e2 100644
+--- a/devkit.py
++++ b/devkit.py
+@@ -124,7 +124,12 @@ class CompilerApplication:
+ 
+             header_files = deduplicate(header_refs)
+             frida_root_slashed = REPO_ROOT.as_posix()
+-            header_files = [Path(h) for h in header_files if bool(re.match("^" + frida_root_slashed, h, re.I))]
++            # The generated umbrella header may live in an external build directory.
++            header_files = [Path(h) for h in header_files
++                            if Path(h).resolve().is_relative_to(REPO_ROOT.resolve())
++                            or Path(h).resolve() == umbrella_header_path.resolve()]
++            if not header_files or header_files[0].resolve() != umbrella_header_path.resolve():
++                raise ValueError("Generated umbrella header missing from preprocessor output")
+         else:
+             header_dependencies = subprocess.run(
+                 meson_config["c"] + c_args + include_cflags + ["-E", "-M", umbrella_header_path],
+diff --git a/winenv.py b/winenv.py
+index 674311c..9afcbec 100644
+--- a/winenv.py
++++ b/winenv.py
+@@ -11,9 +11,11 @@ if platform.system() == "Windows":
+ from .machine_spec import MachineSpec
+ 
+ 
+-cached_msvs_dir = None
+-cached_msvc_dir = None
+-cached_winsdk = None
++# Analyzer build-only lock: inherit these exact inputs into compat sub-builds.
++# Refuse missing pins rather than silently choosing another installed toolchain.
++cached_msvs_dir = Path(os.environ["ANALYZER_VS_DIR"])
++cached_msvc_dir = Path(os.environ["ANALYZER_MSVC_DIR"])
++cached_winsdk = (Path(os.environ["ANALYZER_SDK_DIR"]), os.environ["ANALYZER_SDK_VERSION"])
+ 
+ 
+ def detect_msvs_installation_dir(toolchain_prefix: Optional[Path]) -> Path:

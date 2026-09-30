@@ -1,0 +1,618 @@
+diff --git a/lib/pipe/pipe-sddl.c b/lib/pipe/pipe-sddl.c
+index 125c164..009a2c0 100644
+--- a/lib/pipe/pipe-sddl.c
++++ b/lib/pipe/pipe-sddl.c
+@@ -1,76 +1,55 @@
+ #include "pipe-sddl.h"
++#include <sddl.h>
++#include <strsafe.h>
+ 
+-static BOOL frida_pipe_is_windows_vista_or_greater (void);
+-static BOOL frida_pipe_is_windows_8_or_greater (void);
+-static BOOL frida_pipe_is_windows_version_or_greater (DWORD major, DWORD minor, DWORD service_pack);
++static INIT_ONCE initialized = INIT_ONCE_STATIC_INIT;
++static WCHAR private_pipe_sddl[256];
+ 
+-LPCWSTR
+-frida_pipe_get_sddl_string_for_pipe (void)
++static BOOL CALLBACK
++initialize_private_pipe_sddl (PINIT_ONCE once, PVOID parameter, PVOID * context)
+ {
+-  #define DACL_START_NOINHERIT L"D:PAI"
+-  #define DACL_ACE_APPCONTAINER_RW L"(A;;GRGW;;;AC)"
+-  #define DACL_ACE_EVERYONE_RW L"(A;;GRGW;;;WD)"
+-  #define SACL_START L"S:"
+-  #define SACL_ACE_LOWINTEGRITY_NORW L"(ML;;NWNR;;;LW)"
+-  #define DACL_ACE_SYSTEM_RW L"(A;;GRGW;;;SY)"
+-  #define DACL_ACE_ADMINS_RW L"(A;;GRGW;;;BA)"
+-
+-  if (frida_pipe_is_windows_8_or_greater ())
+-  {
+-    return DACL_START_NOINHERIT
+-        DACL_ACE_APPCONTAINER_RW
+-        DACL_ACE_EVERYONE_RW
+-        DACL_ACE_SYSTEM_RW
+-        DACL_ACE_ADMINS_RW
+-        SACL_START
+-        SACL_ACE_LOWINTEGRITY_NORW;
+-  }
+-  else if (frida_pipe_is_windows_vista_or_greater ())
++  HANDLE token = NULL;
++  TOKEN_USER * user = NULL;
++  LPWSTR sid = NULL;
++  DWORD bytes = 0, failure = ERROR_SUCCESS;
++  BOOL success = FALSE;
++  (void) once; (void) parameter; (void) context;
++
++  // Query only our own token. This never adjusts privileges or an existing ACL.
++  if (!OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY, &token))
++    goto done;
++  GetTokenInformation (token, TokenUser, NULL, 0, &bytes);
++  if (bytes == 0)
++    goto done;
++  user = (TOKEN_USER *) LocalAlloc (LMEM_FIXED, bytes);
++  if (user == NULL)
+   {
+-    return DACL_START_NOINHERIT
+-        DACL_ACE_EVERYONE_RW
+-        DACL_ACE_SYSTEM_RW
+-        DACL_ACE_ADMINS_RW
+-        SACL_START
+-        SACL_ACE_LOWINTEGRITY_NORW;
++    SetLastError (ERROR_OUTOFMEMORY);
++    goto done;
+   }
+-  else
++  if (!GetTokenInformation (token, TokenUser, user, bytes, &bytes) ||
++      !ConvertSidToStringSidW (user->User.Sid, &sid))
++    goto done;
++  // New private pipe: current user only; no Everyone/AppContainer or low-integrity grant.
++  if (FAILED (StringCchPrintfW (private_pipe_sddl, 256, L"D:P(A;;GRGW;;;%s)", sid)))
+   {
+-    return DACL_START_NOINHERIT DACL_ACE_EVERYONE_RW;
++    SetLastError (ERROR_INSUFFICIENT_BUFFER);
++    goto done;
+   }
++  success = TRUE;
++done:
++  failure = GetLastError ();
++  if (sid != NULL) LocalFree (sid);
++  if (user != NULL) LocalFree (user);
++  if (token != NULL) CloseHandle (token);
++  if (!success) SetLastError (failure);
++  return success;
+ }
+ 
+-static BOOL
+-frida_pipe_is_windows_vista_or_greater (void)
+-{
+-  return frida_pipe_is_windows_version_or_greater (6, 0, 0);
+-}
+-
+-static BOOL
+-frida_pipe_is_windows_8_or_greater (void)
+-{
+-  return frida_pipe_is_windows_version_or_greater (6, 2, 0);
+-}
+-
+-static BOOL
+-frida_pipe_is_windows_version_or_greater (DWORD major, DWORD minor, DWORD service_pack)
++LPCWSTR
++frida_pipe_get_sddl_string_for_pipe (void)
+ {
+-  OSVERSIONINFOEXW osvi;
+-  ULONGLONG condition_mask;
+-
+-  ZeroMemory (&osvi, sizeof (osvi));
+-  osvi.dwOSVersionInfoSize = sizeof (osvi);
+-
+-  condition_mask =
+-      VerSetConditionMask (
+-          VerSetConditionMask (
+-              VerSetConditionMask (0, VER_MAJORVERSION, VER_GREATER_EQUAL),
+-              VER_MINORVERSION, VER_GREATER_EQUAL),
+-          VER_SERVICEPACKMAJOR, VER_GREATER_EQUAL);
+-
+-  osvi.dwMajorVersion = major;
+-  osvi.dwMinorVersion = minor;
+-  osvi.wServicePackMajor = service_pack;
+-
+-  return VerifyVersionInfoW (&osvi, VER_MAJORVERSION | VER_MINORVERSION | VER_SERVICEPACKMAJOR, condition_mask) != FALSE;
++  if (!InitOnceExecuteOnce (&initialized, initialize_private_pipe_sddl, NULL, NULL))
++    return NULL; // Caller fails; it must never fall back to a permissive descriptor.
++  return private_pipe_sddl;
+ }
+diff --git a/lib/pipe/pipe-windows.c b/lib/pipe/pipe-windows.c
+index 26f448b..2b70cca 100644
+--- a/lib/pipe/pipe-windows.c
++++ b/lib/pipe/pipe-windows.c
+@@ -151,6 +151,7 @@ frida_windows_pipe_open_named_pipe (const gchar * name, FridaWindowsPipeRole rol
+ 
+   path = frida_pipe_path_from_name (name);
+   sddl = frida_pipe_get_sddl_string_for_pipe ();
++  CHECK_WINAPI_RESULT (sddl, !=, NULL, "CurrentUserPipeSecurity");
+   success = ConvertStringSecurityDescriptorToSecurityDescriptorW (sddl, SDDL_REVISION_1, &sd, NULL);
+   CHECK_WINAPI_RESULT (success, !=, FALSE, "ConvertStringSecurityDescriptorToSecurityDescriptor");
+ 
+diff --git a/src/windows/access-helpers.c b/src/windows/access-helpers.c
+index 374e53a..6c4ad50 100644
+--- a/src/windows/access-helpers.c
++++ b/src/windows/access-helpers.c
+@@ -1,56 +1,8 @@
+ #include "access-helpers.h"
+ 
+-static BOOL frida_access_is_windows_8_or_greater (void);
+-static BOOL frida_access_is_windows_version_or_greater (DWORD major, DWORD minor, DWORD service_pack);
+-
+ LPCWSTR
+ frida_access_get_sddl_string_for_temp_directory (void)
+ {
+-  #define DACL_START_INHERIT L"D:AI"
+-  #define DACL_ACE_APPCONTAINER_RWX_WITH_CHILD_INHERIT L"(A;OICI;GRGWGX;;;AC)"
+-  #define DACL_ACE_SYSTEM_RWX_WITH_CHILD_INHERIT        L"(A;OICI;GA;;;SY)"
+-  #define DACL_ACE_ADMINS_RWX_WITH_CHILD_INHERIT        L"(A;OICI;GA;;;BA)"
+-  #define DACL_ACE_LOCAL_SERVICE_RX_WITH_CHILD_INHERIT   L"(A;OICI;GRGX;;;LS)"
+-
+-  if (frida_access_is_windows_8_or_greater ())
+-  {
+-    return DACL_START_INHERIT
+-        DACL_ACE_APPCONTAINER_RWX_WITH_CHILD_INHERIT
+-        DACL_ACE_SYSTEM_RWX_WITH_CHILD_INHERIT
+-        DACL_ACE_ADMINS_RWX_WITH_CHILD_INHERIT
+-        DACL_ACE_LOCAL_SERVICE_RX_WITH_CHILD_INHERIT;
+-  }
+-  else
+-  {
+-    return NULL;
+-  }
+-}
+-
+-static BOOL
+-frida_access_is_windows_8_or_greater (void)
+-{
+-  return frida_access_is_windows_version_or_greater (6, 2, 0);
+-}
+-
+-static BOOL
+-frida_access_is_windows_version_or_greater (DWORD major, DWORD minor, DWORD service_pack)
+-{
+-  OSVERSIONINFOEXW osvi;
+-  ULONGLONG condition_mask;
+-
+-  ZeroMemory (&osvi, sizeof (osvi));
+-  osvi.dwOSVersionInfoSize = sizeof (osvi);
+-
+-  condition_mask =
+-      VerSetConditionMask (
+-          VerSetConditionMask (
+-              VerSetConditionMask (0, VER_MAJORVERSION, VER_GREATER_EQUAL),
+-              VER_MINORVERSION, VER_GREATER_EQUAL),
+-          VER_SERVICEPACKMAJOR, VER_GREATER_EQUAL);
+-
+-  osvi.dwMajorVersion = major;
+-  osvi.dwMinorVersion = minor;
+-  osvi.wServicePackMajor = service_pack;
+-
+-  return VerifyVersionInfoW (&osvi, VER_MAJORVERSION | VER_MINORVERSION | VER_SERVICEPACKMAJOR, condition_mask) != FALSE;
++  // analyzer-observe-only-1: no AppContainer/service ACL expansion.
++  return NULL;
+ }
+diff --git a/src/windows/frida-helper-backend-glue.c b/src/windows/frida-helper-backend-glue.c
+index 4582b08..ff478f8 100644
+--- a/src/windows/frida-helper-backend-glue.c
++++ b/src/windows/frida-helper-backend-glue.c
+@@ -73,7 +73,6 @@ typedef NTSTATUS (WINAPI * RtlCreateUserThreadFunc) (HANDLE process, SECURITY_DE
+     LPTHREAD_START_ROUTINE start_address, LPVOID parameter, HANDLE * thread_handle, RtlClientId * result);
+ 
+ static void frida_propagate_open_process_error (guint32 pid, DWORD os_error, GError ** error);
+-static gboolean frida_enable_debug_privilege (void);
+ 
+ static gboolean frida_remote_worker_context_init (FridaRemoteWorkerContext * rwc, FridaInjectionDetails * details, GError ** error);
+ static gsize frida_remote_worker_context_emit_payload (FridaRemoteWorkerContext * rwc, gpointer code);
+@@ -106,7 +105,7 @@ _frida_windows_helper_backend_inject_library_file (guint32 pid, const gchar * pa
+   if (!frida_file_exists_and_is_readable (details.dll_path))
+     goto invalid_path;
+ 
+-  frida_enable_debug_privilege ();
++  /* analyzer-observe-only-1: use existing token; never acquire privileges. */
+ 
+   desired_access =
+       PROCESS_DUP_HANDLE    | /* duplicatable handle                  */
+@@ -265,42 +264,6 @@ frida_propagate_open_process_error (guint32 pid, DWORD os_error, GError ** error
+   }
+ }
+ 
+-static gboolean
+-frida_enable_debug_privilege (void)
+-{
+-  static gboolean enabled = FALSE;
+-  gboolean success = FALSE;
+-  HANDLE token = NULL;
+-  TOKEN_PRIVILEGES privileges;
+-  LUID_AND_ATTRIBUTES * p = &privileges.Privileges[0];
+-
+-  if (enabled)
+-    return TRUE;
+-
+-  if (!OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY | TOKEN_ADJUST_PRIVILEGES, &token))
+-    goto beach;
+-
+-  privileges.PrivilegeCount = 1;
+-  if (!LookupPrivilegeValueW (NULL, L"SeDebugPrivilege", &p->Luid))
+-    goto beach;
+-  p->Attributes = SE_PRIVILEGE_ENABLED;
+-
+-  if (!AdjustTokenPrivileges (token, FALSE, &privileges, 0, NULL, NULL))
+-    goto beach;
+-
+-  if (GetLastError () == ERROR_NOT_ALL_ASSIGNED)
+-    goto beach;
+-
+-  enabled = TRUE;
+-  success = TRUE;
+-
+-beach:
+-  if (token != NULL)
+-    CloseHandle (token);
+-
+-  return success;
+-}
+-
+ static gboolean
+ frida_remote_worker_context_init (FridaRemoteWorkerContext * rwc, FridaInjectionDetails * details, GError ** error)
+ {
+diff --git a/src/windows/frida-helper-backend.vala b/src/windows/frida-helper-backend.vala
+index bfe9798..76462b9 100644
+--- a/src/windows/frida-helper-backend.vala
++++ b/src/windows/frida-helper-backend.vala
+@@ -49,21 +49,9 @@ namespace Frida {
+ 
+ 		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+ 				string[] dependencies, uint id, Cancellable? cancellable) throws Error {
+-			string path = path_template.expand (arch_name_from_pid (pid));
+-
+-			string target_dependent_path;
+-			if (level == ELEVATED) {
+-				if (asset_dir == null)
+-					asset_dir = new AssetDirectory (cancellable);
+-				AssetBundle bundle = asset_bundles[path];
+-				if (bundle == null) {
+-					bundle = new AssetBundle.with_copy_of (path, dependencies, asset_dir, cancellable);
+-					asset_bundles[path] = bundle;
+-				}
+-				target_dependent_path = bundle.files.first ().get_path ();
+-			} else {
+-				target_dependent_path = path;
+-			}
++			if (level != PrivilegeLevel.NORMAL)
++				throw new Error.PERMISSION_DENIED ("analyzer-observe-only-1 requires the existing user token");
++			string target_dependent_path = path_template.expand (arch_name_from_pid (pid));
+ 
+ 			void * instance, waitable_thread_handle;
+ 			_inject_library_file (pid, target_dependent_path, entrypoint, data, out instance, out waitable_thread_handle);
+diff --git a/src/windows/frida-helper-process-glue.c b/src/windows/frida-helper-process-glue.c
+index 7c152c6..98afe12 100644
+--- a/src/windows/frida-helper-process-glue.c
++++ b/src/windows/frida-helper-process-glue.c
+@@ -1,60 +1,46 @@
+ #include "frida-helper-process-glue.h"
+ 
+ #define VC_EXTRALEAN
+-#include <objbase.h>
+-#include <shellapi.h>
+ #include <strsafe.h>
+ #include <windows.h>
+ 
+ void *
+ frida_helper_factory_spawn (const gchar * path, const gchar * parameters, FridaPrivilegeLevel level, GError ** error)
+ {
+-  HANDLE process_handle;
+-  SHELLEXECUTEINFOW ei = { 0, };
+-  WCHAR * path_utf16;
+-  WCHAR * parameters_utf16;
+-
+-  CoInitializeEx (NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+-
+-  ei.cbSize = sizeof (ei);
+-
+-  ei.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI
+-      | SEE_MASK_UNICODE | SEE_MASK_WAITFORINPUTIDLE;
+-  if (level == FRIDA_PRIVILEGE_LEVEL_ELEVATED)
+-    ei.lpVerb = L"runas";
+-  else
+-    ei.lpVerb = L"open";
+-
+-  path_utf16 = (WCHAR *) g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
+-  ei.lpFile = path_utf16;
+-
+-  parameters_utf16 =
+-      (WCHAR *) g_utf8_to_utf16 (parameters, -1, NULL, NULL, NULL);
+-  ei.lpParameters = parameters_utf16;
+-
+-  ei.nShow = SW_HIDE;
+-
+-  if (ShellExecuteExW (&ei))
++  STARTUPINFOW si = { 0, };
++  PROCESS_INFORMATION pi = { 0, };
++  WCHAR * application;
++  WCHAR * command;
++  gchar * command_utf8;
++  DWORD failure;
++  gboolean success;
++
++  if (level != FRIDA_PRIVILEGE_LEVEL_NORMAL)
+   {
+-    process_handle = ei.hProcess;
++    g_set_error (error, FRIDA_ERROR, FRIDA_ERROR_PERMISSION_DENIED,
++        "analyzer-observe-only-1 rejects elevated helpers");
++    return NULL;
+   }
+-  else
+-  {
+-    process_handle = NULL;
+ 
+-    g_set_error (error,
+-        FRIDA_ERROR,
+-        FRIDA_ERROR_PERMISSION_DENIED,
+-        "Unable to spawn helper executable at '%s': 0x%08lx",
+-        path, GetLastError ());
++  application = (WCHAR *) g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
++  command_utf8 = g_strdup_printf ("\"%s\" %s", path, parameters);
++  command = (WCHAR *) g_utf8_to_utf16 (command_utf8, -1, NULL, NULL, NULL);
++  si.cb = sizeof (si);
++  // Ordinary child creation preserves the worker's Job membership; no breakaway or shell verb.
++  success = CreateProcessW (application, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
++      NULL, NULL, &si, &pi);
++  failure = GetLastError ();
++  g_free (command);
++  g_free (command_utf8);
++  g_free (application);
++  if (!success)
++  {
++    g_set_error (error, FRIDA_ERROR, FRIDA_ERROR_PERMISSION_DENIED,
++        "Unable to spawn ordinary helper at '%s': 0x%08lx", path, failure);
++    return NULL;
+   }
+-
+-  g_free (parameters_utf16);
+-  g_free (path_utf16);
+-
+-  CoUninitialize ();
+-
+-  return process_handle;
++  CloseHandle (pi.hThread);
++  return pi.hProcess;
+ }
+ 
+ gboolean
+diff --git a/src/windows/frida-helper-process.vala b/src/windows/frida-helper-process.vala
+index 8828f62..7f210b9 100644
+--- a/src/windows/frida-helper-process.vala
++++ b/src/windows/frida-helper-process.vala
+@@ -8,7 +8,6 @@ namespace Frida {
+ 		private WindowsHelperBackend inprocess_backend = new WindowsHelperBackend (PrivilegeLevel.NORMAL);
+ 
+ 		private HelperFactory _normal_factory = new HelperFactory (PrivilegeLevel.NORMAL);
+-		private HelperFactory _elevated_factory = new HelperFactory (PrivilegeLevel.ELEVATED);
+ 
+ 		private ResourceStore _resource_store;
+ 
+@@ -19,16 +18,13 @@ namespace Frida {
+ 		construct {
+ 			inprocess_backend.uninjected.connect (on_uninjected);
+ 			_normal_factory.uninjected.connect (on_uninjected);
+-			_elevated_factory.uninjected.connect (on_uninjected);
+ 		}
+ 
+ 		public async void close (Cancellable? cancellable) throws IOError {
+ 			inprocess_backend.uninjected.disconnect (on_uninjected);
+ 			_normal_factory.uninjected.disconnect (on_uninjected);
+-			_elevated_factory.uninjected.disconnect (on_uninjected);
+ 
+ 			yield _normal_factory.close (cancellable);
+-			yield _elevated_factory.close (cancellable);
+ 
+ 			yield inprocess_backend.close (cancellable);
+ 
+@@ -41,12 +37,6 @@ namespace Frida {
+ 			return _normal_factory;
+ 		}
+ 
+-		private HelperFactory get_elevated_factory () throws Error {
+-			if (_elevated_factory.resource_store == null)
+-				_elevated_factory.resource_store = get_resource_store ();
+-			return _elevated_factory;
+-		}
+-
+ 		private ResourceStore get_resource_store () throws Error {
+ 			if (_resource_store == null)
+ 				_resource_store = new ResourceStore (tempdir);
+@@ -55,42 +45,15 @@ namespace Frida {
+ 
+ 		public async void inject_library_file (uint pid, PathTemplate path_template, string entrypoint, string data,
+ 				string[] dependencies, uint id, Cancellable? cancellable) throws Error, IOError {
+-			bool permission_denied = false;
+-			try {
+-				if (cpu_type_from_pid (pid) == Gum.NATIVE_CPU) {
+-					yield inprocess_backend.inject_library_file (pid, path_template, entrypoint, data, dependencies,
+-						id, cancellable);
+-					return;
+-				}
+-			} catch (Error e) {
+-				if (e is Error.PERMISSION_DENIED)
+-					permission_denied = true;
+-				else
+-					throw e;
+-			}
+-
+-			if (!permission_denied && !_elevated_factory.running) {
+-				var normal_factory = get_normal_factory ();
+-				var normal_helper = yield normal_factory.obtain (cancellable);
+-				try {
+-					yield normal_helper.inject_library_file (pid, path_template, entrypoint, data, dependencies, id,
+-						cancellable);
+-					return;
+-				} catch (Error e) {
+-					if (!(e is Error.PERMISSION_DENIED))
+-						throw e;
+-				}
+-			}
+-
+-			var elevated_factory = get_elevated_factory ();
+-			HelperInstance elevated_helper;
+-			try {
+-				elevated_helper = yield elevated_factory.obtain (cancellable);
+-			} catch (Error elevate_error) {
+-				throw new Error.PERMISSION_DENIED (
+-					"Unable to access process with pid %u from the current user account".printf (pid));
++			// analyzer-observe-only-1: select architecture once; propagate denial without retry.
++			if (cpu_type_from_pid (pid) == Gum.NATIVE_CPU) {
++				yield inprocess_backend.inject_library_file (pid, path_template, entrypoint, data, dependencies,
++					id, cancellable);
++				return;
+ 			}
+-			yield elevated_helper.inject_library_file (pid, path_template, entrypoint, data, dependencies, id, cancellable);
++			var normal_factory = get_normal_factory ();
++			var normal_helper = yield normal_factory.obtain (cancellable);
++			yield normal_helper.inject_library_file (pid, path_template, entrypoint, data, dependencies, id, cancellable);
+ 		}
+ 
+ 		private void on_uninjected (uint id) {
+diff --git a/src/windows/frida-helper-service-glue.c b/src/windows/frida-helper-service-glue.c
+index bc36907..229865b 100644
+--- a/src/windows/frida-helper-service-glue.c
++++ b/src/windows/frida-helper-service-glue.c
+@@ -63,29 +63,15 @@ frida_helper_manager_start_services (const char * service_basename, gchar ** arc
+ {
+   FridaServiceContext * self;
+ 
++  // Reject service/elevation selection independently of the Vala entry guard.
++  if (level != FRIDA_PRIVILEGE_LEVEL_NORMAL)
++    return NULL;
+   self = frida_service_context_new (service_basename);
+-
+-  self->scm = (level == FRIDA_PRIVILEGE_LEVEL_ELEVATED)
+-      ? OpenSCManager (NULL, NULL, SC_MANAGER_ALL_ACCESS)
+-      : NULL;
+-  if (self->scm != NULL)
+-  {
+-    frida_unregister_stale_services (self);
+-
+-    if (!frida_register_and_start_services (self, archs, archs_length))
+-    {
+-      CloseServiceHandle (self->scm);
+-      self->scm = NULL;
+-    }
+-  }
+-
+-  if (self->scm == NULL)
++  self->scm = NULL;
++  if (!frida_spawn_standalone_services (self, archs, archs_length))
+   {
+-    if (!frida_spawn_standalone_services (self, archs, archs_length))
+-    {
+-      frida_service_context_free (self);
+-      self = NULL;
+-    }
++    frida_service_context_free (self);
++    self = NULL;
+   }
+ 
+   return self;
+diff --git a/src/windows/frida-helper-service.vala b/src/windows/frida-helper-service.vala
+index e8ade7b..4e7dd38 100644
+--- a/src/windows/frida-helper-service.vala
++++ b/src/windows/frida-helper-service.vala
+@@ -12,6 +12,9 @@ namespace Frida {
+ 			}
+ 		}
+ 
++		if (mode == HelperMode.SERVICE)
++			return 1; // No system service mode in this build.
++
+ 		if (mode == HelperMode.MANAGER) {
+ 			if (args.length != 4)
+ 				return 1;
+@@ -19,7 +22,7 @@ namespace Frida {
+ 			var level_str = args[2].up ();
+ 			switch (level_str) {
+ 				case "NORMAL":   level = PrivilegeLevel.NORMAL;   break;
+-				case "ELEVATED": level = PrivilegeLevel.ELEVATED; break;
++				case "ELEVATED": return 1; // Policy rejects this mode before backend construction.
+ 				default:					  return 1;
+ 			}
+ 			var parent_address = args[3];
+diff --git a/src/windows/winjector-glue.c b/src/windows/winjector-glue.c
+index 0865e78..52a2b97 100644
+--- a/src/windows/winjector-glue.c
++++ b/src/windows/winjector-glue.c
+@@ -1,65 +1,10 @@
+ #include "frida-core.h"
+ 
+-#include "access-helpers.h"
+-
+-#define VC_EXTRALEAN
+-#include <aclapi.h>
+-#include <sddl.h>
+-#include <windows.h>
+-
+-#define CHECK_WINAPI_RESULT(n1, cmp, n2, op) \
+-  if (!(n1 cmp n2)) \
+-  { \
+-    failed_operation = op; \
+-    goto winapi_failure; \
+-  }
+-
+ void
+ frida_winjector_set_acls_as_needed (const gchar * path, GError ** error)
+ {
+-  const gchar * failed_operation;
+-  LPWSTR path_utf16;
+-  LPCWSTR sddl;
+-  SECURITY_DESCRIPTOR * sd = NULL;
+-  BOOL dacl_present;
+-  BOOL dacl_defaulted;
+-  PACL dacl;
+-
+-  path_utf16 = (WCHAR *) g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
+-  sddl = frida_access_get_sddl_string_for_temp_directory ();
+-
+-  if (sddl != NULL)
+-  {
+-    DWORD success = ConvertStringSecurityDescriptorToSecurityDescriptorW (sddl, SDDL_REVISION_1, (PSECURITY_DESCRIPTOR *) &sd, NULL);
+-    CHECK_WINAPI_RESULT (success, !=, FALSE, "ConvertStringSecurityDescriptorToSecurityDescriptor");
+-
+-    dacl_present = FALSE;
+-    dacl_defaulted = FALSE;
+-    success = GetSecurityDescriptorDacl (sd, &dacl_present, &dacl, &dacl_defaulted);
+-    CHECK_WINAPI_RESULT (success, !=, FALSE, "GetSecurityDescriptorDacl");
+-
+-    success = SetNamedSecurityInfoW (path_utf16, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, NULL, NULL, dacl, NULL);
+-    CHECK_WINAPI_RESULT (success, ==, ERROR_SUCCESS, "SetNamedSecurityInfo");
+-  }
+-
+-  goto beach;
+-
+-winapi_failure:
+-  {
+-    DWORD last_error = GetLastError ();
+-    g_set_error (error,
+-        G_IO_ERROR,
+-        g_io_error_from_win32_error (last_error),
+-        "Error setting ACLs (%s returned 0x%08lx)",
+-        failed_operation, last_error);
+-    goto beach;
+-  }
+-
+-beach:
+-  {
+-    if (sd != NULL)
+-      LocalFree (sd);
+-
+-    g_free (path_utf16);
+-  }
++  // analyzer-observe-only-1: newly created private files retain inherited security.
++  // A denied target access is reported, never repaired by changing permissions.
++  (void) path;
++  (void) error;
+ }

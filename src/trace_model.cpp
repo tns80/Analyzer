@@ -18,7 +18,7 @@ bool address(const std::optional<std::string>& text) {
 }
 bool sameLogicalBinding(const BindingRegistration& a,const BindingRegistration& b) {
     return a.processId==b.processId && a.api==b.api && a.apiCandidates==b.apiCandidates &&
-        a.apiModule==b.apiModule && a.exportModulePath==b.exportModulePath;
+        a.apiModule==b.apiModule;
 }
 }
 SessionModel::SessionModel(SessionRequest request,std::vector<TargetIdentity> candidates,BackendDescriptor descriptor)
@@ -80,7 +80,11 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
     }
     if (previous && (*previous==std::numeric_limits<std::uint64_t>::max() || b.generation!=*previous+1))
         return reject("Reload must use next generation",b.processId,b.bindingId);
-    bindings_.emplace(b.bindingId,BindingState{b});
+    // An unresolved description records availability, never a live generation.
+    // Late load registers a new immutable description, including its actual path.
+    BindingState state{b};
+    state.terminal=b.resolution==Resolution::unresolved;
+    bindings_.emplace(b.bindingId,std::move(state));
     return {};
 }
 std::optional<TraceFailure> SessionModel::startRecording(const std::vector<std::string>& ids) {

@@ -88,13 +88,16 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
     std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
     std::string pendingOpcode;
     std::deque<std::pair<std::string, Json>> queue;
+    std::size_t queueBytes=0;
     bool described = false;
     auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
     bool recording = false, stopping = false;
     analyzer::worker::BringupEngine engine(nonce, [&](const char* opcode, Json body) {
-        if (queue.size() >= 64) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
+        const auto bytes=body.dump().size();
+        if (queue.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
         if (std::string_view(opcode) == "coverage" && body.at("activeUntil").is_null()) recording = true;
         queue.emplace_back(opcode, std::move(body));
+        queueBytes+=bytes;
     });
     for (;;) {
         const auto now = Clock::now();
@@ -121,7 +124,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             const auto& body = frame.at("body");
             if (opcode == "ack") {
                 if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
-                    body.size() != (pendingOpcode == "ready" ? 2u : 1u)) throw std::runtime_error("PROTOCOL_ERROR");
+                    body.size() != (pendingOpcode == "ready" ? 2u : pendingOpcode=="bindingRegistered"?3u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
                 unacked = 0;
                 engine.acknowledged(pendingOpcode, body);
             } else if (opcode == "describe") {
@@ -129,7 +132,8 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
                 described = true;
                 queue.emplace_back("describe", Json{{"backend", "frida"}, {"version", frida_version_string()},
                     {"policyId", "analyzer-observe-only-1"}, {"hostArchitecture", "x64"},
-                    {"stage", "N3B"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}});
+                    {"stage", "N5"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}, {"agentVariant", fixedAgentVariant}});
+                queueBytes+=queue.back().second.dump().size();
             } else if (opcode == "start") {
                 if (!described) throw std::runtime_error("PROTOCOL_ERROR");
                 if (body.at("phase") == "lease") {
@@ -150,6 +154,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
         }
         if (!unacked && !queue.empty()) {
             auto notice = std::move(queue.front()); queue.pop_front();
+            queueBytes-=notice.second.dump().size();
             pendingOpcode = notice.first;
             if (!writeFrame(output, {{"protocolVersion", 1}, {"sessionId", session}, {"nonce", nonce},
                 {"batchSequence", ++outgoing}, {"opcode", notice.first}, {"body", notice.second}}))

@@ -7,6 +7,7 @@
 #include <deque>
 #include <functional>
 #include <mutex>
+#include <map>
 #include <thread>
 
 namespace analyzer::worker {
@@ -37,19 +38,22 @@ public:
             if (state_ != State::attemptAck) throw std::runtime_error("PROTOCOL_ERROR");
             attach(); // Parent rechecks the retained Observer lease BEFORE this ACK.
         } else if (opcode == "ready") {
-            if (state_ != State::readyAck || !body.contains("bindingId") || !body.at("bindingId").is_string())
+            if (state_ != State::readyAck || !body.contains("bindings") || body.at("bindings").size()!=bindings_.size())
                 throw std::runtime_error("PROTOCOL_ERROR");
-            bindingId_ = body.at("bindingId").get<std::string>();
-            if (bindingId_.size() != 67 || bindingId_.substr(0, 3) != "tb:")
-                throw std::runtime_error("PROTOCOL_ERROR");
+            for(const auto& accepted:body.at("bindings")) acceptBinding(accepted);
             state_ = State::prepared;
+        } else if(opcode=="bindingRegistered") {
+            if(state_!=State::recording)throw std::runtime_error("PROTOCOL_ERROR");
+            acceptBinding(body);post("bindingAccepted",{{"token",body.at("token")},{"bindingId",body.at("bindingId")}});
         }
     }
     void record(const Json& body) {
         if (state_ != State::prepared || body.size() != 1 || body.at("phase") != "record")
             throw std::runtime_error("PROTOCOL_ERROR");
         state_ = State::starting;
-        post("record");
+        Json accepted=Json::array();
+        for(const auto& [token,binding]:bindings_)accepted.push_back({{"token",token},{"bindingId",binding.at("bindingId")}});
+        post("record",{{"bindings",accepted}});
     }
     void heartbeat() { if (script_ && state_ != State::closed) post("lease"); }
     void stop() {
@@ -60,7 +64,7 @@ public:
     void poll() {
         std::deque<Json> messages;
         bool overflow;
-        { std::lock_guard lock(mutex_); messages.swap(messages_); overflow = overflow_; }
+        { std::lock_guard lock(mutex_); messages.swap(messages_); queuedBytes_=0;overflow = overflow_; }
         if (overflow) { fail("TRACE_BUDGET_EXCEEDED", "collect", "bounded agent notice queue overflow"); return; }
         for (const auto& message : messages) {
             if (closed()) break;
@@ -82,38 +86,52 @@ public:
                 }
                 state_ = State::resolving;
                 post("resolve");
-            } else if (kind == "binding" && state_ == State::resolving) {
-                auto binding = p.at("binding");
-                if (binding.at("api") != "GetLocalTime" || binding.at("generation") != 0)
-                    throw std::runtime_error("PROTOCOL_ERROR");
-                binding["processId"] = target_.at("processId");
-                binding["processEvidenceId"] = target_.at("processEvidenceId");
+            } else if(kind=="bootstrapFacts" && state_==State::resolving) {
+                bootstrapFacts_=p;bootstrapFacts_.erase("kind");
+            } else if (kind == "bindings" && state_ == State::resolving) {
+                Json initial=Json::array();
+                for(const auto& item:p.at("bindings"))initial.push_back(registerBinding(item));
+                for(const auto& item:initial)if(item.at("binding").at("apiModule")=="kernel32.dll" && item.at("binding").at("resolution")=="unresolved") {
+                    fail("API_UNAVAILABLE","hook","mandatory Win32 export unavailable");return;
+                }
                 state_ = State::readyAck;
-                emit_("ready", {{"processId", target_.at("processId")}, {"identityVerified", true}, {"binding", binding}});
+                emit_("ready", {{"processId", target_.at("processId")}, {"identityVerified", true}, {"bindings", initial},{"bootstrapFacts",bootstrapFacts_}});
+            } else if(kind=="bindingRegistered" && state_==State::recording) {
+                auto item=registerBinding(p);
+                emit_("bindingRegistered",{{"processId",target_.at("processId")},{"token",item.at("token")},{"binding",item.at("binding")}});
             } else if (kind == "recording" && state_ == State::starting) {
-                activeFrom_ = p.at("observedAt").get<std::string>();
                 state_ = State::recording;
-                emit_("coverage", coverage(p, false));
+                for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
+            } else if(kind=="coverage" && (state_==State::recording || state_==State::stopping)) {
+                emit_("coverage",coverage(p.at("window")));
             } else if (kind == "entry" && (state_ == State::recording || state_ == State::stopping)) {
                 auto event = p;
                 event.erase("kind");
-                event["bindingId"] = bindingId_;
+                bool registered=false;
+                for(const auto& [token,binding]:bindings_)if(binding.contains("bindingId") && binding.at("bindingId")==event.at("bindingId"))registered=true;
+                if(!registered)throw std::runtime_error("PROTOCOL_ERROR");
                 emit_("eventBatch", {{"processId", target_.at("processId")}, {"events", Json::array({event})}});
             } else if (kind == "closed" && (state_ == State::recording || state_ == State::stopping)) {
-                emit_("coverage", coverage(p, true));
+                for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
                 emit_("loss", {{"processId", target_.at("processId")}, {"droppedKnown", p.at("droppedKnown")},
                     {"lossUnknown", false}, {"internalSuppressed", p.at("internalSuppressed")}});
                 if (p.at("reason") != "requested") failed_ = true;
                 cleanup(true);
+            } else if(kind=="bindingExpired") {
+                fail("HOOK_INSTALL_FAILED","hook","module unloaded before registration ACK");
+            } else if(kind=="moduleFailure") {
+                fail("HOOK_INSTALL_FAILED","hook",p.at("detail").get<std::string>());
             } else throw std::runtime_error("PROTOCOL_ERROR");
         }
     }
 private:
     enum class State { idle, attemptAck, handshake, resolving, readyAck, prepared, starting, recording, stopping, closed };
     State state_ = State::idle;
-    std::string nonce_, bindingId_, activeFrom_;
+    std::string nonce_;
+    std::map<std::string,Json> bindings_;
     Emit emit_;
     Json target_;
+    Json bootstrapFacts_;
     FridaDeviceManager* manager_ = nullptr;
     FridaDevice* device_ = nullptr;
     FridaSession* session_ = nullptr;
@@ -122,6 +140,7 @@ private:
     bool initialized_ = false, failed_ = false, overflow_ = false;
     std::mutex mutex_;
     std::deque<Json> messages_;
+    std::size_t queuedBytes_=0;
     // Cancellation bounds each blocking C API operation. The parent additionally
     // has a wall-clock watchdog and owns the worker Job, never the target process.
     template<class F> static auto bounded(unsigned ms, F operation) {
@@ -147,20 +166,30 @@ private:
             if (strlen(text) > 1024 * 1024) throw std::runtime_error("oversized agent notice");
             auto value = Json::parse(text);
             std::lock_guard lock(self.mutex_);
-            if (self.messages_.size() >= 64) self.overflow_ = true;
-            else self.messages_.push_back(std::move(value));
+            const auto bytes=strlen(text);
+            if (self.messages_.size() >= 256 || bytes>512*1024-self.queuedBytes_) self.overflow_ = true;
+            else {self.queuedBytes_+=bytes;self.messages_.push_back(std::move(value));}
         } catch (...) { std::lock_guard lock(self.mutex_); self.overflow_ = true; }
     }
-    void post(const char* type) {
-        const auto text = Json({{"type", type}}).dump();
+    void post(const char* type,Json body=Json::object()) {
+        body["type"]=type;const auto text = body.dump();
         frida_script_post(script_, text.c_str(), nullptr);
     }
-    Json coverage(const Json& p, bool closed) const {
-        return {{"processId", target_.at("processId")}, {"bindingId", bindingId_}, {"generation", 0},
-            {"activeFrom", activeFrom_}, {"activeUntil", closed ? p.at("observedAt") : Json(nullptr)},
-            {"sequenceFirst", closed && p.at("lastSequence") != "0" ? Json("1") : Json(nullptr)},
-            {"sequenceLast", closed && p.at("lastSequence") != "0" ? p.at("lastSequence") : Json(nullptr)},
-            {"complete", closed}, {"status", "active_window"}};
+    Json registerBinding(const Json& item) {
+        const auto token=item.at("token").get<std::string>();auto binding=item.at("binding");
+        if(bindings_.size()>=64 || bindings_.contains(token))throw std::runtime_error("PROTOCOL_ERROR");
+        binding["processId"]=target_.at("processId");binding["processEvidenceId"]=target_.at("processEvidenceId");
+        bindings_.emplace(token,binding);return {{"token",token},{"binding",binding}};
+    }
+    void acceptBinding(const Json& body) {
+        const auto token=body.at("token").get<std::string>(),id=body.at("bindingId").get<std::string>();
+        if(!bindings_.contains(token) || bindings_.at(token).contains("bindingId") || id.size()!=67 || id.substr(0,3)!="tb:")throw std::runtime_error("PROTOCOL_ERROR");
+        bindings_.at(token)["bindingId"]=id;
+    }
+    Json coverage(const Json& p) const {
+        const auto& binding=bindings_.at(p.at("token").get<std::string>());
+        if(!binding.contains("bindingId") || binding.at("bindingId")!=p.at("bindingId") || binding.at("generation")!=p.at("generation"))throw std::runtime_error("PROTOCOL_ERROR");
+        auto result=p;result.erase("token");result["processId"]=target_.at("processId");return result;
     }
     void fail(const char* code, const char* stage, const std::string& detail) {
         failed_ = true;
@@ -187,10 +216,14 @@ private:
             const std::string detail = error ? error->message : "attach failed";
             g_clear_error(&error); fail(code, "attach", detail); return;
         }
-        const auto source = "const config = " + Json({{"nonce", nonce_}}).dump() + ";\n" + fixedAgentSource;
+        Json config{{"nonce",nonce_}};
+#ifdef ANALYZER_TRACE_MINIMAL_SMOKE
+        config["minimalSmoke"]=true; // Compile-time internal smoke subset only.
+#endif
+        const auto source = "const config = " + config.dump() + ";\n" + fixedAgentSource;
         auto* options = frida_script_options_new();
         frida_script_options_set_runtime(options, FRIDA_SCRIPT_RUNTIME_QJS);
-        frida_script_options_set_name(options, "analyzer-n3b-getlocaltime");
+        frida_script_options_set_name(options, "analyzer-tz-core-1");
         script_ = bounded(2000, [&](GCancellable* cancel) { return frida_session_create_script_sync(session_, source.c_str(), options, cancel, &error); });
         g_object_unref(options);
         if (!script_) { const std::string detail = error ? error->message : "script creation failed";

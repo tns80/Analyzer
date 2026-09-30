@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\trace_timezone_oracle.py", line 87, in <module>
+    if __name__=="__main__":main()
+                            ~~~~^^
+  File "C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\trace_timezone_oracle.py", line 67, in main
+    if api in POINTER: assert row["return"]!=0, (api,context,row)
+                              ^^^^^^^^^^^^^^^^
+AssertionError: ('GetTimeZoneInformationForYear', 'explicit', {'api': 'GetTimeZoneInformationForYear', 'kind': 'call', 'lastError': 2, 'output': '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', 'return': 0, 'tid': 5336, 'timezoneArgument': 'non-null'})

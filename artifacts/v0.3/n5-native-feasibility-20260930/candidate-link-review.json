@@ -1,0 +1,87 @@
+{
+  "kind": "CANDIDATE_REJECTED_BEFORE_BUILD_NOT_ADOPTED",
+  "inputs": [
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include\\delayhlp.cpp",
+      "sha256": "d31b06279d54f0cf103b03f898391c594c8a1ef0c90d34e6cc2977d2fc4e6912",
+      "bytes": 15070
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\include\\delayimp.h",
+      "sha256": "27be6a2d9590498f0a7408f801cf45bfaf87fd8108d899f3d22cba07a441c5e0",
+      "bytes": 5257
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\crt\\src\\vcruntime\\dll_dllmain.cpp",
+      "sha256": "8fc8c3fc467f161098a341c39e1ce6078971d80a98277bcbe81d56b4f5684f55",
+      "bytes": 12883
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\crt\\src\\vcruntime\\dll_dllmain_stub.cpp",
+      "sha256": "60dbb0355582eb3b46d174382e5716c474db117991caf2701325ec1d175eb57e",
+      "bytes": 1151
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64\\delayimp.lib",
+      "sha256": "898ab941efe3394a1959f7c3caa86db06d2d7a899f6c53c3fcf55e91478fd342",
+      "bytes": 137570
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x86\\delayimp.lib",
+      "sha256": "f0121d8a1ee77d037bb1dda38aa0d328dcd4615ea55b45a7441268e93bb9cd35",
+      "bytes": 137252
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe",
+      "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f",
+      "bytes": 3252616
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\apiquery2.h",
+      "sha256": "56c61c2ee306428d38037a578b66a49ef347a14a3760936416035b0d45da2b11",
+      "bytes": 1549
+    }
+  ],
+  "candidates": [
+    {
+      "architecture": "x64",
+      "baseLinkCommandSha256": "d0ea599703934b4c8b9ad75b0eab7b26474a743ebf0d18380847ccb60104c04b",
+      "conceptualOnlyAdditionalArguments": [
+        "/DELAYLOAD:SHLWAPI.dll",
+        "/DELAYLOAD:DNSAPI.dll",
+        "/DELAYLOAD:WS2_32.dll",
+        "/DELAYLOAD:USER32.dll",
+        "/DELAYLOAD:SHELL32.dll",
+        "/DELAYLOAD:ole32.dll",
+        "/DELAY:NOBIND",
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64\\delayimp.lib"
+      ],
+      "preserve": "All original source/objects/ABI/MT/static libraries/policy/entry/TLS/constructors, with separate output paths if ever built.",
+      "forbidden": "No custom helper/notification hook/failure fallback, no /DELAY:UNLOAD, no delay of Kernel32, no alternate WSAStartup, no source patch or changed startup order.",
+      "status": "BLOCKED",
+      "buildStatus": "NOT_RUN",
+      "reason": "g_dbus_connection_new unconditionally reaches retained WSAStartup before script; first delayed call would load WS2_32 and its UCRT dependency anyway."
+    },
+    {
+      "architecture": "x86",
+      "baseLinkCommandSha256": "4e9ab3595df136f6bf05aac757b57eebf440500e03eb91990f3d67eaf7ade024",
+      "conceptualOnlyAdditionalArguments": [
+        "/DELAYLOAD:SHLWAPI.dll",
+        "/DELAYLOAD:DNSAPI.dll",
+        "/DELAYLOAD:WS2_32.dll",
+        "/DELAYLOAD:USER32.dll",
+        "/DELAYLOAD:SHELL32.dll",
+        "/DELAYLOAD:ole32.dll",
+        "/DELAY:NOBIND",
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x86\\delayimp.lib"
+      ],
+      "preserve": "All original source/objects/ABI/MT/static libraries/policy/entry/TLS/constructors, with separate output paths if ever built.",
+      "forbidden": "No custom helper/notification hook/failure fallback, no /DELAY:UNLOAD, no delay of Kernel32, no alternate WSAStartup, no source patch or changed startup order.",
+      "status": "BLOCKED",
+      "buildStatus": "NOT_RUN",
+      "reason": "g_dbus_connection_new unconditionally reaches retained WSAStartup before script; first delayed call would load WS2_32 and its UCRT dependency anyway."
+    }
+  ],
+  "changedNativeAssets": false,
+  "targetAttach": false
+}

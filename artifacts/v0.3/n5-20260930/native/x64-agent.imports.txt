@@ -1,0 +1,524 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\build\v0.3-n5-20260930\native\lib\agent\frida-agent.dll
+
+PE signature found
+
+File Type: DLL
+
+FILE HEADER VALUES
+            8664 machine (x64)
+               6 number of sections
+        6ABC8FDE time date stamp Wed Sep 30 12:28:14 2026
+               0 file pointer to symbol table
+               0 number of symbols
+              F0 size of optional header
+            2022 characteristics
+                   Executable
+                   Application can handle large (>2GB) addresses
+                   DLL
+
+OPTIONAL HEADER VALUES
+             20B magic # (PE32+)
+           14.44 linker version
+          2A8A00 size of code
+          365200 size of initialized data
+               0 size of uninitialized data
+          233C7C entry point (0000000180233C7C) _DllMainCRTStartup
+            1000 base of code
+       180000000 image base (0000000180000000 to 0000000180611FFF)
+            1000 section alignment
+             200 file alignment
+            6.00 operating system version
+            0.00 image version
+            6.00 subsystem version
+               0 Win32 version
+          612000 size of image
+             400 size of headers
+          5E2E9D checksum
+               2 subsystem (Windows GUI)
+             160 DLL characteristics
+                   High Entropy Virtual Addresses
+                   Dynamic base
+                   NX compatible
+          100000 size of stack reserve
+            1000 size of stack commit
+          100000 size of heap reserve
+            1000 size of heap commit
+               0 loader flags
+              10 number of directories
+          5B0130 [    942C] RVA [size] of Export Directory
+          5B955C [      C8] RVA [size] of Import Directory
+               0 [       0] RVA [size] of Resource Directory
+          5EB000 [   205D4] RVA [size] of Exception Directory
+               0 [       0] RVA [size] of Certificates Directory
+          60D000 [    4488] RVA [size] of Base Relocation Directory
+          5A6D20 [      54] RVA [size] of Debug Directory
+               0 [       0] RVA [size] of Architecture Directory
+               0 [       0] RVA [size] of Global Pointer Directory
+          5A6F00 [      28] RVA [size] of Thread Storage Directory
+          5A6BE0 [     140] RVA [size] of Load Configuration Directory
+               0 [       0] RVA [size] of Bound Import Directory
+          2AA000 [     8F0] RVA [size] of Import Address Table Directory
+               0 [       0] RVA [size] of Delay Import Directory
+               0 [       0] RVA [size] of COM Descriptor Directory
+               0 [       0] RVA [size] of Reserved Directory
+
+
+SECTION HEADER #1
+   .text name
+  2A88D1 virtual size
+    1000 virtual address (0000000180001000 to 00000001802A98D0)
+  2A8A00 size of raw data
+     400 file pointer to raw data (00000400 to 002A8DFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+60000020 flags
+         Code
+         Execute Read
+
+SECTION HEADER #2
+  .rdata name
+  311296 virtual size
+  2AA000 virtual address (00000001802AA000 to 00000001805BB295)
+  311400 size of raw data
+  2A8E00 file pointer to raw data (002A8E00 to 005BA1FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+  Debug Directories
+
+        Time Type        Size      RVA  Pointer
+    -------- ------- -------- -------- --------
+    6ABC8FDE cv            89 005A726C   5A606C    Format: RSDS, {5A13C008-0CA9-4563-AA71-9359639DF653}, 1, C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\build\v0.3-n5-20260930\native\lib\agent\libfrida-agent-raw.pdb
+    6ABC8FDE feat          14 005A72F8   5A60F8    Counts: Pre-VC++ 11.00=0, C/C++=1038, /GS=343, /sdl=0, guardN=343
+    6ABC8FDE coffgrp      37C 005A730C   5A610C
+
+  Image has the following dependencies:
+
+    SHLWAPI.dll
+    DNSAPI.dll
+    WS2_32.dll
+    PSAPI.DLL
+    ADVAPI32.dll
+    USER32.dll
+    KERNEL32.dll
+    SHELL32.dll
+    ole32.dll
+
+  Section contains the following imports:
+
+    SHLWAPI.dll
+             1802AA760 Import Address Table
+             1805B9D88 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         14B StrRetToStrW
+
+    DNSAPI.dll
+             1802AA0C0 Import Address Table
+             1805B96E8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          4E DnsFree
+                          A9 DnsQuery_A
+
+    WS2_32.dll
+             1802AA790 Import Address Table
+             1805B9DB8 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                             Ordinal     2
+                          53 WSASetEvent
+                          57 WSASocketA
+                          26 WSADuplicateSocketA
+                             Ordinal   115
+                          5B WSAStringToAddressW
+                             Ordinal   112
+                             Ordinal    55
+                             Ordinal    56
+                             Ordinal    52
+                             Ordinal     5
+                             Ordinal    15
+                             Ordinal    12
+                             Ordinal    11
+                             Ordinal     9
+                             Ordinal     8
+                          5E WSAWaitForMultipleEvents
+                          51 WSASendTo
+                          4E WSASend
+                          4B WSARecvFrom
+                          49 WSARecv
+                          3B WSAIoctl
+                          2F WSAEventSelect
+                          2C WSAEnumNetworkEvents
+                          25 WSACreateEvent
+                          20 WSACloseEvent
+                             Ordinal    23
+                             Ordinal    22
+                             Ordinal    21
+                             Ordinal    19
+                             Ordinal    16
+                             Ordinal    13
+                             Ordinal    10
+                             Ordinal     4
+                             Ordinal     3
+                             Ordinal     1
+                          14 WSAAddressToStringW
+                             Ordinal   111
+                             Ordinal     7
+                             Ordinal     6
+                             Ordinal    51
+
+    PSAPI.DLL
+             1802AA710 Import Address Table
+             1805B9D38 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                           4 EnumProcessModules
+                          11 GetModuleInformation
+                           D GetModuleBaseNameA
+
+    ADVAPI32.dll
+             1802AA000 Import Address Table
+             1805B9628 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         166 GetUserNameW
+                         2A3 RegSetValueExW
+                         282 RegNotifyChangeKeyValue
+                         277 RegEnumValueW
+                         26D RegDeleteValueW
+                         25E RegCreateKeyExW
+                          7A ConvertSidToStringSidA
+                         189 IsValidSid
+                         136 GetLengthSid
+                          85 CopySid
+                         194 LookupAccountSidW
+                         14B GetSecurityDescriptorOwner
+                         149 GetSecurityDescriptorGroup
+                         130 GetFileSecurityW
+                         126 GetCurrentHwProfileA
+                         293 RegQueryValueExW
+                         286 RegOpenKeyExW
+                         274 RegEnumKeyExW
+                         255 RegCloseKey
+                          7B ConvertSidToStringSidW
+                         15B GetTokenInformation
+                         20F OpenProcessToken
+                          81 ConvertStringSecurityDescriptorToSecurityDescriptorW
+
+    USER32.dll
+             1802AA770 Import Address Table
+             1805B9D98 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         2B7 PeekMessageA
+                         2A1 MsgWaitForMultipleObjectsEx
+                         299 MessageBoxW
+
+    KERNEL32.dll
+             1802AA0D8 Import Address Table
+             1805B9700 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         1C2 FlsAlloc
+                         4A6 ReadConsoleW
+                         385 HeapSize
+                         1B4 FindNextFileW
+                         1A3 FindFirstFileExW
+                         19D FindClose
+                         285 GetFullPathNameW
+                          B3 CompareStringW
+                         569 SetFilePointerEx
+                         1C8 FlushFileBuffers
+                         136 DeleteFileW
+                         563 SetFileAttributesW
+                         4F3 RemoveDirectoryW
+                          D4 CreateDirectoryW
+                         54F SetCurrentDirectoryW
+                         192 FileTimeToSystemTime
+                         5D5 SystemTimeToTzSpecificLocalTime
+                         1C6 FlsSetValue
+                         186 ExitProcess
+                         1D5 FreeLibraryAndExitThread
+                         3E4 LCMapStringW
+                         278 GetFileSizeEx
+                         383 HeapReAlloc
+                         2C4 GetNumberOfConsoleInputEvents
+                         382 HeapQueryInformation
+                         308 GetStringTypeW
+                         2C6 GetOEMCP
+                         1FF GetCommandLineA
+                         65F WriteConsoleW
+                         330 GetThreadId
+                         2E6 GetProcessId
+                         2A0 GetModuleFileNameA
+                         1C4 FlsGetValue
+                         1C3 FlsFree
+                         556 SetEndOfFile
+                         397 InitializeCriticalSectionEx
+                         508 RtlAddFunctionTable
+                          FA CreatePipe
+                         310 GetSystemDirectoryA
+                         593 SetStdHandle
+                         513 RtlPcToFileHeader
+                         153 EncodePointer
+                         3F6 LoadLibraryExW
+                         396 InitializeCriticalSectionAndSpinCount
+                         516 RtlUnwind
+                         39E InterlockedFlushSList
+                         517 RtlUnwindEx
+                         509 RtlCaptureContext
+                         3B0 IsDebuggerPresent
+                          9D CloseHandle
+                         28D GetLastError
+                         37C HeapAlloc
+                         380 HeapFree
+                         2E4 GetProcessHeap
+                         2E5 GetProcessHeaps
+                         381 HeapLock
+                         387 HeapUnlock
+                         389 HeapWalk
+                         625 WaitForSingleObject
+                         241 GetCurrentProcess
+                         242 GetCurrentProcessId
+                         245 GetCurrentThread
+                         246 GetCurrentThreadId
+                         446 OpenThread
+                         5D1 SuspendThread
+                         507 ResumeThread
+                         32A GetThreadContext
+                         59D SetThreadContext
+                         43F OpenProcess
+                         2B2 GetNativeSystemInfo
+                         61C VirtualQuery
+                         2A5 GetModuleHandleW
+                         2A4 GetModuleHandleExW
+                         2DD GetProcAddress
+                         402 LocalFree
+                         118 CreateToolhelp32Snapshot
+                         5E8 Thread32First
+                         5E9 Thread32Next
+                         44B OutputDebugStringW
+                         511 RtlLookupFunctionEntry
+                          14 AddVectoredExceptionHandler
+                         4F9 RemoveVectoredExceptionHandler
+                         1C9 FlushInstructionCache
+                         314 GetSystemInfo
+                         614 VirtualAlloc
+                         61A VirtualProtect
+                         617 VirtualFree
+                         4AC ReadProcessMemory
+                         669 WriteProcessMemory
+                         2A1 GetModuleFileNameW
+                         3F7 LoadLibraryW
+                         5CB SleepEx
+                         33C GetTickCount
+                         5EA TlsAlloc
+                         5EE TlsSetValue
+                         5EB TlsFree
+                         1D4 FreeLibrary
+                         64C WideCharToMultiByte
+                         423 MultiByteToWideChar
+                         33A GetThreadTimes
+                         208 GetComputerNameW
+                          E6 CreateFileW
+                         4A9 ReadFile
+                         660 WriteFile
+                          B4 ConnectNamedPipe
+                          F8 CreateNamedPipeW
+                         2C7 GetOverlappedResult
+                          88 CancelIo
+                         55C SetEvent
+                          D6 CreateEventA
+                         623 WaitForMultipleObjects
+                         578 SetLastError
+                         390 InitOnceExecuteOnce
+                         3FD LocalAlloc
+                         5D8 TerminateProcess
+                         262 GetEnvironmentStringsW
+                         1D3 FreeEnvironmentStringsW
+                         27A GetFileType
+                         50D RtlDeleteFunctionTable
+                         3F4 LoadLibraryA
+                         18A ExpandEnvironmentStringsW
+                         270 GetFileAttributesW
+                         5C8 Sleep
+                         102 CreateProcessW
+                         412 MapViewOfFile
+                         5FE UnmapViewOfFile
+                          DF CreateFileMappingA
+                         253 GetDiskFreeSpaceExW
+                         25A GetDriveTypeW
+                         355 GetVolumeInformationW
+                         359 GetVolumePathNameW
+                         350 GetVersion
+                         56C SetFileTime
+                         395 InitializeCriticalSection
+                         157 EnterCriticalSection
+                         3F0 LeaveCriticalSection
+                         12F DeleteCriticalSection
+                         10F CreateThread
+                         187 ExitThread
+                         294 GetLogicalDrives
+                         311 GetSystemDirectoryW
+                         14F DuplicateHandle
+                          F2 CreateMemoryResourceNotification
+                         480 QueryMemoryResourceNotification
+                         26D GetFileAttributesExW
+                         29A GetLongPathNameW
+                         2FE GetShortPathNameW
+                         4A8 ReadDirectoryChangesW
+                         303 GetStdHandle
+                         2DE GetProcessAffinityMask
+                         498 RaiseException
+                         5F4 TryEnterCriticalSection
+                         5A7 SetThreadPriority
+                         335 GetThreadPriority
+                         268 GetExitCodeThread
+                         5EC TlsGetValue
+                         23A GetCurrentDirectoryW
+                         481 QueryPerformanceCounter
+                         482 QueryPerformanceFrequency
+                         267 GetExitCodeProcess
+                         31A GetSystemTimeAsFileTime
+                         225 GetConsoleMode
+                         53F SetConsoleMode
+                         264 GetEnvironmentVariableW
+                         125 DebugBreak
+                         35D GetWindowsDirectoryW
+                         3BE IsValidCodePage
+                         1DB GetACP
+                         1EA GetCPInfo
+                         3AF IsDBCSLeadByteEx
+                         55A SetEnvironmentVariableW
+                         200 GetCommandLineW
+                         1D0 FormatMessageW
+                         291 GetLocaleInfoW
+                         333 GetThreadLocale
+                         343 GetTimeZoneInformation
+                         626 WaitForSingleObjectEx
+                         624 WaitForMultipleObjectsEx
+                          D9 CreateEventW
+                         272 GetFileInformationByHandle
+                         141 DeviceIoControl
+                         41C MoveFileExW
+                         24C GetDateFormatW
+                         341 GetTimeFormatW
+                         454 PeekNamedPipe
+                         500 ResetEvent
+                         49D ReadConsoleInputA
+                         452 PeekConsoleInputA
+                         229 GetConsoleOutputCP
+                          28 AttachConsole
+                         318 GetSystemTime
+                         5D4 SystemTimeToFileTime
+                         3B8 IsProcessorFeaturePresent
+                         301 GetStartupInfoW
+                         5B8 SetUnhandledExceptionFilter
+                         5FB UnhandledExceptionFilter
+                         518 RtlVirtualUnwind
+                         39A InitializeSListHead
+
+    SHELL32.dll
+             1802AA730 Import Address Table
+             1805B9D58 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                         16C SHGetSpecialFolderLocation
+                         164 SHGetPathFromIDListW
+                          86 SHBindToParent
+                         143 SHGetDesktopFolder
+                         139 SHFileOperationW
+
+    ole32.dll
+             1802AA8E0 Import Address Table
+             1805B9F08 Import Name Table
+                     0 time date stamp
+                     0 Index of first forwarder reference
+
+                          8C CoTaskMemFree
+
+SECTION HEADER #3
+   .data name
+   2EF28 virtual size
+  5BC000 virtual address (00000001805BC000 to 00000001805EAF27)
+    3800 size of raw data
+  5BA200 file pointer to raw data (005BA200 to 005BD9FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #4
+  .pdata name
+   205D4 virtual size
+  5EB000 virtual address (00000001805EB000 to 000000018060B5D3)
+   20600 size of raw data
+  5BDA00 file pointer to raw data (005BDA00 to 005DDFFF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+40000040 flags
+         Initialized Data
+         Read Only
+
+SECTION HEADER #5
+.fptable name
+     100 virtual size
+  60C000 virtual address (000000018060C000 to 000000018060C0FF)
+     200 size of raw data
+  5DE000 file pointer to raw data (005DE000 to 005DE1FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+C0000040 flags
+         Initialized Data
+         Read Write
+
+SECTION HEADER #6
+  .reloc name
+    4488 virtual size
+  60D000 virtual address (000000018060D000 to 0000000180611487)
+    4600 size of raw data
+  5DE200 file pointer to raw data (005DE200 to 005E27FF)
+       0 file pointer to relocation table
+       0 file pointer to line numbers
+       0 number of relocations
+       0 number of line numbers
+42000040 flags
+         Initialized Data
+         Discardable
+         Read Only
+
+  Summary
+
+       2F000 .data
+        1000 .fptable
+       21000 .pdata
+      312000 .rdata
+        5000 .reloc
+      2A9000 .text

@@ -1,0 +1,115 @@
+{
+  "kind": "REAL_OS_OWN_WORKER_NO_TARGET",
+  "binary": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-final-20260930\\caller-smoke\\analyzer-trace-worker.exe",
+  "sha256": "04c7b584579be9179dd24c7f21b344054d3c0a1161c0c061dde240643fd0ce22",
+  "results": [
+    {
+      "case": "describe-stop",
+      "status": "PASS",
+      "exitCode": 0,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+            "agentVariant": "TZ_CORE_1_MINIMAL_SMOKE",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N5",
+            "version": "17.18.0"
+          },
+          "nonce": "b5b540dd0bea02cb0e077b6c3360337a",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        },
+        {
+          "batchSequence": 2,
+          "body": {
+            "cleanupStatus": "complete",
+            "reasonCode": "TRACE_CANCELLED"
+          },
+          "nonce": "b5b540dd0bea02cb0e077b6c3360337a",
+          "opcode": "sessionStopped",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ]
+    },
+    {
+      "case": "wrong-nonce",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "first-sequence-gap",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "unknown-opcode",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "duplicate-key",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": []
+    },
+    {
+      "case": "duplicate-sequence",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+            "agentVariant": "TZ_CORE_1_MINIMAL_SMOKE",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N5",
+            "version": "17.18.0"
+          },
+          "nonce": "79ff960cb2b13b7c22d7a086eedf802e",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ]
+    },
+    {
+      "case": "start-without-identity-rejected",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+            "agentVariant": "TZ_CORE_1_MINIMAL_SMOKE",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N5",
+            "version": "17.18.0"
+          },
+          "nonce": "bfb30d66f3837f54e26ecec343011f8d",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ]
+    }
+  ],
+  "limitations": "Not Frida attach, target safety, PB-003+, or full TR-035 acceptance."
+}

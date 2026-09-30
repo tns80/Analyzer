@@ -1,0 +1,858 @@
+diff --git a/V0.3_IMPLEMENTATION_STATUS.md b/V0.3_IMPLEMENTATION_STATUS.md
+index 4d1e319..c7bc0d0 100644
+--- a/V0.3_IMPLEMENTATION_STATUS.md
++++ b/V0.3_IMPLEMENTATION_STATUS.md
+@@ -6,7 +6,7 @@ Specification checkpoint: `5bd92d3` (`Finalize V0.3 S1.2 specification`), pushed
+ 
+ ## Current package
+ 
+-V03-N2 normalized abstraction: **PASS** (`41cf079`). V03-N3A dependency/source/policy build gate: **PASS** (`fbf7907`), PB-002 **PASS** for its exact audited build manifest. V03-N3B minimal real attach PoC: **PASS** (`be37b35`, pushed). V03-N4 minimal PB closure **PASS**; threshold freeze **PASS** after explicit dual-cap approval and NEW x64/x86 1+20 resource runs plus current-binary timing pairs. Effective record: [V03-S1.2-N4-20260929-01](artifacts/v0.3/n4-freeze-20260929/threshold-freeze.md). Prior `7896422` BLOCKED result is historical and retained. N4 full normalized/aggregate/caller/thread expansion is the next entry; whole N4, N5, full performance acceptance and V0.3 completion are not claimed complete.
++V03-N2, N3A, N3B and N4: **COMPLETE / PASS**. Latest formal checkpoint is `ec0f5c6` (`Complete V0.3 N4 normalized aggregation and caller validation`), also the verified remote HEAD. PB-001..PB-008 and the sole [N4 threshold freeze](artifacts/v0.3/n4-freeze-20260929/threshold-freeze.md) remain **PASS**. V03-N5: **BLOCKED**, with uncommitted partial implementation and evidence; see [N5 handoff](V0.3_N5_HANDOFF.md) and [lifecycle blocker](artifacts/v0.3/n5-20260930/lifecycle-blocker.md). The locked rebuilt native agent's system-DLL imports load UCRT before the fixed script starts, preventing the required initially-missing/real late-load/unload acceptance on this host. No N5 completion checkpoint or push. N6 is **NOT_RUN / NOT_STARTED**. Resume at this N5 blocker; do not begin N6. Earlier package snapshots below remain historical records.
+ 
+ ## Required existing-core seam, recorded before editing
+ 
+diff --git a/src/trace_agent_bringup.js b/src/trace_agent_bringup.js
+index fe0919a..c0d0519 100644
+--- a/src/trace_agent_bringup.js
++++ b/src/trace_agent_bringup.js
+@@ -1,6 +1,7 @@
+-// Internal N3B/N4 build only. Embedded at compile time; never a user script.
++// Fixed tz-core-1 policy agent. Embedded at compile time; never a user script.
+ // config is supplied by the fixed worker from the retained Observer identity.
+ 'use strict';
++const bootstrapModules=Process.enumerateModules().map(m=>m.name.toLowerCase());
+ const kernel = Process.getModuleByName('kernel32.dll');
+ const systemAbi = Process.pointerSize === 8 ? 'win64' : 'stdcall';
+ const currentProcess = new NativeFunction(kernel.getExportByName('GetCurrentProcess'), 'pointer', [], systemAbi);
+@@ -22,8 +23,9 @@ const identity = {pid: Process.id, creationTimeTicks: ticks,
+     path: name.readUtf16String(length.readU32()), architecture: Process.pointerSize === 8 ? 'x64' : 'x86',
+     nonce: config.nonce};
+ send({kind: 'identity', identity});
++send({kind:'bootstrapFacts',beforeIdentity:{ucrt:bootstrapModules.includes('ucrtbase.dll'),dbghelp:bootstrapModules.includes('dbghelp.dll')},
++    afterIdentity:{ucrt:Process.findModuleByName('ucrtbase.dll')!==null,dbghelp:Process.findModuleByName('dbghelp.dll')!==null}});
+ 
+-let listener = null;
+ let active = false;
+ let seq = uint64(0);
+ let sent = 0;
+@@ -32,7 +34,11 @@ let suppressed = 0;
+ let lastLease = Date.now();
+ const busy = new Set();
+ const hex = value => '0x' + value.toString().replace(/^0x/, '').padStart(16, '0');
+-let binding = null;
++let readyResolved = false;
++let tokenSequence = 0;
++const bindingStates = new Map();
++const bindingGenerations = new Map();
++function logicalKey(b) { return JSON.stringify([b.api, b.apiCandidates, b.apiModule]); }
+ // The pinned module observer enumerates initial modules under the registry lock,
+ // then serializes add/remove callbacks through the same JS scope as onEnter.
+ const modules = new Map();
+@@ -48,11 +54,18 @@ const moduleObserver = Process.attachModuleObserver({
+             const generation = generations.has(key) ? generations.get(key) + 1 : 0;
+             generations.set(key, generation);
+             modules.set(hex(module.base), {base: module.base, size: module.size,
+-                name: module.name.toLowerCase(), path: module.path, generation});
+-        } catch (_) { moduleMapReliable = false; }
++                name: module.name.toLowerCase(), path: module.path, generation, source: module});
++            if (readyResolved && active) considerBindings();
++        } catch (error) {
++            moduleMapReliable=false;
++            if(readyResolved && active)send({kind:'moduleFailure',detail:String(error).slice(0,1024)});
++        }
+     },
+     onRemoved(module) {
+-        try { modules.delete(hex(module.base)); }
++        try {
++            if (readyResolved) closeModuleBindings(module);
++            modules.delete(hex(module.base));
++        }
+         catch (_) { moduleMapReliable = false; }
+     }
+ });
+@@ -75,15 +88,123 @@ function callerAt(address) {
+     return result;
+ }
+ 
+-function stop(reason) {
+-    active = false;
+-    if (listener !== null) {
+-        listener.detach();
+-        listener = null;
+-        Interceptor.flush();
++// Read only bounded PE export metadata in this selected process. No instruction scan.
++function exportForwarder(module, symbol) {
++    try {
++        const base=module.base, size=module.size;
++        const checked=(rva,n)=>{ if(rva<0 || n<0 || rva>size-n) throw new Error('PE bounds');return base.add(rva); };
++        if(checked(0,64).readU16()!==0x5a4d)return undefined;
++        const pe=checked(60,4).readU32();if(checked(pe,24).readU32()!==0x4550)return undefined;
++        const optional=pe+24, magic=checked(optional,2).readU16();
++        if(magic!==0x10b && magic!==0x20b)return undefined;
++        const directory=optional+(magic===0x20b?112:96);
++        const rva=checked(directory,8).readU32(), bytes=checked(directory+4,4).readU32();
++        if(!rva || bytes<40)return null;checked(rva,bytes);
++        const exports=checked(rva,40), ordinalBase=exports.add(16).readU32();
++        const functions=exports.add(20).readU32(), names=exports.add(24).readU32();
++        if(functions>65536 || names>65536)return undefined;
++        const functionRva=exports.add(28).readU32(), nameRva=exports.add(32).readU32(), ordinalRva=exports.add(36).readU32();
++        const readString=(at,limit)=>{let value='';for(let n=0;n<limit;n++){const c=checked(at+n,1).readU8();if(c===0)return value;value+=String.fromCharCode(c);}throw new Error('PE string bound');};
++        let ordinal=-1;
++        if(symbol.startsWith('#')) ordinal=Number(symbol.slice(1))-ordinalBase;
++        else for(let n=0;n<names;n++) {
++            const name=checked(nameRva+n*4,4).readU32();
++            if(readString(name,512)===symbol){ordinal=checked(ordinalRva+n*2,2).readU16();break;}
++        }
++        if(!Number.isInteger(ordinal)||ordinal<0||ordinal>=functions)return undefined;
++        const target=checked(functionRva+ordinal*4,4).readU32();checked(target,1);
++        return target>=rva && target<rva+bytes ? readString(target,Math.min(512,rva+bytes-target)) : null;
++    } catch (_) { return undefined; }
++}
++const moduleHandle = new NativeFunction(kernel.getExportByName('GetModuleHandleW'),'pointer',['pointer'],systemAbi);
++const resolverEnvironment={
++    module(name) {
++        // The observer's new module is authoritative during onAdded; a cached
++        // Process lookup need not yet include it while that callback is running.
++        for(const module of modules.values())if(module.name===name)return module.source;
++        const loaded=Process.findModuleByName(name);if(loaded)return loaded;
++        // Ask the actual loader only for an already-loaded handle; never LoadLibrary.
++        if(!name.startsWith('api-ms-') && !name.startsWith('ext-ms-'))return null;
++        const handle=moduleHandle(Memory.allocUtf16String(name));return handle.isNull()?null:Process.findModuleByAddress(handle);
++    },
++    exportAddress(module,symbol) { return module.findExportByName(symbol); },
++    implementation(address) {
++        for(const module of modules.values())if(address.compare(module.base)>=0 && address.compare(module.base.add(module.size))<0)return module.source;
++        return Process.findModuleByAddress(address);
++    },
++    forwarder:exportForwarder,hex
++};
++function describeBinding(b) {
++    const key=logicalKey(b), generation=bindingGenerations.has(key)?bindingGenerations.get(key)+1:0;
++    bindingGenerations.set(key,generation);b.generation=generation;
++    const state={token:'registration:'+ ++tokenSequence,binding:b,key,bindingId:null,listener:null,
++        from:null,first:null,last:null,terminal:b.resolution==='unresolved',late:active};
++    bindingStates.set(state.token,state);return state;
++}
++function considerBindings() {
++    for(const b of resolveTimezoneProfile(resolverEnvironment)) {
++        if(b.resolution==='unresolved')continue;
++        const key=logicalKey(b);
++        if(Array.from(bindingStates.values()).some(s=>s.key===key && !s.terminal))continue;
++        if(bindingStates.size>=64)throw new Error('TRACE_BUDGET_EXCEEDED');
++        const state=describeBinding(b);
++        send({kind:'bindingRegistered',token:state.token,binding:b});
+     }
+-    send({kind: 'closed', observedAt: new Date().toISOString(), lastSequence: seq.toString(),
+-        droppedKnown: dropped, internalSuppressed: suppressed, reason});
++}
++function windowNotice(state,closed) {
++    return {token:state.token,bindingId:state.bindingId,generation:state.binding.generation,
++        activeFrom:state.from,activeUntil:closed?new Date().toISOString():null,
++        sequenceFirst:closed?state.first:null,sequenceLast:closed?state.last:null,complete:closed,
++        status:state.late?'partial':'active_window'};
++}
++function closeBinding(state) {
++    if(state.terminal)return null;
++    state.terminal=true;
++    if(state.listener!==null){state.listener.detach();state.listener=null;}
++    return state.from===null?null:windowNotice(state,true);
++}
++function closeModuleBindings(module) {
++    for(const state of bindingStates.values()) {
++        const path=state.binding.implementationModulePath;
++        if(path===null || path.toLowerCase()!==module.path.toLowerCase())continue;
++        const window=closeBinding(state);
++        if(window)send({kind:'coverage',window});
++        else if(!state.bindingId)send({kind:'bindingExpired',token:state.token});
++    }
++}
++function install(state) {
++    if(state.terminal)return;
++    if(!state.bindingId || state.listener!==null)throw new Error('PROTOCOL_ERROR');
++    const address=ptr(state.binding.address);
++    const module=resolverEnvironment.implementation(address);
++    if(!module || module.path.toLowerCase()!==state.binding.implementationModulePath.toLowerCase())throw new Error('HOOK_INSTALL_FAILED');
++    state.listener=Interceptor.attach(address,{
++        onEnter(args) {
++            if(!active || state.terminal)return;
++            const savedError=this.lastError,tid=this.threadId;
++            if(busy.has(tid)){++suppressed;return;}
++            busy.add(tid);
++            try {
++                const caller=callerAt(this.returnAddress);
++                if(caller.callerModule==='frida-agent.dll'){++suppressed;return;}
++                seq=seq.add(1);
++                if(sent>=20000){++dropped;return;}
++                const sequence=seq.toString();
++                const entry={kind:'entry',bindingId:state.bindingId,observedAt:new Date().toISOString(),sequence,
++                    pid:Process.id,tid,timezoneContext:timezoneContext(state.binding,args),...caller};
++                if(JSON.stringify(entry).length>16384){++dropped;return;}
++                send(entry);++sent;if(state.first===null)state.first=sequence;state.last=sequence;
++            } catch(_){++dropped;}
++            finally {busy.delete(tid);this.lastError=savedError;}
++        }
++    });
++    Interceptor.flush();state.from=new Date().toISOString();
++}
++function stop(reason) {
++    active=false;const windows=[];
++    for(const state of bindingStates.values()){const window=closeBinding(state);if(window)windows.push(window);}
++    Interceptor.flush();
++    send({kind:'closed',windows,droppedKnown:dropped,internalSuppressed:suppressed,reason});
+ }
+ 
+ function control(message) {
+@@ -91,51 +212,21 @@ function control(message) {
+         lastLease = Date.now();
+     } else if (message.type === 'resolve') {
+         // Reached only after worker compared self-handshake with Observer values.
+-        if (binding !== null || listener !== null) throw new Error('PROTOCOL_ERROR');
+-        const address = kernel.getExportByName('GetLocalTime');
+-        const implementation = Process.findModuleByAddress(address);
+-        if (implementation === null) throw new Error('API_UNAVAILABLE');
+-        binding = {api: 'GetLocalTime', apiCandidates: ['GetLocalTime'], apiModule: 'kernel32.dll',
+-            exportModule: kernel.name.toLowerCase(), exportModulePath: kernel.path,
+-            implementationModule: implementation.name.toLowerCase(), implementationModulePath: implementation.path,
+-            address: hex(address), generation: 0,
+-            resolution: implementation.base.equals(kernel.base) ? 'export_address' : 'resolved_address_chain_unknown',
+-            forwarderChain: []};
+-        send({kind: 'binding', binding});
++        if(readyResolved)throw new Error('PROTOCOL_ERROR');
++        const bindings=resolveTimezoneProfile(resolverEnvironment).map(b=>{const state=describeBinding(b);return {token:state.token,binding:b};});
++        readyResolved=true;send({kind:'bindings',bindings});
+     } else if (message.type === 'record') {
+         // Host registration ACK and start barrier precede this control message.
+-        if (binding === null || listener !== null) throw new Error('PROTOCOL_ERROR');
+-        const address = ptr(binding.address);
+-        listener = Interceptor.attach(address, {
+-            onEnter() {
+-                if (!active) return;
+-                const savedError = this.lastError;
+-                const tid = this.threadId;
+-                if (busy.has(tid)) { ++suppressed; return; }
+-                busy.add(tid);
+-                try {
+-                    const caller = callerAt(this.returnAddress);
+-                    if (caller.callerModule === 'frida-agent.dll') {
+-                        ++suppressed;
+-                        return;
+-                    }
+-                    seq = seq.add(1);
+-                    if (sent >= 256) { ++dropped; return; } // Bounded N4 fixture matrix, not full-profile throughput.
+-                    ++sent;
+-                    send({kind: 'entry', observedAt: new Date().toISOString(), sequence: seq.toString(),
+-                        pid: Process.id, tid, ...caller});
+-                } catch (error) {
+-                    ++dropped; // Fail open: never throw through the target callback.
+-                } finally {
+-                    busy.delete(tid);
+-                    this.lastError = savedError;
+-                }
+-            }
+-        });
+-        Interceptor.flush();
+-        active = true;
+-        lastLease = Date.now();
+-        send({kind: 'recording', observedAt: new Date().toISOString()});
++        if(!readyResolved || active)throw new Error('PROTOCOL_ERROR');
++        for(const accepted of message.bindings){const state=bindingStates.get(accepted.token);if(!state)throw new Error('PROTOCOL_ERROR');state.bindingId=accepted.bindingId;}
++        for(const state of bindingStates.values())install(state);
++        active=true;lastLease=Date.now();
++        send({kind:'recording',windows:Array.from(bindingStates.values()).filter(s=>s.from!==null).map(s=>windowNotice(s,false))});
++        considerBindings(); // Also catches a module loaded during the preparation barrier.
++    } else if(message.type==='bindingAccepted') {
++        const state=bindingStates.get(message.token);
++        if(!active || !state || state.terminal)throw new Error('HOOK_INSTALL_FAILED');
++        state.bindingId=message.bindingId;install(state);send({kind:'coverage',window:windowNotice(state,false)});
+     } else if (message.type === 'stop') {
+         stop('requested');
+         return;
+diff --git a/src/trace_model.cpp b/src/trace_model.cpp
+index 16cfe72..792351e 100644
+--- a/src/trace_model.cpp
++++ b/src/trace_model.cpp
+@@ -18,7 +18,7 @@ bool address(const std::optional<std::string>& text) {
+ }
+ bool sameLogicalBinding(const BindingRegistration& a,const BindingRegistration& b) {
+     return a.processId==b.processId && a.api==b.api && a.apiCandidates==b.apiCandidates &&
+-        a.apiModule==b.apiModule && a.exportModulePath==b.exportModulePath;
++        a.apiModule==b.apiModule;
+ }
+ }
+ SessionModel::SessionModel(SessionRequest request,std::vector<TargetIdentity> candidates,BackendDescriptor descriptor)
+@@ -80,7 +80,11 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
+     }
+     if (previous && (*previous==std::numeric_limits<std::uint64_t>::max() || b.generation!=*previous+1))
+         return reject("Reload must use next generation",b.processId,b.bindingId);
+-    bindings_.emplace(b.bindingId,BindingState{b});
++    // An unresolved description records availability, never a live generation.
++    // Late load registers a new immutable description, including its actual path.
++    BindingState state{b};
++    state.terminal=b.resolution==Resolution::unresolved;
++    bindings_.emplace(b.bindingId,std::move(state));
+     return {};
+ }
+ std::optional<TraceFailure> SessionModel::startRecording(const std::vector<std::string>& ids) {
+diff --git a/src/trace_worker.cpp b/src/trace_worker.cpp
+index f0a2671..a92a6d5 100644
+--- a/src/trace_worker.cpp
++++ b/src/trace_worker.cpp
+@@ -88,13 +88,16 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
+     std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
+     std::string pendingOpcode;
+     std::deque<std::pair<std::string, Json>> queue;
++    std::size_t queueBytes=0;
+     bool described = false;
+     auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
+     bool recording = false, stopping = false;
+     analyzer::worker::BringupEngine engine(nonce, [&](const char* opcode, Json body) {
+-        if (queue.size() >= 64) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
++        const auto bytes=body.dump().size();
++        if (queue.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
+         if (std::string_view(opcode) == "coverage" && body.at("activeUntil").is_null()) recording = true;
+         queue.emplace_back(opcode, std::move(body));
++        queueBytes+=bytes;
+     });
+     for (;;) {
+         const auto now = Clock::now();
+@@ -121,7 +124,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
+             const auto& body = frame.at("body");
+             if (opcode == "ack") {
+                 if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
+-                    body.size() != (pendingOpcode == "ready" ? 2u : 1u)) throw std::runtime_error("PROTOCOL_ERROR");
++                    body.size() != (pendingOpcode == "ready" ? 2u : pendingOpcode=="bindingRegistered"?3u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
+                 unacked = 0;
+                 engine.acknowledged(pendingOpcode, body);
+             } else if (opcode == "describe") {
+@@ -129,7 +132,8 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
+                 described = true;
+                 queue.emplace_back("describe", Json{{"backend", "frida"}, {"version", frida_version_string()},
+                     {"policyId", "analyzer-observe-only-1"}, {"hostArchitecture", "x64"},
+-                    {"stage", "N3B"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}});
++                    {"stage", "N5"}, {"attachAvailable", true}, {"agentSourceHash", fixedAgentHash}});
++                queueBytes+=queue.back().second.dump().size();
+             } else if (opcode == "start") {
+                 if (!described) throw std::runtime_error("PROTOCOL_ERROR");
+                 if (body.at("phase") == "lease") {
+@@ -150,6 +154,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
+         }
+         if (!unacked && !queue.empty()) {
+             auto notice = std::move(queue.front()); queue.pop_front();
++            queueBytes-=notice.second.dump().size();
+             pendingOpcode = notice.first;
+             if (!writeFrame(output, {{"protocolVersion", 1}, {"sessionId", session}, {"nonce", nonce},
+                 {"batchSequence", ++outgoing}, {"opcode", notice.first}, {"body", notice.second}}))
+diff --git a/src/trace_worker_bringup.h b/src/trace_worker_bringup.h
+index 25d1a10..e0b9fbf 100644
+--- a/src/trace_worker_bringup.h
++++ b/src/trace_worker_bringup.h
+@@ -7,6 +7,7 @@
+ #include <deque>
+ #include <functional>
+ #include <mutex>
++#include <map>
+ #include <thread>
+ 
+ namespace analyzer::worker {
+@@ -37,19 +38,22 @@ public:
+             if (state_ != State::attemptAck) throw std::runtime_error("PROTOCOL_ERROR");
+             attach(); // Parent rechecks the retained Observer lease BEFORE this ACK.
+         } else if (opcode == "ready") {
+-            if (state_ != State::readyAck || !body.contains("bindingId") || !body.at("bindingId").is_string())
+-                throw std::runtime_error("PROTOCOL_ERROR");
+-            bindingId_ = body.at("bindingId").get<std::string>();
+-            if (bindingId_.size() != 67 || bindingId_.substr(0, 3) != "tb:")
++            if (state_ != State::readyAck || !body.contains("bindings") || body.at("bindings").size()!=bindings_.size())
+                 throw std::runtime_error("PROTOCOL_ERROR");
++            for(const auto& accepted:body.at("bindings")) acceptBinding(accepted);
+             state_ = State::prepared;
++        } else if(opcode=="bindingRegistered") {
++            if(state_!=State::recording)throw std::runtime_error("PROTOCOL_ERROR");
++            acceptBinding(body);post("bindingAccepted",{{"token",body.at("token")},{"bindingId",body.at("bindingId")}});
+         }
+     }
+     void record(const Json& body) {
+         if (state_ != State::prepared || body.size() != 1 || body.at("phase") != "record")
+             throw std::runtime_error("PROTOCOL_ERROR");
+         state_ = State::starting;
+-        post("record");
++        Json accepted=Json::array();
++        for(const auto& [token,binding]:bindings_)accepted.push_back({{"token",token},{"bindingId",binding.at("bindingId")}});
++        post("record",{{"bindings",accepted}});
+     }
+     void heartbeat() { if (script_ && state_ != State::closed) post("lease"); }
+     void stop() {
+@@ -60,7 +64,7 @@ public:
+     void poll() {
+         std::deque<Json> messages;
+         bool overflow;
+-        { std::lock_guard lock(mutex_); messages.swap(messages_); overflow = overflow_; }
++        { std::lock_guard lock(mutex_); messages.swap(messages_); queuedBytes_=0;overflow = overflow_; }
+         if (overflow) { fail("TRACE_BUDGET_EXCEEDED", "collect", "bounded agent notice queue overflow"); return; }
+         for (const auto& message : messages) {
+             if (closed()) break;
+@@ -82,38 +86,52 @@ public:
+                 }
+                 state_ = State::resolving;
+                 post("resolve");
+-            } else if (kind == "binding" && state_ == State::resolving) {
+-                auto binding = p.at("binding");
+-                if (binding.at("api") != "GetLocalTime" || binding.at("generation") != 0)
+-                    throw std::runtime_error("PROTOCOL_ERROR");
+-                binding["processId"] = target_.at("processId");
+-                binding["processEvidenceId"] = target_.at("processEvidenceId");
++            } else if(kind=="bootstrapFacts" && state_==State::resolving) {
++                bootstrapFacts_=p;bootstrapFacts_.erase("kind");
++            } else if (kind == "bindings" && state_ == State::resolving) {
++                Json initial=Json::array();
++                for(const auto& item:p.at("bindings"))initial.push_back(registerBinding(item));
++                for(const auto& item:initial)if(item.at("binding").at("apiModule")=="kernel32.dll" && item.at("binding").at("resolution")=="unresolved") {
++                    fail("API_UNAVAILABLE","hook","mandatory Win32 export unavailable");return;
++                }
+                 state_ = State::readyAck;
+-                emit_("ready", {{"processId", target_.at("processId")}, {"identityVerified", true}, {"binding", binding}});
++                emit_("ready", {{"processId", target_.at("processId")}, {"identityVerified", true}, {"bindings", initial},{"bootstrapFacts",bootstrapFacts_}});
++            } else if(kind=="bindingRegistered" && state_==State::recording) {
++                auto item=registerBinding(p);
++                emit_("bindingRegistered",{{"processId",target_.at("processId")},{"token",item.at("token")},{"binding",item.at("binding")}});
+             } else if (kind == "recording" && state_ == State::starting) {
+-                activeFrom_ = p.at("observedAt").get<std::string>();
+                 state_ = State::recording;
+-                emit_("coverage", coverage(p, false));
++                for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
++            } else if(kind=="coverage" && (state_==State::recording || state_==State::stopping)) {
++                emit_("coverage",coverage(p.at("window")));
+             } else if (kind == "entry" && (state_ == State::recording || state_ == State::stopping)) {
+                 auto event = p;
+                 event.erase("kind");
+-                event["bindingId"] = bindingId_;
++                bool registered=false;
++                for(const auto& [token,binding]:bindings_)if(binding.contains("bindingId") && binding.at("bindingId")==event.at("bindingId"))registered=true;
++                if(!registered)throw std::runtime_error("PROTOCOL_ERROR");
+                 emit_("eventBatch", {{"processId", target_.at("processId")}, {"events", Json::array({event})}});
+             } else if (kind == "closed" && (state_ == State::recording || state_ == State::stopping)) {
+-                emit_("coverage", coverage(p, true));
++                for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
+                 emit_("loss", {{"processId", target_.at("processId")}, {"droppedKnown", p.at("droppedKnown")},
+                     {"lossUnknown", false}, {"internalSuppressed", p.at("internalSuppressed")}});
+                 if (p.at("reason") != "requested") failed_ = true;
+                 cleanup(true);
++            } else if(kind=="bindingExpired") {
++                fail("HOOK_INSTALL_FAILED","hook","module unloaded before registration ACK");
++            } else if(kind=="moduleFailure") {
++                fail("HOOK_INSTALL_FAILED","hook",p.at("detail").get<std::string>());
+             } else throw std::runtime_error("PROTOCOL_ERROR");
+         }
+     }
+ private:
+     enum class State { idle, attemptAck, handshake, resolving, readyAck, prepared, starting, recording, stopping, closed };
+     State state_ = State::idle;
+-    std::string nonce_, bindingId_, activeFrom_;
++    std::string nonce_;
++    std::map<std::string,Json> bindings_;
+     Emit emit_;
+     Json target_;
++    Json bootstrapFacts_;
+     FridaDeviceManager* manager_ = nullptr;
+     FridaDevice* device_ = nullptr;
+     FridaSession* session_ = nullptr;
+@@ -122,6 +140,7 @@ private:
+     bool initialized_ = false, failed_ = false, overflow_ = false;
+     std::mutex mutex_;
+     std::deque<Json> messages_;
++    std::size_t queuedBytes_=0;
+     // Cancellation bounds each blocking C API operation. The parent additionally
+     // has a wall-clock watchdog and owns the worker Job, never the target process.
+     template<class F> static auto bounded(unsigned ms, F operation) {
+@@ -147,20 +166,30 @@ private:
+             if (strlen(text) > 1024 * 1024) throw std::runtime_error("oversized agent notice");
+             auto value = Json::parse(text);
+             std::lock_guard lock(self.mutex_);
+-            if (self.messages_.size() >= 64) self.overflow_ = true;
+-            else self.messages_.push_back(std::move(value));
++            const auto bytes=strlen(text);
++            if (self.messages_.size() >= 256 || bytes>512*1024-self.queuedBytes_) self.overflow_ = true;
++            else {self.queuedBytes_+=bytes;self.messages_.push_back(std::move(value));}
+         } catch (...) { std::lock_guard lock(self.mutex_); self.overflow_ = true; }
+     }
+-    void post(const char* type) {
+-        const auto text = Json({{"type", type}}).dump();
++    void post(const char* type,Json body=Json::object()) {
++        body["type"]=type;const auto text = body.dump();
+         frida_script_post(script_, text.c_str(), nullptr);
+     }
+-    Json coverage(const Json& p, bool closed) const {
+-        return {{"processId", target_.at("processId")}, {"bindingId", bindingId_}, {"generation", 0},
+-            {"activeFrom", activeFrom_}, {"activeUntil", closed ? p.at("observedAt") : Json(nullptr)},
+-            {"sequenceFirst", closed && p.at("lastSequence") != "0" ? Json("1") : Json(nullptr)},
+-            {"sequenceLast", closed && p.at("lastSequence") != "0" ? p.at("lastSequence") : Json(nullptr)},
+-            {"complete", closed}, {"status", "active_window"}};
++    Json registerBinding(const Json& item) {
++        const auto token=item.at("token").get<std::string>();auto binding=item.at("binding");
++        if(bindings_.size()>=64 || bindings_.contains(token))throw std::runtime_error("PROTOCOL_ERROR");
++        binding["processId"]=target_.at("processId");binding["processEvidenceId"]=target_.at("processEvidenceId");
++        bindings_.emplace(token,binding);return {{"token",token},{"binding",binding}};
++    }
++    void acceptBinding(const Json& body) {
++        const auto token=body.at("token").get<std::string>(),id=body.at("bindingId").get<std::string>();
++        if(!bindings_.contains(token) || bindings_.at(token).contains("bindingId") || id.size()!=67 || id.substr(0,3)!="tb:")throw std::runtime_error("PROTOCOL_ERROR");
++        bindings_.at(token)["bindingId"]=id;
++    }
++    Json coverage(const Json& p) const {
++        const auto& binding=bindings_.at(p.at("token").get<std::string>());
++        if(!binding.contains("bindingId") || binding.at("bindingId")!=p.at("bindingId") || binding.at("generation")!=p.at("generation"))throw std::runtime_error("PROTOCOL_ERROR");
++        auto result=p;result.erase("token");result["processId"]=target_.at("processId");return result;
+     }
+     void fail(const char* code, const char* stage, const std::string& detail) {
+         failed_ = true;
+@@ -187,10 +216,14 @@ private:
+             const std::string detail = error ? error->message : "attach failed";
+             g_clear_error(&error); fail(code, "attach", detail); return;
+         }
+-        const auto source = "const config = " + Json({{"nonce", nonce_}}).dump() + ";\n" + fixedAgentSource;
++        Json config{{"nonce",nonce_}};
++#ifdef ANALYZER_TRACE_MINIMAL_SMOKE
++        config["minimalSmoke"]=true; // Compile-time internal smoke subset only.
++#endif
++        const auto source = "const config = " + config.dump() + ";\n" + fixedAgentSource;
+         auto* options = frida_script_options_new();
+         frida_script_options_set_runtime(options, FRIDA_SCRIPT_RUNTIME_QJS);
+-        frida_script_options_set_name(options, "analyzer-n3b-getlocaltime");
++        frida_script_options_set_name(options, "analyzer-tz-core-1");
+         script_ = bounded(2000, [&](GCancellable* cancel) { return frida_session_create_script_sync(session_, source.c_str(), options, cancel, &error); });
+         g_object_unref(options);
+         if (!script_) { const std::string detail = error ? error->message : "script creation failed";
+diff --git a/tests/trace_agent_caller_tests.cjs b/tests/trace_agent_caller_tests.cjs
+index 9b2584e..477b25e 100644
+--- a/tests/trace_agent_caller_tests.cjs
++++ b/tests/trace_agent_caller_tests.cjs
+@@ -15,15 +15,16 @@ class Pointer {
+ let observer;
+ const entries = [];
+ const context = vm.createContext({Process: {id: 42, attachModuleObserver(c) { observer = c; return {}; }},
++    readyResolved:false,timezoneContext:()=> 'system_default_requested',
+     send: e => entries.push(e), hex: p => '0x' + p.n.toString(16).padStart(16, '0')});
+ const start = source.indexOf('const modules = new Map();');
+-const end = source.indexOf('\nfunction stop(reason)');
++const end = source.indexOf('// Read only bounded PE export metadata');
+ assert(start > 0 && end > start);
+ vm.runInContext(source.slice(start, end), context);
+-vm.runInContext("let active=true;let seq={n:0,add(n){this.n+=n;return this;},toString(){return String(this.n);}};let sent=0,dropped=0,suppressed=0;const busy=new Set();", context);
+-const body = source.split('            onEnter() {')[1].split('\n            }\n        });')[0];
++vm.runInContext("let active=true;let seq={n:0,add(n){this.n+=n;return this;},toString(){return String(this.n);}};let sent=0,dropped=0,suppressed=0;const busy=new Set();const state={terminal:false,bindingId:'test',binding:{},first:null,last:null};", context);
++const body = source.split('        onEnter(args) {')[1].split('\n        }\n    });')[0];
+ assert(body.includes('callerAt(this.returnAddress)'));
+-vm.runInContext('function enter(){' + body + '\n}', context);
++vm.runInContext('function enter(args){' + body + '\n}', context);
+ const mod = {base: new Pointer(0x1000), size: 0x100, name: 'caller_a.dll', path: 'C:\\owned\\caller_a.dll'};
+ const call = (address) => {
+     const receiver = {returnAddress: new Pointer(address), threadId: 7, lastError: 123};
+diff --git a/tests/trace_bringup_host.cpp b/tests/trace_bringup_host.cpp
+index 0050f15..86247c9 100644
+--- a/tests/trace_bringup_host.cpp
++++ b/tests/trace_bringup_host.cpp
+@@ -9,6 +9,7 @@
+ #include <chrono>
+ #include <filesystem>
+ #include <fstream>
++#include <functional>
+ #include <iostream>
+ #include <set>
+ #include <thread>
+@@ -44,6 +45,24 @@ Json resources(HANDLE process) {
+ std::optional<std::string> opt(const Json& value) {
+     return value.is_null() ? std::nullopt : std::optional(value.get<std::string>());
+ }
++BindingRegistration registration(const Json& b,const std::string& session) {
++    BindingRegistration result;result.processId=b.at("processId");result.processEvidenceId=b.at("processEvidenceId");
++    result.api=opt(b.at("api"));result.apiCandidates=b.at("apiCandidates").get<std::vector<std::string>>();
++    result.apiModule=opt(b.at("apiModule"));result.exportModule=opt(b.at("exportModule"));result.exportModulePath=opt(b.at("exportModulePath"));
++    result.implementationModule=opt(b.at("implementationModule"));result.implementationModulePath=opt(b.at("implementationModulePath"));
++    result.address=opt(b.at("address"));result.generation=b.at("generation");
++    const std::string resolution=b.at("resolution");
++    if(resolution=="export_address")result.resolution=Resolution::export_address;
++    else if(resolution=="forwarder_resolved")result.resolution=Resolution::forwarder_resolved;
++    else if(resolution=="resolved_address_chain_unknown")result.resolution=Resolution::resolved_address_chain_unknown;
++    else if(resolution=="unresolved")result.resolution=Resolution::unresolved;
++    else throw std::runtime_error("binding resolution");
++    for(const auto& f:b.at("forwarderChain"))result.forwarderChain.push_back({f.at("module"),f.at("symbol"),f.at("forwarderTarget")});
++    result.bindingId=bindingId(session,result);return result;
++}
++const char* contextName(TimezoneContext c) {
++    return c==TimezoneContext::system_default_requested?"system_default_requested":c==TimezoneContext::explicit_argument?"explicit_argument":c==TimezoneContext::not_applicable?"not_applicable":"unknown";
++}
+ class Worker {
+ public:
+     Handle job, process, input, output;
+@@ -52,6 +71,7 @@ public:
+     std::ofstream log;
+     Clock::time_point leaseSent = Clock::now();
+     std::uint64_t peakHostPrivateBytes=0,peakWorkerPrivateBytes=0,memorySamples=0,unavailableMemorySamples=0;
++    std::function<void()> idle;
+     Worker(const std::wstring& binary, std::string s, std::string n, const std::filesystem::path& evidence)
+         : session(std::move(s)), nonce(std::move(n)), log(evidence / "wire.jsonl", std::ios::binary) {
+         SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
+@@ -136,6 +156,7 @@ private:
+             check(Clock::now()<deadline, "worker response timeout");
+             DWORD available=0; check(PeekNamedPipe(input.h,nullptr,0,nullptr,&available,nullptr), "IPC read closed");
+             if (!available) {
++                if(idle)idle();
+                 if (Clock::now()-leaseSent>=std::chrono::milliseconds(500)) send("start",{{"phase","lease"}});
+                 Sleep(5); continue;
+             }
+@@ -164,19 +185,26 @@ TraceFailure failure(const Json& body) {
+ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bool observationOnly=false,bool inputsOnly=false,bool workerOnly=false) {
+     // PID, exact fixture path, worker, evidence; only tests invoke this binary.
+     std::size_t expectedEvents=1;
++    std::string timezoneApi;bool timezoneMode=false,allowPartial=false;unsigned duration=5;
+     if(argc==6) {
+         const std::wstring mode=argv[5];
+         if(mode==L"--fixed-timing-17")expectedEvents=17;
+         else if(mode==L"--caller-three")expectedEvents=3;
+         else if(mode==L"--caller-threads")expectedEvents=40;
+         else if(mode==L"--caller-reload")expectedEvents=2;
+-        else return 2;
++        else if(mode.starts_with(L"--timezone:")) {
++            timezoneMode=true;
++            const auto text=utf8(mode.substr(11));const auto first=text.find(':'),second=text.find(':',first+1);
++            check(first!=std::string::npos && second!=std::string::npos,"timezone test mode");
++            timezoneApi=text.substr(0,first);expectedEvents=std::stoul(text.substr(first+1,second-first-1));
++            allowPartial=text.substr(second+1)=="late";
++        } else return 2;
+     } else if(argc!=5)return 2;
+     std::filesystem::create_directories(evidence);
+     Json result{{"kind","REAL_OS_CONTROLLED_FIXTURE"},{"status","FAIL"},{"realAttach","NOT_RUN"}};
+     try {
+         result["resourceStages"]["entry"]=resources(GetCurrentProcess());
+-        check(std::filesystem::path(argv[2]).filename()==L"trace_fixture.exe", "owned fixture required");
++        check(std::filesystem::path(argv[2]).filename()==(timezoneMode?L"trace_timezone_fixture.exe":L"trace_fixture.exe"), "owned fixture required");
+         ObserveOptions options; options.pid=static_cast<DWORD>(std::stoul(argv[1])); options.cycles=1; options.intervalMs=0;
+         IdentityLeases leases;
+         const auto observed=observeWithLeases(options,leases); save(evidence/"observer.json",observed.report);
+@@ -225,8 +253,11 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
+             {"api_entry","caller_module","existing_targets"},description.at("agentSourceHash").get<std::string>()};
+         SessionModel model(request,request.targets,descriptor);
+         worker.ack();worker.send("start",{{"phase","prepare"},{"profile","tz-core-1"},{"target",targetJson}});
+-        BindingRegistration binding;
+         bool stopped=false, requestedStop=false;
++        std::size_t selectedEvents=0,initialResolved=0,initialOpened=0;
++        auto startedAt=Clock::now();bool started=false;
++        worker.idle=[&]{if(timezoneMode && started && !requestedStop && Clock::now()-startedAt>=std::chrono::seconds(duration)){
++            requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop");}};
+         Json events=Json::array();
+         while (!stopped) {
+             frame=worker.receive(requestedStop?3000:10000);
+@@ -241,29 +272,44 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
+             } else if (opcode=="ready") {
+                 check(body.at("processId")==target.processId && body.at("identityVerified")==true,"ready identity");
+                 verifyIdentityLease(*retained);
+-                const auto& b=body.at("binding");binding.processId=b.at("processId");binding.processEvidenceId=b.at("processEvidenceId");
+-                binding.api=b.at("api").get<std::string>();binding.apiCandidates=b.at("apiCandidates").get<std::vector<std::string>>();
+-                binding.apiModule=opt(b.at("apiModule"));binding.exportModule=opt(b.at("exportModule"));binding.exportModulePath=opt(b.at("exportModulePath"));
+-                binding.implementationModule=opt(b.at("implementationModule"));binding.implementationModulePath=opt(b.at("implementationModulePath"));
+-                binding.address=opt(b.at("address"));binding.generation=b.at("generation");
+-                check(b.at("resolution")=="export_address" || b.at("resolution")=="resolved_address_chain_unknown","binding resolution");
+-                binding.resolution=b.at("resolution")=="export_address"?Resolution::export_address:Resolution::resolved_address_chain_unknown;
+-                check(b.at("forwarderChain").empty(),"unexpected forwarder chain");
+-                binding.bindingId=bindingId(request.sessionId,binding);
+-                accepted(model.accept(Ready{target.processId,true,{binding}},received));
+-                result["binding"]=b;result["binding"]["bindingId"]=binding.bindingId;
+-                worker.ack({{"bindingId",binding.bindingId}});
++                result["bootstrapFacts"]=body.at("bootstrapFacts");
++                std::vector<BindingRegistration> initial;Json acknowledgments=Json::array();result["registrations"]=Json::array();
++                for(const auto& item:body.at("bindings")) {
++                    const auto b=registration(item.at("binding"),request.sessionId);initial.push_back(b);
++                    acknowledgments.push_back({{"token",item.at("token")},{"bindingId",b.bindingId}});
++                    auto recorded=item.at("binding");recorded["bindingId"]=b.bindingId;recorded["phase"]="initial";result["registrations"].push_back(recorded);
++                    if(b.resolution!=Resolution::unresolved)++initialResolved;
++                    if(b.api=="GetLocalTime"){result["binding"]=recorded;}
++                }
++                accepted(model.accept(Ready{target.processId,true,initial},received));
++                worker.ack({{"bindings",acknowledgments}});
+                 accepted(model.startRecording({target.processId}));worker.send("start",{{"phase","record"}});
++            } else if(opcode=="bindingRegistered") {
++                check(body.at("processId")==target.processId,"dynamic process");
++                const auto b=registration(body.at("binding"),request.sessionId);
++                accepted(model.accept(BindingRegistered{target.processId,b},received));
++                auto recorded=body.at("binding");recorded["bindingId"]=b.bindingId;recorded["phase"]="dynamic";result["registrations"].push_back(recorded);
++                worker.ack({{"token",body.at("token")},{"bindingId",b.bindingId}});
+             } else if (opcode=="coverage") {
+                 Coverage coverage;coverage.processId=body.at("processId");coverage.bindingId=body.at("bindingId");coverage.generation=body.at("generation");
+                 coverage.window={body.at("activeFrom").get<std::string>(),opt(body.at("activeUntil")),opt(body.at("sequenceFirst")),opt(body.at("sequenceLast")),body.at("complete").get<bool>()};
+-                coverage.status=BindingStatus::active_window;
++                check(body.at("status")=="active_window" || body.at("status")=="partial","coverage status");
++                coverage.status=body.at("status")=="partial"?BindingStatus::partial:BindingStatus::active_window;
+                 accepted(model.accept(coverage,received));worker.ack();
+-                if (!coverage.window.activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;
+-                else result["closedCoverage"]=body;
++                if (!coverage.window.activeUntil) {
++                    const auto& registered=model.bindings().at(coverage.bindingId).registration;
++                    if(registered.generation==0)++initialOpened;
++                    if(!started && initialOpened==initialResolved){started=true;startedAt=Clock::now();std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;}
++                    if(timezoneMode)std::cout<<Json{{"kind","binding_active"},{"bindingId",coverage.bindingId},{"apiCandidates",registered.apiCandidates},{"generation",registered.generation}}.dump()<<std::endl;
++                }
++                else {
++                    result["closedCoverages"].push_back(body);
++                    if(model.bindings().at(coverage.bindingId).registration.api=="GetLocalTime")result["closedCoverage"]=body;
++                }
+             } else if (opcode=="eventBatch") {
+                 EventBatch batch{body.at("processId").get<std::string>(),frame.at("batchSequence").get<std::uint64_t>(),{}};
+                 for (const auto& raw:body.at("events")) {
++                    const auto& binding=model.bindings().at(raw.at("bindingId").get<std::string>()).registration;
+                     EventEntry e;e.sessionId=request.sessionId;e.sequence=raw.at("sequence");e.eventId="te:"+request.sessionId.substr(6)+":"+target.processId+":"+e.sequence;
+                     e.observedAt=raw.at("observedAt");e.pid=raw.at("pid");e.tid=raw.at("tid");e.processId=target.processId;e.creationTimeTicks=target.creationTimeTicks;
+                     e.processPath=target.path;e.processEvidenceId=target.processEvidenceId;e.runtimeArchitecture=target.runtimeArchitecture;e.bindingId=raw.at("bindingId");
+@@ -272,7 +318,12 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
+                     if (!raw.at("callerGeneration").is_null())e.callerGeneration=raw.at("callerGeneration").get<std::uint64_t>();
+                     check(raw.at("callerStatus")=="matched" || raw.at("callerStatus")=="unknown" || raw.at("callerStatus")=="failed","caller status");
+                     e.callerStatus=raw.at("callerStatus")=="matched"?CallerStatus::matched:raw.at("callerStatus")=="unknown"?CallerStatus::unknown:CallerStatus::failed;e.callerReason=opt(raw.at("callerReason"));
+-                    e.timezoneContext=TimezoneContext::system_default_requested;e.provenance={descriptorId(descriptor),descriptor.agentBuildHash,specVersion,target.processEvidenceId,binding.bindingId};
++                    const std::string context=raw.at("timezoneContext");
++                    if(context=="system_default_requested")e.timezoneContext=TimezoneContext::system_default_requested;
++                    else if(context=="explicit_argument")e.timezoneContext=TimezoneContext::explicit_argument;
++                    else if(context=="unknown")e.timezoneContext=TimezoneContext::unknown;
++                    else throw std::runtime_error("timezone context");
++                    e.provenance={descriptorId(descriptor),descriptor.agentBuildHash,specVersion,target.processEvidenceId,binding.bindingId};
+                     batch.events.push_back(e);
+                 }
+                 accepted(model.accept(batch,received));worker.ack();
+@@ -281,7 +332,7 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
+                     const auto& e=event.entry;
+                     events.push_back({{"eventId",e.eventId},{"sessionId",e.sessionId},{"sequence",e.sequence},{"receivedAt",event.receivedAt},{"observedAt",e.observedAt},
+                         {"pid",e.pid},{"tid",e.tid},{"processId",e.processId},{"processEvidenceId",e.processEvidenceId},{"creationTimeTicks",e.creationTimeTicks},
+-                        {"processPath",e.processPath},{"architecture",retained->arch},{"bindingId",e.bindingId},{"api",*e.api},{"callerModule",e.callerModule.value_or("")},
++                        {"processPath",e.processPath},{"architecture",retained->arch},{"bindingId",e.bindingId},{"api",e.api?Json(*e.api):Json(nullptr)},{"apiCandidates",e.apiCandidates},{"timezoneContext",contextName(e.timezoneContext)},{"callerModule",e.callerModule.value_or("")},
+                         {"callerModulePath",e.callerModulePath.value_or("")},{"callerAddress",e.callerAddress.value_or("")},{"callerRva",e.callerRva.value_or("")},
+                         {"backendDescriptorId",e.provenance.backendDescriptorId},{"agentBuildHash",e.provenance.agentBuildHash}});
+                     auto& saved=events.back();
+@@ -292,7 +343,10 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
+                     if(!e.callerModulePath)saved["callerModulePath"]=nullptr;
+                     if(!e.callerRva)saved["callerRva"]=nullptr;
+                 }
+-                if (!requestedStop && model.events().size()>=expectedEvents) { requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop"); }
++                selectedEvents=0;
++                for(const auto& e:model.events())if(!timezoneMode ||
++                    (e.entry.callerModule=="trace_timezone_fixture.exe" && std::find(e.entry.apiCandidates.begin(),e.entry.apiCandidates.end(),timezoneApi)!=e.entry.apiCandidates.end()))++selectedEvents;
++                if (!requestedStop && expectedEvents && selectedEvents>=expectedEvents) { requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop"); }
+             } else if (opcode=="loss") {
+                 accepted(model.accept(Loss{body.at("processId").get<std::string>(),body.at("droppedKnown").get<std::uint64_t>(),body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),{}},received));
+                 result["loss"]=body;worker.ack();
+@@ -317,13 +371,24 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
+             {"callerModulePath",a.callerModulePath?Json(*a.callerModulePath):Json(nullptr)},
+             {"callerGeneration",a.callerGeneration?Json(*a.callerGeneration):Json(nullptr)},
+             {"callerStatus",a.callerStatus==CallerStatus::matched?"matched":a.callerStatus==CallerStatus::unknown?"unknown":"failed"},
+-            {"timezoneContext","system_default_requested"},{"eventIds",a.eventIds},{"count",a.count},{"countMeaning",a.countMeaning},
++            {"timezoneContext",contextName(a.timezoneContext)},{"eventIds",a.eventIds},{"count",a.count},{"countMeaning",a.countMeaning},
+             {"firstObservedAt",a.firstObservedAt},{"lastObservedAt",a.lastObservedAt},{"evidenceId",a.evidenceId},
+             {"coverageStatus",a.coverageStatus==AggregateCoverage::complete?"complete":a.coverageStatus==AggregateCoverage::partial?"partial":"unknown"}});
+         result["resourceSamples"]={{"hostPrivatePeakEstimate",worker.peakHostPrivateBytes},{"workerPrivatePeakEstimate",worker.peakWorkerPrivateBytes},
+             {"samples",worker.memorySamples},{"unavailableSamples",worker.unavailableMemorySamples},{"nominalIntervalMs",5},{"limitations","Sampled while waiting on worker pipe; not an exact continuous peak"}};
+         check(!result.contains("backendError"),"backend reported failure");
+-        check(exitCode==0 && model.status()==SessionStatus::complete && model.events().size()==expectedEvents && events.size()==expectedEvents,"incomplete normalized session");
++        result["bindings"]=Json::array();
++        for(const auto& [id,state]:model.bindings()) {
++            auto stored=*std::find_if(result["registrations"].begin(),result["registrations"].end(),[&](const Json& b){return b.at("bindingId")==id;});
++            stored["terminal"]=state.terminal;stored["status"]=state.status==BindingStatus::unavailable?"unavailable":state.status==BindingStatus::partial?"partial":"active_window";
++            stored["reason"]=state.registration.resolution==Resolution::unresolved?(state.registration.exportModulePath?"export_resolution_failed":"module_not_loaded"):state.status==BindingStatus::partial?"coverage_gap":"";
++            stored["windows"]=Json::array();for(const auto& w:state.windows)stored["windows"].push_back({{"activeFrom",w.activeFrom},{"activeUntil",w.activeUntil?Json(*w.activeUntil):Json(nullptr)},
++                {"sequenceFirst",w.sequenceFirst?Json(*w.sequenceFirst):Json(nullptr)},{"sequenceLast",w.sequenceLast?Json(*w.sequenceLast):Json(nullptr)},{"complete",w.complete}});
++            result["bindings"].push_back(stored);
++        }
++        result["sessionStatus"]=model.status()==SessionStatus::complete?"complete":model.status()==SessionStatus::partial?"partial":"failed";
++        result["selectedEventCount"]=selectedEvents;
++        check(exitCode==0 && (model.status()==SessionStatus::complete || (allowPartial && model.status()==SessionStatus::partial)) && selectedEvents==expectedEvents,"incomplete normalized session");
+         check(result.at("targetAliveAfterDetach")==true,"target survival failed");
+         result["status"]="PASS";save(evidence/"result.json",result);
+         std::cout<<Json{{"kind","detached"},{"status","PASS"}}.dump()<<std::endl;return 0;
+diff --git a/tests/trace_tests.cpp b/tests/trace_tests.cpp
+index 3a5b6a0..f9b0094 100644
+--- a/tests/trace_tests.cpp
++++ b/tests/trace_tests.cpp
+@@ -151,6 +151,43 @@ TEST_CASE("TR-034 normalized unload reload retains generations and rejects late
+     REQUIRE_FALSE(m.accept(EventBatch{b.processId,4,{event(b,2)}},"host6"));CHECK(m.bindings().size()==2);CHECK(m.events().size()==2);
+     CHECK(m.bindings().at(binding().bindingId).terminal);
+ }
++TEST_CASE("TR-007 TR-034 initially missing UCRT has no window and permits a new late registration") {
++    auto missing=binding(0,"_localtime64");missing.apiModule="ucrtbase.dll";
++    missing.exportModule.reset();missing.exportModulePath.reset();
++    missing.implementationModule.reset();missing.implementationModulePath.reset();missing.address.reset();
++    missing.resolution=Resolution::unresolved;missing.bindingId=bindingId(request().sessionId,missing);
++    auto m=model();prepare(m,{binding(),missing});
++    REQUIRE(m.bindings().at(missing.bindingId).windows.empty());
++    CHECK(m.bindings().at(missing.bindingId).status==BindingStatus::unavailable);
++    CHECK(m.bindings().at(missing.bindingId).terminal);
++    CHECK(m.accept(opened(missing),"false-window").has_value());
++    CHECK(m.accept(EventBatch{missing.processId,1,{event(missing)}},"false-event").has_value());
++    auto loaded=binding(1,"_localtime64");loaded.apiModule="ucrtbase.dll";
++    loaded.exportModule="ucrtbase.dll";loaded.exportModulePath="C:\\Windows\\System32\\ucrtbase.dll";
++    loaded.implementationModule=loaded.exportModule;loaded.implementationModulePath=loaded.exportModulePath;
++    loaded.bindingId=bindingId(request().sessionId,loaded);
++    REQUIRE(loaded.bindingId!=missing.bindingId);
++    SUBCASE("generation cannot restart at zero") {
++        loaded.generation=0;loaded.bindingId=bindingId(request().sessionId,loaded);
++        CHECK(m.accept(BindingRegistered{loaded.processId,loaded},"bad-generation").has_value());
++    }
++    SUBCASE("late load then unload and reload") {
++        CHECK(m.accept(opened(loaded),"before-registration").has_value());
++        REQUIRE_FALSE(m.accept(BindingRegistered{loaded.processId,loaded},"accepted-registration"));
++        REQUIRE_FALSE(m.accept(opened(loaded),"after-ACK"));
++        REQUIRE_FALSE(m.accept(EventBatch{loaded.processId,2,{event(loaded)}},"event"));
++        closeWindow(m,loaded,"1","1");
++        CHECK(m.accept(opened(loaded),"reopen-old").has_value());
++        CHECK(m.accept(EventBatch{loaded.processId,3,{event(loaded,2)}},"late-old").has_value());
++        auto reloaded=loaded;reloaded.generation=2;reloaded.bindingId=bindingId(request().sessionId,reloaded);
++        REQUIRE_FALSE(m.accept(BindingRegistered{reloaded.processId,reloaded},"reload-registration"));
++        REQUIRE_FALSE(m.accept(opened(reloaded),"reload-ACK"));
++        REQUIRE_FALSE(m.accept(EventBatch{reloaded.processId,4,{event(reloaded,2)}},"reload-event"));
++        CHECK(m.bindings().size()==4);CHECK(m.events().size()==2);
++        CHECK(m.bindings().at(missing.bindingId).windows.empty());
++        CHECK(m.bindings().at(missing.bindingId).registration==missing);
++    }
++}
+ TEST_CASE("TR-017 normalized event dedup freezes receivedAt and detects semantic conflict") {
+     auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));auto e=event();
+     REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"first"));
+diff --git a/tools/BuildFridaWorker.py b/tools/BuildFridaWorker.py
+index 42fa5c9..3a4de8e 100644
+--- a/tools/BuildFridaWorker.py
++++ b/tools/BuildFridaWorker.py
+@@ -24,9 +24,12 @@ def main():
+     parser.add_argument("evidence", type=Path)
+     parser.add_argument("--bringup-output", type=Path, help="Separate N3B build directory; fixed embedded GetLocalTime agent")
+     parser.add_argument("--handshake-fault", choices=("nonce","ticks","path","arch"), help="Internal compiled N4 negative-test seam; not a runtime script option")
++    parser.add_argument("--minimal-smoke",action="store_true",help="Internal compiled GetLocalTime-only smoke build, never a runtime profile selection")
+     args = parser.parse_args()
+     if args.handshake_fault and not args.bringup_output:
+         raise ValueError("handshake fault is only an isolated bring-up test build")
++    if args.minimal_smoke and not args.bringup_output:
++        raise ValueError("minimal smoke requires an isolated fixed-agent build")
+     root = Path(__file__).resolve().parent.parent
+     source, build = args.source.resolve(), args.build.resolve()
+     pins = json.loads((root / "third_party/frida-policy/build-toolchain.json").read_text(encoding="utf-8-sig"))
+@@ -62,7 +65,8 @@ def main():
+     if args.bringup_output:
+         agent = root / "src/trace_agent_bringup.js"
+         embedded = output / "trace_agent_embedded.h"
+-        script = agent.read_text(encoding="utf-8")
++        profile = root / "src/trace_timezone_profile.js"
++        script = profile.read_text(encoding="utf-8") + "\n" + agent.read_text(encoding="utf-8")
+         if args.handshake_fault:
+             faults={"nonce":"identity.nonce = '00000000000000000000000000000000';",
+                     "ticks":"identity.creationTimeTicks = uint64(identity.creationTimeTicks).add(1).toString();",
+@@ -76,10 +80,13 @@ def main():
+         compiled_script.write_text(script,encoding="utf-8",newline="\n")
+         if ')AGENT"' in script:
+             raise ValueError("agent raw literal delimiter collision")
+-        embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource = R"AGENT(' + script +
+-                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(compiled_script) + '";\n', encoding="utf-8")
++        # MSVC limits an individual string literal; adjacent chunks preserve exact script bytes.
++        literals = '\n'.join('R"AGENT(' + script[n:n+4000] + ')AGENT"' for n in range(0,len(script),4000))
++        embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource =\n' + literals +
++                            ';\ninline constexpr const char* fixedAgentHash = "' + sha(compiled_script) + '";\n', encoding="utf-8")
+         command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
+-        inputs += [agent, compiled_script,root / "src/trace_worker_bringup.h", embedded,
++        if args.minimal_smoke:command.insert(1,"/DANALYZER_TRACE_MINIMAL_SMOKE")
++        inputs += [agent, profile, compiled_script,root / "src/trace_worker_bringup.h", embedded,
+                    root / "src/trace_identity_handshake.h",root / "src/trace_backend.h",
+                    root / "third_party/frida-policy/build-toolchain.json"]
+     record = {"command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],

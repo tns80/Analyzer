@@ -151,6 +151,43 @@ TEST_CASE("TR-034 normalized unload reload retains generations and rejects late 
     REQUIRE_FALSE(m.accept(EventBatch{b.processId,4,{event(b,2)}},"host6"));CHECK(m.bindings().size()==2);CHECK(m.events().size()==2);
     CHECK(m.bindings().at(binding().bindingId).terminal);
 }
+TEST_CASE("TR-007 TR-034 initially missing UCRT has no window and permits a new late registration") {
+    auto missing=binding(0,"_localtime64");missing.apiModule="ucrtbase.dll";
+    missing.exportModule.reset();missing.exportModulePath.reset();
+    missing.implementationModule.reset();missing.implementationModulePath.reset();missing.address.reset();
+    missing.resolution=Resolution::unresolved;missing.bindingId=bindingId(request().sessionId,missing);
+    auto m=model();prepare(m,{binding(),missing});
+    REQUIRE(m.bindings().at(missing.bindingId).windows.empty());
+    CHECK(m.bindings().at(missing.bindingId).status==BindingStatus::unavailable);
+    CHECK(m.bindings().at(missing.bindingId).terminal);
+    CHECK(m.accept(opened(missing),"false-window").has_value());
+    CHECK(m.accept(EventBatch{missing.processId,1,{event(missing)}},"false-event").has_value());
+    auto loaded=binding(1,"_localtime64");loaded.apiModule="ucrtbase.dll";
+    loaded.exportModule="ucrtbase.dll";loaded.exportModulePath="C:\\Windows\\System32\\ucrtbase.dll";
+    loaded.implementationModule=loaded.exportModule;loaded.implementationModulePath=loaded.exportModulePath;
+    loaded.bindingId=bindingId(request().sessionId,loaded);
+    REQUIRE(loaded.bindingId!=missing.bindingId);
+    SUBCASE("generation cannot restart at zero") {
+        loaded.generation=0;loaded.bindingId=bindingId(request().sessionId,loaded);
+        CHECK(m.accept(BindingRegistered{loaded.processId,loaded},"bad-generation").has_value());
+    }
+    SUBCASE("late load then unload and reload") {
+        CHECK(m.accept(opened(loaded),"before-registration").has_value());
+        REQUIRE_FALSE(m.accept(BindingRegistered{loaded.processId,loaded},"accepted-registration"));
+        REQUIRE_FALSE(m.accept(opened(loaded),"after-ACK"));
+        REQUIRE_FALSE(m.accept(EventBatch{loaded.processId,2,{event(loaded)}},"event"));
+        closeWindow(m,loaded,"1","1");
+        CHECK(m.accept(opened(loaded),"reopen-old").has_value());
+        CHECK(m.accept(EventBatch{loaded.processId,3,{event(loaded,2)}},"late-old").has_value());
+        auto reloaded=loaded;reloaded.generation=2;reloaded.bindingId=bindingId(request().sessionId,reloaded);
+        REQUIRE_FALSE(m.accept(BindingRegistered{reloaded.processId,reloaded},"reload-registration"));
+        REQUIRE_FALSE(m.accept(opened(reloaded),"reload-ACK"));
+        REQUIRE_FALSE(m.accept(EventBatch{reloaded.processId,4,{event(reloaded,2)}},"reload-event"));
+        CHECK(m.bindings().size()==4);CHECK(m.events().size()==2);
+        CHECK(m.bindings().at(missing.bindingId).windows.empty());
+        CHECK(m.bindings().at(missing.bindingId).registration==missing);
+    }
+}
 TEST_CASE("TR-017 normalized event dedup freezes receivedAt and detects semantic conflict") {
     auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"host2"));auto e=event();
     REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"first"));

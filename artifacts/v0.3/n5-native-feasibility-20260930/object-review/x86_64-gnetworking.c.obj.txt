@@ -1,0 +1,242 @@
+Microsoft (R) COFF/PE Dumper Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\artifacts\v0.3\n5-native-feasibility-20260930\object-review\x86_64-gnetworking.c.obj
+
+File Type: COFF OBJECT
+
+RELOCATIONS #2
+                                                Symbol    Symbol
+ Offset    Type              Applied To         Index     Name
+ --------  ----------------  -----------------  --------  ------
+ 000023F9  SECREL                     00000000         B  ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+ 000023FD  SECREL                     00000000        17  g_networking_init
+ 00002401  SECTION                        0000         B  ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+ 00002403  SECTION                        0000        17  g_networking_init
+
+g_networking_init:
+  0000000000000000: 48 89 5C 24 08     mov         qword ptr [rsp+8],rbx
+  0000000000000005: 57                 push        rdi
+  0000000000000006: 48 81 EC C0 01 00  sub         rsp,1C0h
+                    00
+  000000000000000D: 48 8D 0D 00 00 00  lea         rcx,[?inited@?1??g_networking_init@@9@9]
+                    00
+  0000000000000014: E8 00 00 00 00     call        g_once_init_enter
+  0000000000000019: 85 C0              test        eax,eax
+  000000000000001B: 0F 84 E5 00 00 00  je          0000000000000106
+  0000000000000021: B9 02 00 00 00     mov         ecx,2
+  0000000000000026: 48 8D 54 24 20     lea         rdx,[rsp+20h]
+  000000000000002B: FF 15 00 00 00 00  call        qword ptr [__imp_WSAStartup]
+  0000000000000031: 85 C0              test        eax,eax
+  0000000000000033: 74 1A              je          000000000000004F
+  0000000000000035: 4C 8D 05 00 00 00  lea         r8,[??_C@_0CJ@GFADDMNK@Windows?5Sockets?5could?5not?5be?5ini@]
+                    00
+  000000000000003C: BA 04 00 00 00     mov         edx,4
+  0000000000000041: 48 8D 0D 00 00 00  lea         rcx,[??_C@_08LBBNJLOO@GLib?9GIO@]
+                    00
+  0000000000000048: E8 00 00 00 00     call        g_log
+  000000000000004D: EB FE              jmp         000000000000004D
+  000000000000004F: 48 8D 0D 00 00 00  lea         rcx,[??_C@_1BG@KNJGGOFB@?$AAw?$AAs?$AA2?$AA_?$AA3?$AA2?$AA?4?$AAd?$AAl?$AAl@]
+                    00
+  0000000000000056: FF 15 00 00 00 00  call        qword ptr [__imp_LoadLibraryW]
+  000000000000005C: 48 8D 0D 00 00 00  lea         rcx,[??_C@_1BK@DMPELEO@?$AAi?$AAp?$AAh?$AAl?$AAp?$AAa?$AAp?$AAi?$AA?4?$AAd?$AAl?$AAl@]
+                    00
+  0000000000000063: 48 8B F8           mov         rdi,rax
+  0000000000000066: FF 15 00 00 00 00  call        qword ptr [__imp_LoadLibraryW]
+  000000000000006C: 48 8B D8           mov         rbx,rax
+  000000000000006F: 48 85 FF           test        rdi,rdi
+  0000000000000072: 74 39              je          00000000000000AD
+  0000000000000074: 48 8D 15 00 00 00  lea         rdx,[??_C@_09JBBJNCLH@InetNtopW@]
+                    00
+  000000000000007B: 48 8B CF           mov         rcx,rdi
+  000000000000007E: FF 15 00 00 00 00  call        qword ptr [__imp_GetProcAddress]
+  0000000000000084: 48 8D 15 00 00 00  lea         rdx,[??_C@_09LOHNDPCG@InetPtonW@]
+                    00
+  000000000000008B: 48 8B CF           mov         rcx,rdi
+  000000000000008E: 48 89 05 08 00 00  mov         qword ptr [ws2funcs+8],rax
+                    00
+  0000000000000095: FF 15 00 00 00 00  call        qword ptr [__imp_GetProcAddress]
+  000000000000009B: 48 8B CF           mov         rcx,rdi
+  000000000000009E: 48 89 05 00 00 00  mov         qword ptr [ws2funcs],rax
+                    00
+  00000000000000A5: FF 15 00 00 00 00  call        qword ptr [__imp_FreeLibrary]
+  00000000000000AB: EB 16              jmp         00000000000000C3
+  00000000000000AD: 48 C7 05 08 00 00  mov         qword ptr [ws2funcs+8],0
+                    00 00 00 00 00
+  00000000000000B8: 48 C7 05 00 00 00  mov         qword ptr [ws2funcs],0
+                    00 00 00 00 00
+  00000000000000C3: 48 85 DB           test        rbx,rbx
+  00000000000000C6: 74 22              je          00000000000000EA
+  00000000000000C8: 48 8D 15 00 00 00  lea         rdx,[??_C@_0P@GFPCJLDD@if_nametoindex@]
+                    00
+  00000000000000CF: 48 8B CB           mov         rcx,rbx
+  00000000000000D2: FF 15 00 00 00 00  call        qword ptr [__imp_GetProcAddress]
+  00000000000000D8: 48 8B CB           mov         rcx,rbx
+  00000000000000DB: 48 89 05 10 00 00  mov         qword ptr [ws2funcs+10h],rax
+                    00
+  00000000000000E2: FF 15 00 00 00 00  call        qword ptr [__imp_FreeLibrary]
+  00000000000000E8: EB 0B              jmp         00000000000000F5
+  00000000000000EA: 48 C7 05 10 00 00  mov         qword ptr [ws2funcs+10h],0
+                    00 00 00 00 00
+  00000000000000F5: BA 01 00 00 00     mov         edx,1
+  00000000000000FA: 48 8D 0D 00 00 00  lea         rcx,[?inited@?1??g_networking_init@@9@9]
+                    00
+  0000000000000101: E8 00 00 00 00     call        g_once_init_leave
+  0000000000000106: 48 8B 9C 24 D0 01  mov         rbx,qword ptr [rsp+1D0h]
+                    00 00
+  000000000000010E: 48 81 C4 C0 01 00  add         rsp,1C0h
+                    00
+  0000000000000115: 5F                 pop         rdi
+  0000000000000116: C3                 ret
+
+RELOCATIONS #5
+                                                Symbol    Symbol
+ Offset    Type              Applied To         Index     Name
+ --------  ----------------  -----------------  --------  ------
+ 00000010  REL32                      00000000         B  ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+ 00000015  REL32                      00000000        10  g_once_init_enter
+ 0000002D  REL32                      00000000        16  __imp_WSAStartup
+ 00000038  REL32                      00000000        21  ??_C@_0CJ@GFADDMNK@Windows?5Sockets?5could?5not?5be?5ini@ (`string')
+ 00000044  REL32                      00000000        24  ??_C@_08LBBNJLOO@GLib?9GIO@ (`string')
+ 00000049  REL32                      00000000        12  g_log
+ 00000052  REL32                      00000000        27  ??_C@_1BG@KNJGGOFB@?$AAw?$AAs?$AA2?$AA_?$AA3?$AA2?$AA?4?$AAd?$AAl?$AAl@ (`string')
+ 00000058  REL32                      00000000        15  __imp_LoadLibraryW
+ 0000005F  REL32                      00000000        2A  ??_C@_1BK@DMPELEO@?$AAi?$AAp?$AAh?$AAl?$AAp?$AAa?$AAp?$AAi?$AA?4?$AAd?$AAl?$AAl@ (`string')
+ 00000068  REL32                      00000000        15  __imp_LoadLibraryW
+ 00000077  REL32                      00000000        2D  ??_C@_09JBBJNCLH@InetNtopW@ (`string')
+ 00000080  REL32                      00000000        14  __imp_GetProcAddress
+ 00000087  REL32                      00000000        30  ??_C@_09LOHNDPCG@InetPtonW@ (`string')
+ 00000091  REL32                      00000008         8  ws2funcs
+ 00000097  REL32                      00000000        14  __imp_GetProcAddress
+ 000000A1  REL32                      00000000         8  ws2funcs
+ 000000A7  REL32                      00000000        13  __imp_FreeLibrary
+ 000000B0  REL32_4                    00000008         8  ws2funcs
+ 000000BB  REL32_4                    00000000         8  ws2funcs
+ 000000CB  REL32                      00000000        33  ??_C@_0P@GFPCJLDD@if_nametoindex@ (`string')
+ 000000D4  REL32                      00000000        14  __imp_GetProcAddress
+ 000000DE  REL32                      00000010         8  ws2funcs
+ 000000E4  REL32                      00000000        13  __imp_FreeLibrary
+ 000000ED  REL32_4                    00000010         8  ws2funcs
+ 000000FD  REL32                      00000000         B  ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+ 00000102  REL32                      00000000        11  g_once_init_leave
+
+RELOCATIONS #6
+                                                Symbol    Symbol
+ Offset    Type              Applied To         Index     Name
+ --------  ----------------  -----------------  --------  ------
+ 0000002C  SECREL                     00000000        17  g_networking_init
+ 00000030  SECTION                        0000        17  g_networking_init
+ 0000005E  SECREL                     00000066        17  g_networking_init
+ 00000062  SECTION                        0000        17  g_networking_init
+ 00000084  SECREL                     0000006F        17  g_networking_init
+ 00000088  SECTION                        0000        17  g_networking_init
+ 000000E0  SECREL                     00000000         B  ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+ 000000E4  SECTION                        0000         B  ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+ 00000107  SECREL                     0000002B        17  g_networking_init
+ 0000010B  SECTION                        0000        17  g_networking_init
+ 00000117  SECREL                     00000056        17  g_networking_init
+ 0000011B  SECTION                        0000        17  g_networking_init
+ 00000127  SECREL                     00000066        17  g_networking_init
+ 0000012B  SECTION                        0000        17  g_networking_init
+ 00000137  SECREL                     0000007E        17  g_networking_init
+ 0000013B  SECTION                        0000        17  g_networking_init
+ 00000147  SECREL                     00000095        17  g_networking_init
+ 0000014B  SECTION                        0000        17  g_networking_init
+ 00000157  SECREL                     000000A5        17  g_networking_init
+ 0000015B  SECTION                        0000        17  g_networking_init
+ 00000167  SECREL                     000000D2        17  g_networking_init
+ 0000016B  SECTION                        0000        17  g_networking_init
+ 00000177  SECREL                     000000E2        17  g_networking_init
+ 0000017B  SECTION                        0000        17  g_networking_init
+ 00000190  SECREL                     00000000        17  g_networking_init
+ 00000194  SECTION                        0000        17  g_networking_init
+
+RELOCATIONS #8
+                                                Symbol    Symbol
+ Offset    Type              Applied To         Index     Name
+ --------  ----------------  -----------------  --------  ------
+ 00000000  ADDR32NB                   00000000        18  $LN20
+ 00000004  ADDR32NB                   00000117        18  $LN20
+ 00000008  ADDR32NB                   00000000        1B  $unwind$g_networking_init
+
+RELOCATIONS #10
+                                                Symbol    Symbol
+ Offset    Type              Applied To         Index     Name
+ --------  ----------------  -----------------  --------  ------
+ 00000014  SECREL                     00000000         8  ws2funcs
+ 00000018  SECTION                        0000         8  ws2funcs
+
+COFF SYMBOL TABLE
+000 01048D98 ABS    notype       Static       | @comp.id
+001 80010090 ABS    notype       Static       | @feat.00
+002 00000000 SECT1  notype       Static       | .drectve
+    Section length   5D, #relocs    0, #linenums    0, checksum        0
+004 00000000 SECT2  notype       Static       | .debug$S
+    Section length A5F4, #relocs    4, #linenums    0, checksum        0
+006 00000000 SECT3  notype       Static       | .bss
+    Section length   18, #relocs    0, #linenums    0, checksum        0, selection    2 (pick any)
+008 00000000 SECT3  notype       External     | ws2funcs
+009 00000000 SECT4  notype       Static       | .bss
+    Section length    8, #relocs    0, #linenums    0, checksum        0, selection    2 (pick any)
+00B 00000000 SECT4  notype       Static       | ?inited@?1??g_networking_init@@9@9 (`g_networking_init'::`2'::inited)
+00C 00000000 SECT5  notype       Static       | .text$mn
+    Section length  117, #relocs   1A, #linenums    0, checksum 327E56C0, selection    1 (pick no duplicates)
+00E 00000000 SECT6  notype       Static       | .debug$S
+    Section length  248, #relocs   1A, #linenums    0, checksum        0, selection    5 (pick associative Section 0x5)
+010 00000000 UNDEF  notype ()    External     | g_once_init_enter
+011 00000000 UNDEF  notype ()    External     | g_once_init_leave
+012 00000000 UNDEF  notype ()    External     | g_log
+013 00000000 UNDEF  notype       External     | __imp_FreeLibrary
+014 00000000 UNDEF  notype       External     | __imp_GetProcAddress
+015 00000000 UNDEF  notype       External     | __imp_LoadLibraryW
+016 00000000 UNDEF  notype       External     | __imp_WSAStartup
+017 00000000 SECT5  notype ()    External     | g_networking_init
+018 00000000 SECT5  notype       Label        | $LN20
+019 00000000 SECT7  notype       Static       | .xdata
+    Section length   10, #relocs    0, #linenums    0, checksum  BC90A58, selection    5 (pick associative Section 0x5)
+01B 00000000 SECT7  notype       Static       | $unwind$g_networking_init
+01C 00000000 SECT8  notype       Static       | .pdata
+    Section length    C, #relocs    3, #linenums    0, checksum D0093386, selection    5 (pick associative Section 0x5)
+01E 00000000 SECT8  notype       Static       | $pdata$g_networking_init
+01F 00000000 SECT9  notype       Static       | .rdata
+    Section length   29, #relocs    0, #linenums    0, checksum F471438F, selection    2 (pick any)
+021 00000000 SECT9  notype       External     | ??_C@_0CJ@GFADDMNK@Windows?5Sockets?5could?5not?5be?5ini@ (`string')
+022 00000000 SECTA  notype       Static       | .rdata
+    Section length    9, #relocs    0, #linenums    0, checksum A8EB70BF, selection    2 (pick any)
+024 00000000 SECTA  notype       External     | ??_C@_08LBBNJLOO@GLib?9GIO@ (`string')
+025 00000000 SECTB  notype       Static       | .rdata
+    Section length   16, #relocs    0, #linenums    0, checksum FA40204E, selection    2 (pick any)
+027 00000000 SECTB  notype       External     | ??_C@_1BG@KNJGGOFB@?$AAw?$AAs?$AA2?$AA_?$AA3?$AA2?$AA?4?$AAd?$AAl?$AAl@ (`string')
+028 00000000 SECTC  notype       Static       | .rdata
+    Section length   1A, #relocs    0, #linenums    0, checksum 53DC0A83, selection    2 (pick any)
+02A 00000000 SECTC  notype       External     | ??_C@_1BK@DMPELEO@?$AAi?$AAp?$AAh?$AAl?$AAp?$AAa?$AAp?$AAi?$AA?4?$AAd?$AAl?$AAl@ (`string')
+02B 00000000 SECTD  notype       Static       | .rdata
+    Section length    A, #relocs    0, #linenums    0, checksum 8D6C453E, selection    2 (pick any)
+02D 00000000 SECTD  notype       External     | ??_C@_09JBBJNCLH@InetNtopW@ (`string')
+02E 00000000 SECTE  notype       Static       | .rdata
+    Section length    A, #relocs    0, #linenums    0, checksum A208A8AF, selection    2 (pick any)
+030 00000000 SECTE  notype       External     | ??_C@_09LOHNDPCG@InetPtonW@ (`string')
+031 00000000 SECTF  notype       Static       | .rdata
+    Section length    F, #relocs    0, #linenums    0, checksum 4DDE672B, selection    2 (pick any)
+033 00000000 SECTF  notype       External     | ??_C@_0P@GFPCJLDD@if_nametoindex@ (`string')
+034 00000000 SECT10 notype       Static       | .debug$S
+    Section length   24, #relocs    2, #linenums    0, checksum        0, selection    5 (pick associative Section 0x3)
+036 00000000 SECT11 notype       Static       | .debug$T
+    Section length 61DC, #relocs    0, #linenums    0, checksum        0
+038 00000000 SECT12 notype       Static       | .chks64
+    Section length   90, #relocs    0, #linenums    0, checksum        0
+
+String Table Size = 0x224 bytes
+
+  Summary
+
+          20 .bss
+          90 .chks64
+        A860 .debug$S
+        61DC .debug$T
+          5D .drectve
+           C .pdata
+          85 .rdata
+         117 .text$mn
+          10 .xdata

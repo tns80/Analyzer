@@ -1,0 +1,175 @@
+{
+  "kind": "STATIC_DISASSEMBLY_AND_COFF_RELOCATION_NOT_RUNTIME_TRACE",
+  "records": [
+    {
+      "architecture": "x86_64",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86_64-gdbusconnection.c.obj.txt",
+      "reportSha256": "e34d879542466a194e397e1a3178f2b4f91f9bfef70e2b744b36f4c5166c14fa",
+      "calls": [
+        {
+          "function": "g_bus_get",
+          "line": 1775,
+          "instruction": "000000000000001D: E8 00 00 00 00     call        _g_dbus_initialize"
+        },
+        {
+          "function": "g_bus_get_sync",
+          "line": 1898,
+          "instruction": "0000000000000017: E8 00 00 00 00     call        _g_dbus_initialize"
+        },
+        {
+          "function": "g_dbus_connection_new",
+          "line": 4721,
+          "instruction": "0000000000000015: E8 00 00 00 00     call        _g_dbus_initialize"
+        },
+        {
+          "function": "g_dbus_connection_new_for_address",
+          "line": 4865,
+          "instruction": "0000000000000014: E8 00 00 00 00     call        _g_dbus_initialize"
+        },
+        {
+          "function": "g_dbus_connection_new_for_address_sync",
+          "line": 5001,
+          "instruction": "0000000000000014: E8 00 00 00 00     call        _g_dbus_initialize"
+        },
+        {
+          "function": "g_dbus_connection_new_sync",
+          "line": 5076,
+          "instruction": "0000000000000015: E8 00 00 00 00     call        _g_dbus_initialize"
+        }
+      ]
+    },
+    {
+      "architecture": "x86_64",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86_64-gdbusprivate.c.obj.txt",
+      "reportSha256": "3b4d028af23c78d97f00bf8bc41e4475f8b2345d8dfb45e26580250b1025ac5d",
+      "calls": [
+        {
+          "function": "_g_dbus_initialize",
+          "line": 1052,
+          "instruction": "0000000000000127: E8 00 00 00 00     call        ensure_required_types"
+        }
+      ]
+    },
+    {
+      "architecture": "x86_64",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86_64-gdbusprivate.c.obj.txt",
+      "reportSha256": "3b4d028af23c78d97f00bf8bc41e4475f8b2345d8dfb45e26580250b1025ac5d",
+      "calls": [
+        {
+          "function": "ensure_required_types",
+          "line": 4126,
+          "instruction": "0000000000000144: E8 00 00 00 00     call        g_socket_get_type"
+        }
+      ]
+    },
+    {
+      "architecture": "x86_64",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86_64-gsocket.c.obj.txt",
+      "reportSha256": "ed0694f6797003f996ee3094ceb5bef7b1e27e49e81376f20b7dc79a8677eca6",
+      "calls": [
+        {
+          "function": "g_socket_get_type",
+          "line": 4785,
+          "instruction": "0000000000000038: E8 00 00 00 00     call        g_networking_init"
+        }
+      ]
+    },
+    {
+      "architecture": "x86_64",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86_64-gnetworking.c.obj.txt",
+      "reportSha256": "4d1445749ff6e81ac014750ad4c3b91b02b361eec198f13d69ef8c9d3bea11b6",
+      "calls": [
+        {
+          "function": "g_networking_init",
+          "line": 30,
+          "instruction": "000000000000002B: FF 15 00 00 00 00  call        qword ptr [__imp_WSAStartup]"
+        }
+      ]
+    },
+    {
+      "architecture": "x86",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86-gdbusconnection.c.obj.txt",
+      "reportSha256": "1fb4f7231ee78320c4e3126f5e43b41aedde2781179d5c3c6a2700f3c5546d23",
+      "calls": [
+        {
+          "function": "_g_bus_get",
+          "line": 1940,
+          "instruction": "0000000C: E8 00 00 00 00     call        __g_dbus_initialize"
+        },
+        {
+          "function": "_g_bus_get_sync",
+          "line": 2052,
+          "instruction": "00000004: E8 00 00 00 00     call        __g_dbus_initialize"
+        },
+        {
+          "function": "_g_dbus_connection_new",
+          "line": 4686,
+          "instruction": "00000003: E8 00 00 00 00     call        __g_dbus_initialize"
+        },
+        {
+          "function": "_g_dbus_connection_new_for_address",
+          "line": 4791,
+          "instruction": "00000003: E8 00 00 00 00     call        __g_dbus_initialize"
+        },
+        {
+          "function": "_g_dbus_connection_new_for_address_sync",
+          "line": 4891,
+          "instruction": "00000003: E8 00 00 00 00     call        __g_dbus_initialize"
+        },
+        {
+          "function": "_g_dbus_connection_new_sync",
+          "line": 4942,
+          "instruction": "00000003: E8 00 00 00 00     call        __g_dbus_initialize"
+        }
+      ]
+    },
+    {
+      "architecture": "x86",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86-gdbusprivate.c.obj.txt",
+      "reportSha256": "fb5c00a9f553c0232082724e524215f9284a4e476c0d67c26398f05c5162848c",
+      "calls": [
+        {
+          "function": "__g_dbus_initialize",
+          "line": 954,
+          "instruction": "000000ED: E8 00 00 00 00     call        _ensure_required_types"
+        }
+      ]
+    },
+    {
+      "architecture": "x86",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86-gdbusprivate.c.obj.txt",
+      "reportSha256": "fb5c00a9f553c0232082724e524215f9284a4e476c0d67c26398f05c5162848c",
+      "calls": [
+        {
+          "function": "_ensure_required_types",
+          "line": 4033,
+          "instruction": "00000083: E8 00 00 00 00     call        _g_socket_get_type"
+        }
+      ]
+    },
+    {
+      "architecture": "x86",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86-gsocket.c.obj.txt",
+      "reportSha256": "e1aeff059276c72b40c91a527e7fb8073d6a384ca34e858a29775c8598d1dad3",
+      "calls": [
+        {
+          "function": "_g_socket_get_type",
+          "line": 4742,
+          "instruction": "0000002D: E8 00 00 00 00     call        _g_networking_init"
+        }
+      ]
+    },
+    {
+      "architecture": "x86",
+      "report": "artifacts\\v0.3\\n5-native-feasibility-20260930\\object-review\\x86-gnetworking.c.obj.txt",
+      "reportSha256": "a1fba350a3bb0da6276d7a621e27a93f8472f820a1c516456cd3a76313d7aaef",
+      "calls": [
+        {
+          "function": "_g_networking_init",
+          "line": 28,
+          "instruction": "0000001F: FF 15 00 00 00 00  call        dword ptr [__imp__WSAStartup@8]"
+        }
+      ]
+    }
+  ]
+}

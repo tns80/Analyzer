@@ -15,15 +15,16 @@ class Pointer {
 let observer;
 const entries = [];
 const context = vm.createContext({Process: {id: 42, attachModuleObserver(c) { observer = c; return {}; }},
+    readyResolved:false,timezoneContext:()=> 'system_default_requested',
     send: e => entries.push(e), hex: p => '0x' + p.n.toString(16).padStart(16, '0')});
 const start = source.indexOf('const modules = new Map();');
-const end = source.indexOf('\nfunction stop(reason)');
+const end = source.indexOf('// Read only bounded PE export metadata');
 assert(start > 0 && end > start);
 vm.runInContext(source.slice(start, end), context);
-vm.runInContext("let active=true;let seq={n:0,add(n){this.n+=n;return this;},toString(){return String(this.n);}};let sent=0,dropped=0,suppressed=0;const busy=new Set();", context);
-const body = source.split('            onEnter() {')[1].split('\n            }\n        });')[0];
+vm.runInContext("let active=true;let seq={n:0,add(n){this.n+=n;return this;},toString(){return String(this.n);}};let sent=0,dropped=0,suppressed=0;const busy=new Set();const state={terminal:false,bindingId:'test',binding:{},first:null,last:null};", context);
+const body = source.split('        onEnter(args) {')[1].split('\n        }\n    });')[0];
 assert(body.includes('callerAt(this.returnAddress)'));
-vm.runInContext('function enter(){' + body + '\n}', context);
+vm.runInContext('function enter(args){' + body + '\n}', context);
 const mod = {base: new Pointer(0x1000), size: 0x100, name: 'caller_a.dll', path: 'C:\\owned\\caller_a.dll'};
 const call = (address) => {
     const receiver = {returnAddress: new Pointer(address), threadId: 7, lastError: 123};

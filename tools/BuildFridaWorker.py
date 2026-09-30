@@ -24,9 +24,15 @@ def main():
     parser.add_argument("evidence", type=Path)
     parser.add_argument("--bringup-output", type=Path, help="Separate N3B build directory; fixed embedded GetLocalTime agent")
     parser.add_argument("--handshake-fault", choices=("nonce","ticks","path","arch"), help="Internal compiled N4 negative-test seam; not a runtime script option")
+    parser.add_argument("--minimal-smoke",action="store_true",help="Internal compiled GetLocalTime-only smoke build, never a runtime profile selection")
+    parser.add_argument("--lifecycle-fixture",action="store_true",help="Isolated TEST_ONLY fixed owned-DLL descriptor; no runtime DLL/API/address input")
     args = parser.parse_args()
     if args.handshake_fault and not args.bringup_output:
         raise ValueError("handshake fault is only an isolated bring-up test build")
+    if args.minimal_smoke and not args.bringup_output:
+        raise ValueError("minimal smoke requires an isolated fixed-agent build")
+    if args.lifecycle_fixture and (not args.bringup_output or args.minimal_smoke or args.handshake_fault):
+        raise ValueError("lifecycle fixture requires an isolated build without other seams")
     root = Path(__file__).resolve().parent.parent
     source, build = args.source.resolve(), args.build.resolve()
     pins = json.loads((root / "third_party/frida-policy/build-toolchain.json").read_text(encoding="utf-8-sig"))
@@ -62,7 +68,12 @@ def main():
     if args.bringup_output:
         agent = root / "src/trace_agent_bringup.js"
         embedded = output / "trace_agent_embedded.h"
-        script = agent.read_text(encoding="utf-8")
+        profile = root / "src/trace_timezone_profile.js"
+        script = profile.read_text(encoding="utf-8") + "\n" + agent.read_text(encoding="utf-8")
+        if args.lifecycle_fixture:
+            descriptor = root / "tests/trace_lifecycle_profile.js"
+            script = descriptor.read_text(encoding="utf-8") + "\n" + script
+            inputs.append(descriptor)
         if args.handshake_fault:
             faults={"nonce":"identity.nonce = '00000000000000000000000000000000';",
                     "ticks":"identity.creationTimeTicks = uint64(identity.creationTimeTicks).add(1).toString();",
@@ -76,10 +87,15 @@ def main():
         compiled_script.write_text(script,encoding="utf-8",newline="\n")
         if ')AGENT"' in script:
             raise ValueError("agent raw literal delimiter collision")
-        embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource = R"AGENT(' + script +
-                            ')AGENT";\ninline constexpr const char* fixedAgentHash = "' + sha(compiled_script) + '";\n', encoding="utf-8")
+        # MSVC limits an individual string literal; adjacent chunks preserve exact script bytes.
+        literals = '\n'.join('R"AGENT(' + script[n:n+4000] + ')AGENT"' for n in range(0,len(script),4000))
+        embedded.write_text('#pragma once\ninline constexpr const char* fixedAgentSource =\n' + literals +
+                            ';\ninline constexpr const char* fixedAgentHash = "' + sha(compiled_script) + '";\n' +
+                            'inline constexpr const char* fixedAgentVariant = "' +
+                            ('N5_TEST_ONLY_LIFECYCLE' if args.lifecycle_fixture else 'TZ_CORE_1_MINIMAL_SMOKE' if args.minimal_smoke else 'TZ_CORE_1') + '";\n', encoding="utf-8")
         command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
-        inputs += [agent, compiled_script,root / "src/trace_worker_bringup.h", embedded,
+        if args.minimal_smoke:command.insert(1,"/DANALYZER_TRACE_MINIMAL_SMOKE")
+        inputs += [agent, profile, compiled_script,root / "src/trace_worker_bringup.h", embedded,
                    root / "src/trace_identity_handshake.h",root / "src/trace_backend.h",
                    root / "third_party/frida-policy/build-toolchain.json"]
     record = {"command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],

@@ -1,0 +1,1323 @@
+{
+  "agentVariant": "TZ_CORE_1",
+  "aggregates": [
+    {
+      "aggregateId": "ta:639fe3bf26d00df9f1a183aa6e7f97b80036327b225d5ad841e1e2dedd0fd3c8",
+      "api": "_localtime64_s",
+      "apiCandidates": [
+        "_localtime64_s"
+      ],
+      "bindingId": "tb:11c81d010524f7fa08e43138e6c29e710422a599a54b4a167606414486f00ae9",
+      "callerAddress": "0x00007ff703bc7c52",
+      "callerGeneration": 0,
+      "callerModulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-20260930\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+      "callerStatus": "matched",
+      "count": 1,
+      "countMeaning": "retained_entry_events",
+      "coverageStatus": "complete",
+      "eventIds": [
+        "te:f54a8765-94a2-dbef-91c2-615d813b1083:p:21496:134352391671482047:1"
+      ],
+      "evidenceId": "t:eaf4bcad6e507431025e1f1da4f46f79212d249cba66953ccb0914bde5b0bc9c",
+      "firstObservedAt": "2026-09-30T10:52:48.017Z",
+      "lastObservedAt": "2026-09-30T10:52:48.017Z",
+      "processId": "p:21496:134352391671482047",
+      "sessionId": "trace:f54a8765-94a2-dbef-91c2-615d813b1083",
+      "tid": 17708,
+      "timezoneContext": "unknown"
+    }
+  ],
+  "binding": {
+    "address": "0x00007ffa3b3fe6c0",
+    "api": "GetLocalTime",
+    "apiCandidates": [
+      "GetLocalTime"
+    ],
+    "apiModule": "kernel32.dll",
+    "bindingId": "tb:812f5e519893c887d2a9a548e34efeb06e377de3a9273dfe6290762577ee9201",
+    "exportModule": "kernelbase.dll",
+    "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+    "forwarderChain": [],
+    "generation": 0,
+    "implementationModule": "kernelbase.dll",
+    "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+    "phase": "initial",
+    "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+    "processId": "p:21496:134352391671482047",
+    "resolution": "export_address"
+  },
+  "bindings": [
+    {
+      "address": "0x00007ffa3b441260",
+      "api": "GetTimeZoneInformation",
+      "apiCandidates": [
+        "GetTimeZoneInformation"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:0a37756ef9797f9fb7a668a15bdbfe121122ee7cfd924448f731f4dfe598a26f",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b3fd2c0",
+      "api": "TzSpecificLocalTimeToSystemTime",
+      "apiCandidates": [
+        "TzSpecificLocalTimeToSystemTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:0aa305cb46d6b48be5bc12aa9c0e16f21cfd19240ee60650e21bfc072057c4e5",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af20330",
+      "api": "_localtime64_s",
+      "apiCandidates": [
+        "_localtime64_s"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:11c81d010524f7fa08e43138e6c29e710422a599a54b4a167606414486f00ae9",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": "1",
+          "sequenceLast": "1"
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b3ffd40",
+      "api": "GetTimeZoneInformationForYear",
+      "apiCandidates": [
+        "GetTimeZoneInformationForYear"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:18bd9ce4ae6e8e795f75493ca269cb8e7a1a44bbe151a3c5fe801b02e00a41bc",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af2d290",
+      "api": "_mktime32",
+      "apiCandidates": [
+        "_mktime32"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:195f2e9019d8db8cdbcc001ee9e289f50387373c148548fd649a1d97a2cbb908",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b3fd5c0",
+      "api": "GetDynamicTimeZoneInformation",
+      "apiCandidates": [
+        "GetDynamicTimeZoneInformation"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:2050d1caaa8ee6919c37cf6318f8911193b1781df17db5caac16f3dd4fd5397a",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b3fcea0",
+      "api": "SystemTimeToTzSpecificLocalTimeEx",
+      "apiCandidates": [
+        "SystemTimeToTzSpecificLocalTimeEx"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:2d0ea7efc9f59d2780a02ef217e6cef13ef8702453b492c2a71001c7d63c9ba9",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af2d850",
+      "api": "_localtime32_s",
+      "apiCandidates": [
+        "_localtime32_s"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:33185456648fc0c50e320eda3675b8aadfe97268b2ae5031ceb1969bdd04e85e",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3aea8360",
+      "api": "_get_timezone",
+      "apiCandidates": [
+        "_get_timezone"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:39c3c45a3f16514023954483a0052066e062c3186a14af22c8fc34241511ac6b",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.747Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b43da60",
+      "api": "FileTimeToLocalFileTime",
+      "apiCandidates": [
+        "FileTimeToLocalFileTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:4739f9385f6079a11bf03ecf028b40ad55d173a8b542cdbba44c722a6ecdc3be",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3aecfd90",
+      "api": "_tzset",
+      "apiCandidates": [
+        "_tzset"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:6cbbde67729c2795f9a07463c6b89b86d6d97add6c6554c93e40fe62377ae812",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.747Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b3fe6c0",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:812f5e519893c887d2a9a548e34efeb06e377de3a9273dfe6290762577ee9201",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af10450",
+      "api": "_get_daylight",
+      "apiCandidates": [
+        "_get_daylight"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:8544d5e0e285378bc21d0e59d078fbd3c00fb56c6026aca8d6faed7c1fa64f49",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.747Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af104d0",
+      "api": "_get_dstbias",
+      "apiCandidates": [
+        "_get_dstbias"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:9853468d9ebba352fd1fcbf9caa977ccfd98271293d5b5dc5e227f03f985b2aa",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.747Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3aecce70",
+      "api": "_localtime64",
+      "apiCandidates": [
+        "_localtime64"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:b1eb9c2a31d9afabee2d46785df55792ec0ef958fe309bc6aaac953cee572824",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af21770",
+      "api": "_mktime64",
+      "apiCandidates": [
+        "_mktime64"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:c8343d1912cf228bf0a1bf1b691dcf9e6d2cf1ab5933b23062461baa729d653f",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.747Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3af39520",
+      "api": "_localtime32",
+      "apiCandidates": [
+        "_localtime32"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:c8be82ae84623659c02ef079ca989c055aee0b8c06c5162ae8940f1f67f0821b",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b4eb100",
+      "api": "TzSpecificLocalTimeToSystemTimeEx",
+      "apiCandidates": [
+        "TzSpecificLocalTimeToSystemTimeEx"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:d55ac08fedf3eb2728a46b2a1f6cffea44630b7faf3775fb5b72200e191f399d",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    },
+    {
+      "address": "0x00007ffa3b3fd7f0",
+      "api": "SystemTimeToTzSpecificLocalTime",
+      "apiCandidates": [
+        "SystemTimeToTzSpecificLocalTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:f84ad98840bac351531e61fafe4127fd38ce7e868e93b8e415eb3252b746c067",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "reason": "",
+      "resolution": "export_address",
+      "status": "active_window",
+      "terminal": true,
+      "windows": [
+        {
+          "activeFrom": "2026-09-30T10:52:47.746Z",
+          "activeUntil": "2026-09-30T10:52:48.045Z",
+          "complete": true,
+          "sequenceFirst": null,
+          "sequenceLast": null
+        }
+      ]
+    }
+  ],
+  "bootstrapFacts": {
+    "afterIdentity": {
+      "dbghelp": false,
+      "ucrt": true
+    },
+    "beforeIdentity": {
+      "dbghelp": false,
+      "ucrt": true
+    }
+  },
+  "cleanup": {
+    "cleanupStatus": "complete",
+    "reasonCode": "TRACE_CANCELLED"
+  },
+  "closedCoverage": {
+    "activeFrom": "2026-09-30T10:52:47.746Z",
+    "activeUntil": "2026-09-30T10:52:48.045Z",
+    "bindingId": "tb:812f5e519893c887d2a9a548e34efeb06e377de3a9273dfe6290762577ee9201",
+    "complete": true,
+    "generation": 0,
+    "processId": "p:21496:134352391671482047",
+    "sequenceFirst": null,
+    "sequenceLast": null,
+    "status": "active_window"
+  },
+  "closedCoverages": [
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:0a37756ef9797f9fb7a668a15bdbfe121122ee7cfd924448f731f4dfe598a26f",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:2050d1caaa8ee6919c37cf6318f8911193b1781df17db5caac16f3dd4fd5397a",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:18bd9ce4ae6e8e795f75493ca269cb8e7a1a44bbe151a3c5fe801b02e00a41bc",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:812f5e519893c887d2a9a548e34efeb06e377de3a9273dfe6290762577ee9201",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:f84ad98840bac351531e61fafe4127fd38ce7e868e93b8e415eb3252b746c067",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:2d0ea7efc9f59d2780a02ef217e6cef13ef8702453b492c2a71001c7d63c9ba9",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:0aa305cb46d6b48be5bc12aa9c0e16f21cfd19240ee60650e21bfc072057c4e5",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:d55ac08fedf3eb2728a46b2a1f6cffea44630b7faf3775fb5b72200e191f399d",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:4739f9385f6079a11bf03ecf028b40ad55d173a8b542cdbba44c722a6ecdc3be",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:c8be82ae84623659c02ef079ca989c055aee0b8c06c5162ae8940f1f67f0821b",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:33185456648fc0c50e320eda3675b8aadfe97268b2ae5031ceb1969bdd04e85e",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:b1eb9c2a31d9afabee2d46785df55792ec0ef958fe309bc6aaac953cee572824",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:11c81d010524f7fa08e43138e6c29e710422a599a54b4a167606414486f00ae9",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": "1",
+      "sequenceLast": "1",
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.746Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:195f2e9019d8db8cdbcc001ee9e289f50387373c148548fd649a1d97a2cbb908",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.747Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:c8343d1912cf228bf0a1bf1b691dcf9e6d2cf1ab5933b23062461baa729d653f",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.747Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:6cbbde67729c2795f9a07463c6b89b86d6d97add6c6554c93e40fe62377ae812",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.747Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:39c3c45a3f16514023954483a0052066e062c3186a14af22c8fc34241511ac6b",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.747Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:8544d5e0e285378bc21d0e59d078fbd3c00fb56c6026aca8d6faed7c1fa64f49",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    },
+    {
+      "activeFrom": "2026-09-30T10:52:47.747Z",
+      "activeUntil": "2026-09-30T10:52:48.045Z",
+      "bindingId": "tb:9853468d9ebba352fd1fcbf9caa977ccfd98271293d5b5dc5e227f03f985b2aa",
+      "complete": true,
+      "generation": 0,
+      "processId": "p:21496:134352391671482047",
+      "sequenceFirst": null,
+      "sequenceLast": null,
+      "status": "active_window"
+    }
+  ],
+  "events": [
+    {
+      "agentBuildHash": "420fca59e37122386958a46e5b24dffec9b80b45e77ffb33cf559c283246a777",
+      "api": "_localtime64_s",
+      "apiCandidates": [
+        "_localtime64_s"
+      ],
+      "architecture": "x64",
+      "backendDescriptorId": "backend:2d988b859fb476a030887c04e2c60346eb59007ff8ef5c3aa463e3eced2c9d62",
+      "bindingId": "tb:11c81d010524f7fa08e43138e6c29e710422a599a54b4a167606414486f00ae9",
+      "callerAddress": "0x00007ff703bc7c52",
+      "callerGeneration": 0,
+      "callerModule": "trace_timezone_fixture.exe",
+      "callerModulePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-20260930\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+      "callerReason": null,
+      "callerRva": "0x0000000000007c52",
+      "callerStatus": "matched",
+      "creationTimeTicks": "134352391671482047",
+      "eventId": "te:f54a8765-94a2-dbef-91c2-615d813b1083:p:21496:134352391671482047:1",
+      "observedAt": "2026-09-30T10:52:48.017Z",
+      "pid": 21496,
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "processPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-20260930\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+      "receivedAt": "2026-09-30T10:52:48.031Z",
+      "sequence": "1",
+      "sessionId": "trace:f54a8765-94a2-dbef-91c2-615d813b1083",
+      "tid": 17708,
+      "timezoneContext": "unknown"
+    }
+  ],
+  "identity": {
+    "creationTimeTicks": "134352391671482047",
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-20260930\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+    "pid": 21496,
+    "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+    "processId": "p:21496:134352391671482047",
+    "runtimeArchitecture": "x64"
+  },
+  "kind": "REAL_OS_CONTROLLED_FIXTURE",
+  "leaseHandle": 240,
+  "loss": {
+    "droppedKnown": 0,
+    "internalSuppressed": 0,
+    "lossUnknown": false,
+    "processId": "p:21496:134352391671482047"
+  },
+  "modelEventCount": 1,
+  "observerCycle": 0,
+  "realAttach": "ATTEMPTED",
+  "registrations": [
+    {
+      "address": "0x00007ffa3b441260",
+      "api": "GetTimeZoneInformation",
+      "apiCandidates": [
+        "GetTimeZoneInformation"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:0a37756ef9797f9fb7a668a15bdbfe121122ee7cfd924448f731f4dfe598a26f",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b3fd5c0",
+      "api": "GetDynamicTimeZoneInformation",
+      "apiCandidates": [
+        "GetDynamicTimeZoneInformation"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:2050d1caaa8ee6919c37cf6318f8911193b1781df17db5caac16f3dd4fd5397a",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b3ffd40",
+      "api": "GetTimeZoneInformationForYear",
+      "apiCandidates": [
+        "GetTimeZoneInformationForYear"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:18bd9ce4ae6e8e795f75493ca269cb8e7a1a44bbe151a3c5fe801b02e00a41bc",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b3fe6c0",
+      "api": "GetLocalTime",
+      "apiCandidates": [
+        "GetLocalTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:812f5e519893c887d2a9a548e34efeb06e377de3a9273dfe6290762577ee9201",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b3fd7f0",
+      "api": "SystemTimeToTzSpecificLocalTime",
+      "apiCandidates": [
+        "SystemTimeToTzSpecificLocalTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:f84ad98840bac351531e61fafe4127fd38ce7e868e93b8e415eb3252b746c067",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b3fcea0",
+      "api": "SystemTimeToTzSpecificLocalTimeEx",
+      "apiCandidates": [
+        "SystemTimeToTzSpecificLocalTimeEx"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:2d0ea7efc9f59d2780a02ef217e6cef13ef8702453b492c2a71001c7d63c9ba9",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b3fd2c0",
+      "api": "TzSpecificLocalTimeToSystemTime",
+      "apiCandidates": [
+        "TzSpecificLocalTimeToSystemTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:0aa305cb46d6b48be5bc12aa9c0e16f21cfd19240ee60650e21bfc072057c4e5",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b4eb100",
+      "api": "TzSpecificLocalTimeToSystemTimeEx",
+      "apiCandidates": [
+        "TzSpecificLocalTimeToSystemTimeEx"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:d55ac08fedf3eb2728a46b2a1f6cffea44630b7faf3775fb5b72200e191f399d",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3b43da60",
+      "api": "FileTimeToLocalFileTime",
+      "apiCandidates": [
+        "FileTimeToLocalFileTime"
+      ],
+      "apiModule": "kernel32.dll",
+      "bindingId": "tb:4739f9385f6079a11bf03ecf028b40ad55d173a8b542cdbba44c722a6ecdc3be",
+      "exportModule": "kernelbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "kernelbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af39520",
+      "api": "_localtime32",
+      "apiCandidates": [
+        "_localtime32"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:c8be82ae84623659c02ef079ca989c055aee0b8c06c5162ae8940f1f67f0821b",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af2d850",
+      "api": "_localtime32_s",
+      "apiCandidates": [
+        "_localtime32_s"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:33185456648fc0c50e320eda3675b8aadfe97268b2ae5031ceb1969bdd04e85e",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3aecce70",
+      "api": "_localtime64",
+      "apiCandidates": [
+        "_localtime64"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:b1eb9c2a31d9afabee2d46785df55792ec0ef958fe309bc6aaac953cee572824",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af20330",
+      "api": "_localtime64_s",
+      "apiCandidates": [
+        "_localtime64_s"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:11c81d010524f7fa08e43138e6c29e710422a599a54b4a167606414486f00ae9",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af2d290",
+      "api": "_mktime32",
+      "apiCandidates": [
+        "_mktime32"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:195f2e9019d8db8cdbcc001ee9e289f50387373c148548fd649a1d97a2cbb908",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af21770",
+      "api": "_mktime64",
+      "apiCandidates": [
+        "_mktime64"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:c8343d1912cf228bf0a1bf1b691dcf9e6d2cf1ab5933b23062461baa729d653f",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3aecfd90",
+      "api": "_tzset",
+      "apiCandidates": [
+        "_tzset"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:6cbbde67729c2795f9a07463c6b89b86d6d97add6c6554c93e40fe62377ae812",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3aea8360",
+      "api": "_get_timezone",
+      "apiCandidates": [
+        "_get_timezone"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:39c3c45a3f16514023954483a0052066e062c3186a14af22c8fc34241511ac6b",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af10450",
+      "api": "_get_daylight",
+      "apiCandidates": [
+        "_get_daylight"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:8544d5e0e285378bc21d0e59d078fbd3c00fb56c6026aca8d6faed7c1fa64f49",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    },
+    {
+      "address": "0x00007ffa3af104d0",
+      "api": "_get_dstbias",
+      "apiCandidates": [
+        "_get_dstbias"
+      ],
+      "apiModule": "ucrtbase.dll",
+      "bindingId": "tb:9853468d9ebba352fd1fcbf9caa977ccfd98271293d5b5dc5e227f03f985b2aa",
+      "exportModule": "ucrtbase.dll",
+      "exportModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "forwarderChain": [],
+      "generation": 0,
+      "implementationModule": "ucrtbase.dll",
+      "implementationModulePath": "C:\\Windows\\System32\\ucrtbase.dll",
+      "phase": "initial",
+      "processEvidenceId": "r:50c503a1e1f192a751a9a6b028e8b996d22124389c9a61e1b541faaf3374565f",
+      "processId": "p:21496:134352391671482047",
+      "resolution": "export_address"
+    }
+  ],
+  "resourceSamples": {
+    "hostPrivatePeakEstimate": 1585152,
+    "limitations": "Sampled while waiting on worker pipe; not an exact continuous peak",
+    "nominalIntervalMs": 5,
+    "samples": 234,
+    "unavailableSamples": 0,
+    "workerPrivatePeakEstimate": 5500928
+  },
+  "resourceStages": {
+    "afterDigest": {
+      "handles": 61,
+      "privateBytes": 2998272
+    },
+    "afterNonce": {
+      "handles": 62,
+      "privateBytes": 2998272
+    },
+    "afterObserver": {
+      "handles": 61,
+      "privateBytes": 1036288
+    },
+    "entry": {
+      "handles": 56,
+      "privateBytes": 864256
+    }
+  },
+  "sameLeaseAfterDetach": true,
+  "sameLeaseBeforeAttach": true,
+  "selectedEventCount": 1,
+  "sessionStatus": "complete",
+  "status": "PASS",
+  "targetAliveAfterDetach": true,
+  "workerExitCode": 0,
+  "workerSha256": "cc2c69ad1489503394dd6d71b359ed8fbc805f4270a9d03f1bc406c00e1a8210"
+}

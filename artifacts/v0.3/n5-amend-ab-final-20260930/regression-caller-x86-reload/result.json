@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "mode": "reload",
+  "kind": "REAL_OS_CONTROLLED_FIXTURE",
+  "gateSha256": "c375154287690fb6da4a2e52c945551e86472284016e24ea3731d1c49331087d",
+  "binaries": {
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-final-20260930\\host-03\\trace-bringup-host.exe": "c941c5bdc0f9b84f72eb400ef5e778ec15667578e6cd433ae8934131d3864cb4",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-final-20260930\\caller-smoke\\analyzer-trace-worker.exe": "04c7b584579be9179dd24c7f21b344054d3c0a1161c0c061dde240643fd0ce22",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x86\\Release\\trace_fixture.exe": "e1e16def77e12e8fe98ca794c4515dc8265302c8efbb2857341ab995840ff443"
+  },
+  "oracle": {
+    "command": "r",
+    "expected": [
+      {
+        "count": 1,
+        "generation": 0,
+        "module": "caller_a.dll",
+        "range": {
+          "base": "0x0000000074d40000",
+          "size": 24576
+        },
+        "tid": 21684
+      },
+      {
+        "count": 1,
+        "generation": 1,
+        "module": "caller_a.dll",
+        "range": {
+          "base": "0x0000000074d40000",
+          "size": 24576
+        },
+        "tid": 21684
+      }
+    ],
+    "kind": "matrix",
+    "pid": 15088,
+    "totalCalls": 2,
+    "year": 2026
+  },
+  "heartbeatBefore": {
+    "kind": "heartbeat",
+    "totalCalls": 0,
+    "value": 0
+  },
+  "heartbeatAfter": {
+    "kind": "heartbeat",
+    "totalCalls": 2,
+    "value": 79
+  },
+  "targetExitCode": 0,
+  "finalTargetExitCode": 0
+}
