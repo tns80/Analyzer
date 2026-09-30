@@ -3,6 +3,7 @@
 #include "runtime.h"
 #include "trace_model.h"
 #include "trace_aggregate.h"
+#include "trace_identity.h"
 #include <bcrypt.h>
 #include <psapi.h>
 #include <array>
@@ -210,21 +211,19 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
     try {
         result["resourceStages"]["entry"]=resources(GetCurrentProcess());
         check(std::filesystem::path(argv[2]).filename()==(probeMode?L"trace_lifecycle_fixture.exe":timezoneMode?L"trace_timezone_fixture.exe":L"trace_fixture.exe"), "owned fixture required");
-        ObserveOptions options; options.pid=static_cast<DWORD>(std::stoul(argv[1])); options.cycles=1; options.intervalMs=0;
+        ObserveOptions options; options.pid=static_cast<DWORD>(std::stoul(argv[1]));
         IdentityLeases leases;
         const auto observed=observeWithLeases(options,leases); save(evidence/"observer.json",observed.report);
-        const auto selected=std::find_if(leases.begin(),leases.end(),[&](const auto& l){return l.identity->pid==options.pid;});
-        check(selected!=leases.end(), "IDENTITY_UNVERIFIED");
-        const auto retained=selected->identity; const auto originalHandle=retained->handle.h;
+        const auto selected=currentTraceRoot(observed,leases);
+        const auto retained=selected.identity; const auto originalHandle=retained->handle.h;
         check(CompareStringOrdinal(retained->path.c_str(),-1,argv[2],-1,TRUE)==CSTR_EQUAL, "TARGET_IDENTITY_MISMATCH fixture path");
         check(retained->arch=="x64" || retained->arch=="x86", "ARCHITECTURE_UNSUPPORTED");
         verifyIdentityLease(*retained);
         result["resourceStages"]["afterObserver"]=resources(GetCurrentProcess());
-        TargetIdentity target{retained->id,retained->pid,std::to_string(retained->created),utf8(retained->path),
-            retained->arch=="x64"?Architecture::x64:Architecture::x86,selected->processEvidenceId};
+        const auto target=traceTargetFromObservation(observed.report,selected);
         Json targetJson{{"processId",target.processId},{"pid",target.pid},{"creationTimeTicks",target.creationTimeTicks},{"path",target.path},
             {"runtimeArchitecture",retained->arch},{"processEvidenceId",target.processEvidenceId}};
-        result["identity"]=targetJson; result["observerCycle"]=selected->cycle;
+        result["identity"]=targetJson; result["observerCycle"]=selected.cycle;
         result["leaseHandle"]=reinterpret_cast<std::uintptr_t>(originalHandle);
         if(observationOnly) {
             result["kind"]="REAL_OS_OBSERVER_ONLY_CONTROL";result["status"]="PASS";result["resources"]=resources(GetCurrentProcess());

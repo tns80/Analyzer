@@ -1,0 +1,589 @@
+适用于 .NET Framework MSBuild 版本 17.14.60+43b635718
+
+  trace_interface_types.vcxproj -> C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\build\v0.3-n5-20260930\analyzer\Release\trace_interface_types.exe
+  runtime.cpp
+  runtime.cpp
+  trace_identity.cpp
+  trace_identity.cpp
+  正在生成代码...
+  正在生成代码...
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71): error C7692: "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void> &) noexcept const": 重写的候选函数已从重载解析中排除，因为同一作用域中声明了相应的 operator!= [C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\build\v0.3-n5-20260930\analyzer\analyzer_test_core.vcxproj]
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71): error C7692: "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void> &) noexcept const": 重写的候选函数已从重载解析中排除，因为同一作用域中声明了相应的 operator!= [C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\build\v0.3-n5-20260930\analyzer\analyzer_core.vcxproj]
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\guiddef.h(192,15):
+      可能是“bool operator ==(const GUID &,const GUID &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool operator ==(const GUID &,const GUID &)”: 无法将参数 1 从“const std::string”转换为“const GUID &”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+              原因如下: 无法从“const std::string”转换为“const GUID”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1650,39):
+      或    “bool std::operator ==(std::monostate,std::monostate) noexcept”[使用参数相关的查找找到]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(std::monostate,std::monostate) noexcept”: 无法将参数 1 从“const std::string”转换为“std::monostate”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\third_party\nlohmann\json.hpp(23724,10):
+      或 "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void> &) noexcept const" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void> &) noexcept const": 重写的候选函数已从重载解析中排除，因为同一作用域中声明了相应的 operator!=
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\guiddef.h(192,15):
+      或 "bool operator ==(const GUID &,const GUID &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool operator ==(const GUID &,const GUID &)”: 无法将参数 1 从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”转换为“const GUID &”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,95):
+              原因如下: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”转换为“const GUID”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,95):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1650,39):
+      或 "bool std::operator ==(std::monostate,std::monostate) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(std::monostate,std::monostate) noexcept”: 无法将参数 1 从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”转换为“std::monostate”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,95):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\third_party\nlohmann\json.hpp(23741,10):
+      或 "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(ScalarType) noexcept const" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          未满足关联约束
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\third_party\nlohmann\json.hpp(23740,14):
+              未满足约束
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\utility(503,27):
+      或    “bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)”: 无法从“const std::string”推导出“const std::pair<_Ty1,_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(1896,30):
+      或    “bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::reverse_iterator<_BidIt> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(4458,30):
+      或    “bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::move_iterator<_Iter> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\tuple(844,27):
+      或    “bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)”: 无法从“const std::string”推导出“const std::tuple<_Types...> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xmemory(1050,30):
+      或    “bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept”: 无法从“const std::string”推导出“const std::allocator<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\list(1890,17):
+      或    “bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)”: 无法从“const std::string”推导出“const std::list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\vector(2266,30):
+      或    “bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)”: 无法从“const std::string”推导出“const std::vector<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(536,17):
+      或    “bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const std::string”推导出“const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(908,17):
+      或    “bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const std::string”推导出“const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\functional(1284,17):
+      或    “bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept”: 无法从“const std::string”推导出“const std::function<_Fty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(304,17):
+      或    “bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept”: 无法从“const std::string”推导出“const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(486,17):
+      或    “bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)”: 无法从“const std::string”推导出“const std::istreambuf_iterator<_Elem,_Traits> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1880,17):
+      或    “bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept”: 无法从“const std::string”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1917,17):
+      或    “bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept”: 无法从“const std::string”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3666,30):
+      或    “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)”: 无法从“const std::string”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3712,30):
+      或    “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept”: 无法从“const std::string”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\__msvc_string_view.hpp(1823,27):
+      或    “bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept”: 无法从“const std::string”推导出“const std::basic_string_view<_Elem,_Traits>”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3257,30):
+      或    “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string<_Elem,_Traits,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3263,30):
+      或    “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const _Elem *const ”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\array(777,30):
+      或    “bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)”: 无法从“const std::string”推导出“const std::array<_Ty,_Size> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\forward_list(1589,17):
+      或    “bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)”: 无法从“const std::string”推导出“const std::forward_list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(400,17):
+      或    “bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const std::string”推导出“const std::map<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(631,17):
+      或    “bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const std::string”推导出“const std::multimap<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1032,23):
+      或    “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)”: 无法从“const std::string”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1042,23):
+      或    “std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1052,23):
+      或    “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)”: 无法从“const std::string”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(647,27):
+      或    “bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(763,27):
+      或    “bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept”: 无法从“const std::string”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(852,27):
+      或    “bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(861,27):
+      或    “bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1300,27):
+      或    “bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::variant<_Types...> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\utility(503,27):
+      或 "bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::pair<_Ty1,_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(1896,30):
+      或 "bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::reverse_iterator<_BidIt> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(4458,30):
+      或 "bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::move_iterator<_Iter> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\tuple(844,27):
+      或 "bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::tuple<_Types...> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xmemory(1050,30):
+      或 "bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::allocator<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\list(1890,17):
+      或 "bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\vector(2266,30):
+      或 "bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::vector<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(536,17):
+      或 "bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(908,17):
+      或 "bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\functional(1284,17):
+      或 "bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::function<_Fty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(304,17):
+      或 "bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(486,17):
+      或 "bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::istreambuf_iterator<_Elem,_Traits> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1880,17):
+      或 "bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1917,17):
+      或 "bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3666,30):
+      或 "bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3712,30):
+      或 "bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\__msvc_string_view.hpp(1823,27):
+      或 "bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string_view<_Elem,_Traits>”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3257,30):
+      或 "bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string<_Elem,_Traits,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3263,30):
+      或 "bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string<_Elem,_Traits,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\array(777,30):
+      或 "bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::array<_Ty,_Size> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\forward_list(1589,17):
+      或 "bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::forward_list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(400,17):
+      或 "bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::map<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(631,17):
+      或 "bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::multimap<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1032,23):
+      或 "std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1042,23):
+      或 "std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)”: 无法从“const std::string”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1052,23):
+      或 "std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(647,27):
+      或 "bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(763,27):
+      或 "bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(852,27):
+      或 "bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(861,27):
+      或 "bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::optional<_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1300,27):
+      或 "bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::variant<_Types...> &”的 模板 参数
+      C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+      尝试匹配参数列表“(const std::string, const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>)”时
+  
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\guiddef.h(192,15):
+      可能是“bool operator ==(const GUID &,const GUID &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool operator ==(const GUID &,const GUID &)”: 无法将参数 1 从“const std::string”转换为“const GUID &”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+              原因如下: 无法从“const std::string”转换为“const GUID”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1650,39):
+      或    “bool std::operator ==(std::monostate,std::monostate) noexcept”[使用参数相关的查找找到]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(std::monostate,std::monostate) noexcept”: 无法将参数 1 从“const std::string”转换为“std::monostate”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\third_party\nlohmann\json.hpp(23724,10):
+      或 "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void> &) noexcept const" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void> &) noexcept const": 重写的候选函数已从重载解析中排除，因为同一作用域中声明了相应的 operator!=
+      C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared\guiddef.h(192,15):
+      或 "bool operator ==(const GUID &,const GUID &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool operator ==(const GUID &,const GUID &)”: 无法将参数 1 从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”转换为“const GUID &”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,95):
+              原因如下: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”转换为“const GUID”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,95):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1650,39):
+      或 "bool std::operator ==(std::monostate,std::monostate) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(std::monostate,std::monostate) noexcept”: 无法将参数 1 从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”转换为“std::monostate”
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,95):
+              没有可用于执行该转换的用户定义的转换运算符，或者无法调用该运算符
+      C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\third_party\nlohmann\json.hpp(23741,10):
+      或 "bool nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>::operator ==(ScalarType) noexcept const" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          未满足关联约束
+              C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\third_party\nlohmann\json.hpp(23740,14):
+              未满足约束
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\utility(503,27):
+      或    “bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)”: 无法从“const std::string”推导出“const std::pair<_Ty1,_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(1896,30):
+      或    “bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::reverse_iterator<_BidIt> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(4458,30):
+      或    “bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::move_iterator<_Iter> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\tuple(844,27):
+      或    “bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)”: 无法从“const std::string”推导出“const std::tuple<_Types...> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xmemory(1050,30):
+      或    “bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept”: 无法从“const std::string”推导出“const std::allocator<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\list(1890,17):
+      或    “bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)”: 无法从“const std::string”推导出“const std::list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\vector(2266,30):
+      或    “bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)”: 无法从“const std::string”推导出“const std::vector<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(536,17):
+      或    “bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const std::string”推导出“const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(908,17):
+      或    “bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const std::string”推导出“const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\functional(1284,17):
+      或    “bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept”: 无法从“const std::string”推导出“const std::function<_Fty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(304,17):
+      或    “bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept”: 无法从“const std::string”推导出“const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(486,17):
+      或    “bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)”: 无法从“const std::string”推导出“const std::istreambuf_iterator<_Elem,_Traits> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1880,17):
+      或    “bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept”: 无法从“const std::string”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1917,17):
+      或    “bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept”: 无法从“const std::string”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3666,30):
+      或    “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)”: 无法从“const std::string”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3712,30):
+      或    “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept”: 无法从“const std::string”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\__msvc_string_view.hpp(1823,27):
+      或    “bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept”: 无法从“const std::string”推导出“const std::basic_string_view<_Elem,_Traits>”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3257,30):
+      或    “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string<_Elem,_Traits,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3263,30):
+      或    “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const _Elem *const ”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\array(777,30):
+      或    “bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)”: 无法从“const std::string”推导出“const std::array<_Ty,_Size> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\forward_list(1589,17):
+      或    “bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)”: 无法从“const std::string”推导出“const std::forward_list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(400,17):
+      或    “bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const std::string”推导出“const std::map<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(631,17):
+      或    “bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const std::string”推导出“const std::multimap<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1032,23):
+      或    “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)”: 无法从“const std::string”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1042,23):
+      或    “std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1052,23):
+      或    “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)”: 无法从“const std::string”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(647,27):
+      或    “bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(763,27):
+      或    “bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept”: 无法从“const std::string”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(852,27):
+      或    “bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(861,27):
+      或    “bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1300,27):
+      或    “bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)”
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::variant<_Types...> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\utility(503,27):
+      或 "bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::pair<_Ty1,_Ty2> &,const std::pair<_Uty1,_Uty2> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::pair<_Ty1,_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(1896,30):
+      或 "bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::reverse_iterator<_BidIt> &,const std::reverse_iterator<_BidIt2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::reverse_iterator<_BidIt> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xutility(4458,30):
+      或 "bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::move_iterator<_Iter> &,const std::move_iterator<_Iter2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::move_iterator<_Iter> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\tuple(844,27):
+      或 "bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::tuple<_Types...> &,const std::tuple<_Types...> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::tuple<_Types...> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xmemory(1050,30):
+      或 "bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::allocator<_Ty> &,const std::allocator<_Other> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::allocator<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\list(1890,17):
+      或 "bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::list<_Ty,_Alloc> &,const std::list<_Ty,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\vector(2266,30):
+      或 "bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::vector<_Ty,_Alloc> &,const std::vector<_Ty,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::vector<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(536,17):
+      或 "bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unordered_map<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\unordered_map(908,17):
+      或 "bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &,const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unordered_multimap<_Kty,_Ty,_Hasher,_Keyeq,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\functional(1284,17):
+      或 "bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::function<_Fty> &,std::nullptr_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::function<_Fty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(304,17):
+      或 "bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &,const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::istream_iterator<_Ty,_Elem,_Traits,_Diff> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\iterator(486,17):
+      或 "bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::istreambuf_iterator<_Elem,_Traits> &,const std::istreambuf_iterator<_Elem,_Traits> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::istreambuf_iterator<_Elem,_Traits> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1880,17):
+      或 "bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,const std::shared_ptr<_Ty0> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(1917,17):
+      或 "bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::shared_ptr<_Ty> &,std::nullptr_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::shared_ptr<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3666,30):
+      或 "bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,const std::unique_ptr<_Ty2,_Dx2> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\memory(3712,30):
+      或 "bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::unique_ptr<_Ty,_Dx> &,std::nullptr_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::unique_ptr<_Ty,_Dx> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\__msvc_string_view.hpp(1823,27):
+      或 "bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string_view<_Elem,_Traits>,const type_identity<std::basic_string_view<_Elem,_Traits>>::type) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string_view<_Elem,_Traits>”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3257,30):
+      或 "bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const std::basic_string<_Elem,_Traits,_Alloc> &) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string<_Elem,_Traits,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\xstring(3263,30):
+      或 "bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::basic_string<_Elem,_Traits,_Alloc> &,const _Elem *const ) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::basic_string<_Elem,_Traits,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\array(777,30):
+      或 "bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::array<_Ty,_Size> &,const std::array<_Ty,_Size> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::array<_Ty,_Size> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\forward_list(1589,17):
+      或 "bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::forward_list<_Ty,_Alloc> &,const std::forward_list<_Ty,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::forward_list<_Ty,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(400,17):
+      或 "bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::map<_Kty,_Ty,_Pr,_Alloc> &,const std::map<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::map<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\map(631,17):
+      或 "bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::multimap<_Kty,_Ty,_Pr,_Alloc> &,const std::multimap<_Kty,_Ty,_Pr,_Alloc> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::multimap<_Kty,_Ty,_Pr,_Alloc> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1032,23):
+      或 "std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const valarray<_Ty>::value_type &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1042,23):
+      或 "std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const valarray<_Ty>::value_type &,const std::valarray<_Ty> &)”: 无法从“const std::string”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\valarray(1052,23):
+      或 "std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “std::_Boolarray std::operator ==(const std::valarray<_Ty> &,const std::valarray<_Ty> &)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::valarray<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(647,27):
+      或 "bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(763,27):
+      或 "bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,std::nullopt_t) noexcept”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(852,27):
+      或 "bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::optional<_Ty> &,const _Ty2 &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::optional<_Ty> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\optional(861,27):
+      或 "bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const _Ty1 &,const std::optional<_Ty2> &) noexcept(<expr>)”: 无法从“const std::string”推导出“const std::optional<_Ty2> &”的 模板 参数
+      C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207\include\variant(1300,27):
+      或 "bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)" [综合表达式 "y == x"]
+          C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+          “bool std::operator ==(const std::variant<_Types...> &,const std::variant<_Types...> &) noexcept(<expr>)”: 无法从“const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>”推导出“const std::variant<_Types...> &”的 模板 参数
+      C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\src\trace_identity.cpp(60,71):
+      尝试匹配参数列表“(const std::string, const nlohmann::json_abi_v3_12_0::basic_json<std::map,std::vector,std::string,bool,int64_t,uint64_t,double,std::allocator,nlohmann::json_abi_v3_12_0::adl_serializer,std::vector<uint8_t,std::allocator<uint8_t>>,void>)”时
+  

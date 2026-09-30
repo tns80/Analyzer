@@ -229,6 +229,11 @@ void verifyIdentityLease(const ProcessIdentityLease& lease){
  if(ticks(created)!=lease.created||!samePath(path,lease.path)||GetProcessId(lease.handle.h)!=lease.pid||lease.id!="p:"+std::to_string(lease.pid)+":"+std::to_string(lease.created))
   throw Error(7,"TARGET_IDENTITY_MISMATCH","runtimeObservation","Retained process identity changed");
  if(lease.arch!="x64"&&lease.arch!="x86")throw Error(7,"ARCHITECTURE_UNSUPPORTED","runtimeObservation","Trace requires verified x64 or x86 architecture");
+ USHORT process=0,native=0;
+ if(!IsWow64Process2(lease.handle.h,&process,&native))throw Error(7,"IDENTITY_UNVERIFIED","runtimeObservation","Cannot recheck retained architecture",GetLastError());
+ const auto machine=process==IMAGE_FILE_MACHINE_UNKNOWN?native:process;
+ const std::string actual=machine==IMAGE_FILE_MACHINE_I386?"x86":machine==IMAGE_FILE_MACHINE_AMD64?"x64":"unsupported";
+ if(actual!=lease.arch)throw Error(7,"TARGET_IDENTITY_MISMATCH","runtimeObservation","Retained architecture differs from current process");
 }
 }
 

@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "kind": "REAL_OS_CONTROLLED_FIXTURE",
+  "startedAt": "2026-09-30T21:02:40+0800",
+  "host": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n6-identity-20260930\\host\\trace-bringup-host.exe",
+    "sha256": "410f712f76847136c5056483292440c037de5a8450db03448d9fa554b59f6c93"
+  },
+  "worker": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-amend-ab-final-20260930\\caller-smoke\\analyzer-trace-worker.exe",
+    "sha256": "04c7b584579be9179dd24c7f21b344054d3c0a1161c0c061dde240643fd0ce22"
+  },
+  "fixture": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\trace_fixture.exe",
+    "sha256": "de05713598bba086d12ab3c03d518488e5a1ccfce3f14ae261f57ef12764bd21"
+  },
+  "gateSha256": "61e69904c9683fdda694f640a8edd8331dd8fb025aa86d8aae6436d92908e055",
+  "ready": {
+    "architecture": "x64",
+    "callerModules": {
+      "caller_a.dll": {
+        "base": "0x00007ffa1b780000",
+        "size": 28672
+      },
+      "caller_b.dll": {
+        "base": "0x00007ffa1b440000",
+        "size": 28672
+      },
+      "trace_caller.dll": {
+        "base": "0x00007ffa1c170000",
+        "size": 28672
+      },
+      "trace_fixture.exe": {
+        "base": "0x00007ff77f1b0000",
+        "size": 106496
+      }
+    },
+    "creationTimeTicks": "134352469610047650",
+    "kind": "ready",
+    "oracle": "owned-source GetLocalTime once per GO",
+    "parentPid": 21404,
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\trace_fixture.exe",
+    "pid": 24032
+  },
+  "oracle": {
+    "api": "GetLocalTime",
+    "day": 30,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 9,
+    "pid": 24032,
+    "tid": 200,
+    "totalCalls": 1,
+    "year": 2026
+  },
+  "callerRvaOracle": {
+    "module": "trace_fixture.exe",
+    "base": "0x00007ff77f1b0000",
+    "size": 106496,
+    "returnAddress": "0x00007ff77f1ba841",
+    "rva": "0x000000000000a841",
+    "status": "PASS"
+  },
+  "heartbeatBefore": {
+    "kind": "heartbeat",
+    "totalCalls": 0,
+    "value": 0
+  },
+  "heartbeatAfter": {
+    "kind": "heartbeat",
+    "totalCalls": 1,
+    "value": 87
+  },
+  "postDetachCall": {
+    "api": "GetLocalTime",
+    "day": 30,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 9,
+    "pid": 24032,
+    "tid": 200,
+    "totalCalls": 2,
+    "year": 2026
+  },
+  "targetExitCode": 0,
+  "finalTargetExitCode": 0
+}
