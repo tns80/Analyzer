@@ -116,7 +116,9 @@ struct BindingRegistered { std::string processId; BindingRegistration binding; }
 struct Coverage {
     std::string processId, bindingId;
     std::uint64_t generation = 0;
-    CoverageWindow window;
+    // No window exists when a registered binding is unavailable or hook install
+    // failed. The public ApiBinding then has windows=[], never invented times.
+    std::optional<CoverageWindow> window;
     BindingStatus status = BindingStatus::partial;
     std::vector<FailureCode> reasonCodes;
 };

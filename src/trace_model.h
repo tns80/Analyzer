@@ -12,6 +12,7 @@ struct BindingState {
     BindingRegistration registration;
     std::vector<CoverageWindow> windows;
     BindingStatus status = BindingStatus::unavailable;
+    std::vector<FailureCode> reasonCodes;
     bool recording = false, terminal = false;
 };
 // Pure host-side normalized consumer. It never opens a process or invokes a backend.

@@ -256,10 +256,10 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                 accepted(model.startRecording({target.processId}));worker.send("start",{{"phase","record"}});
             } else if (opcode=="coverage") {
                 Coverage coverage;coverage.processId=body.at("processId");coverage.bindingId=body.at("bindingId");coverage.generation=body.at("generation");
-                coverage.window={body.at("activeFrom").get<std::string>(),opt(body.at("activeUntil")),opt(body.at("sequenceFirst")),opt(body.at("sequenceLast")),body.at("complete").get<bool>()};
+                coverage.window=CoverageWindow{body.at("activeFrom").get<std::string>(),opt(body.at("activeUntil")),opt(body.at("sequenceFirst")),opt(body.at("sequenceLast")),body.at("complete").get<bool>()};
                 coverage.status=BindingStatus::active_window;
                 accepted(model.accept(coverage,received));worker.ack();
-                if (!coverage.window.activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;
+                if (!coverage.window->activeUntil) std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;
                 else result["closedCoverage"]=body;
             } else if (opcode=="eventBatch") {
                 EventBatch batch{body.at("processId").get<std::string>(),frame.at("batchSequence").get<std::uint64_t>(),{}};

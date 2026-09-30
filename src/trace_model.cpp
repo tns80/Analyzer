@@ -63,6 +63,9 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
         b.processEvidenceId!=target->second.identity.processEvidenceId || b.bindingId!=bindingId(request_.sessionId,b))
         return reject("Binding identity is not registered to this attempted target",b.processId,b.bindingId);
     if ((b.api && (b.apiCandidates.size()!=1 || b.apiCandidates.front()!=*b.api)) || (!b.api && b.apiCandidates.size()<2) ||
+        !std::is_sorted(b.apiCandidates.begin(),b.apiCandidates.end()) ||
+        std::adjacent_find(b.apiCandidates.begin(),b.apiCandidates.end())!=b.apiCandidates.end() ||
+        std::any_of(b.apiCandidates.begin(),b.apiCandidates.end(),[](const auto& name){return name.empty();}) ||
         (b.address && !address(b.address)) || (b.resolution!=Resolution::unresolved && !b.address))
         return reject("Invalid binding resolution",b.processId,b.bindingId);
     if (b.resolution!=Resolution::unresolved && b.resolution!=Resolution::export_address &&
@@ -141,25 +144,45 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 auto& state=b->second;
                 if (n.status!=BindingStatus::active_window && n.status!=BindingStatus::partial && n.status!=BindingStatus::unavailable && n.status!=BindingStatus::failed)
                     return reject("Unknown binding status",n.processId,n.bindingId);
-                if (!t.acknowledged || t.stopped || state.terminal || state.registration.resolution==Resolution::unresolved || n.window.activeFrom.empty())
+                if (!t.acknowledged || t.stopped || state.terminal)
                     return reject("Coverage outside active generation",n.processId,n.bindingId);
+                if (!n.window) {
+                    if (state.recording || (n.status!=BindingStatus::unavailable && n.status!=BindingStatus::failed))
+                        return reject("No-window coverage cannot close or claim recording",n.processId,n.bindingId);
+                    state.status=n.status;state.terminal=true;state.reasonCodes=n.reasonCodes;
+                    // UCRT absent from the target is outside applicable dynamic-export
+                    // coverage. A present module's hook failure remains a real failure.
+                    const bool absentCrt=n.status==BindingStatus::unavailable &&
+                        state.registration.resolution==Resolution::unresolved &&
+                        state.registration.apiModule=="ucrtbase.dll" && !state.registration.exportModulePath;
+                    if (!absentCrt) {
+                        incomplete_=true;
+                        if(n.reasonCodes.empty())mark(n.processId,n.status==BindingStatus::failed?FailureCode::hook_install_failed:FailureCode::api_unavailable);
+                        for(auto reason:n.reasonCodes)mark(n.processId,reason);
+                    }
+                    return {};
+                }
+                const auto& window=*n.window;
+                if (state.registration.resolution==Resolution::unresolved || window.activeFrom.empty())
+                    return reject("Unresolved or empty recording window",n.processId,n.bindingId);
                 if (!state.recording) {
-                    if (lifecycle_!=Lifecycle::recording || n.window.activeUntil || n.window.complete || n.window.sequenceFirst || n.window.sequenceLast)
+                    if (lifecycle_!=Lifecycle::recording || window.activeUntil || window.complete || window.sequenceFirst || window.sequenceLast)
                         return reject("Invalid coverage opening",n.processId,n.bindingId);
-                    state.windows.push_back(n.window); state.recording=true; t.recorded=true;
+                    state.windows.push_back(window); state.recording=true; t.recorded=true;
                 } else {
-                    if (!n.window.activeUntil || n.window.activeFrom!=state.windows.back().activeFrom)
+                    if (!window.activeUntil || window.activeFrom!=state.windows.back().activeFrom)
                         return reject("Invalid coverage closing",n.processId,n.bindingId);
                     std::optional<std::string> first,last;
                     for (const auto& e:events_) if (e.entry.bindingId==n.bindingId) { if (!first) first=e.entry.sequence; last=e.entry.sequence; }
-                    if (first!=n.window.sequenceFirst || last!=n.window.sequenceLast) return reject("Coverage sequence range mismatch",n.processId,n.bindingId);
-                    state.windows.back()=n.window; state.recording=false; state.terminal=true;
-                    if (!n.window.complete || n.status!=BindingStatus::active_window) {
+                    if (first!=window.sequenceFirst || last!=window.sequenceLast) return reject("Coverage sequence range mismatch",n.processId,n.bindingId);
+                    state.windows.back()=window; state.recording=false; state.terminal=true;
+                    if (!window.complete || n.status!=BindingStatus::active_window) {
                         incomplete_=true;
                         if (n.reasonCodes.empty()) mark(n.processId,FailureCode::api_unavailable);
                     }
                 }
                 state.status=n.status;
+                state.reasonCodes=n.reasonCodes;
                 for (auto reason:n.reasonCodes) mark(n.processId,reason);
                 return {};
             } else if constexpr (std::is_same_v<T,EventBatch>) {

@@ -32,14 +32,14 @@ EventEntry event(const BindingRegistration& b=binding(),unsigned sequence=1) {
     e.provenance={descriptorId(d),d.agentBuildHash,specVersion,i.processEvidenceId,b.bindingId};return e;
 }
 SessionModel model() {auto r=request();return {r,r.targets,FakeBackend{}.describe()};}
-Coverage opened(const BindingRegistration& b=binding()) { return {b.processId,b.bindingId,b.generation,{"2026-09-28T00:00:00.000Z",{},{},{},false},BindingStatus::active_window,{}}; }
+Coverage opened(const BindingRegistration& b=binding()) { return {b.processId,b.bindingId,b.generation,CoverageWindow{"2026-09-28T00:00:00.000Z",{},{},{},false},BindingStatus::active_window,{}}; }
 void prepare(SessionModel& m,const std::vector<BindingRegistration>& bindings={binding()}) {
     REQUIRE_FALSE(m.accept(AttachAttemptStarted{identity().processId},"host0"));
     REQUIRE_FALSE(m.accept(Ready{identity().processId,true,bindings},"host1"));
     REQUIRE_FALSE(m.startRecording({identity().processId}));
 }
 void closeWindow(SessionModel& m,const BindingRegistration& b,std::optional<std::string> first={},std::optional<std::string> last={}) {
-    auto c=opened(b);c.window.activeUntil="2026-09-28T00:00:01.000Z";c.window.complete=true;c.window.sequenceFirst=first;c.window.sequenceLast=last;
+    auto c=opened(b);c.window->activeUntil="2026-09-28T00:00:01.000Z";c.window->complete=true;c.window->sequenceFirst=first;c.window->sequenceLast=last;
     REQUIRE_FALSE(m.accept(c,"host-close"));
 }
 }
@@ -110,6 +110,38 @@ TEST_CASE("TR-004 TEST_SEAM bounded interface start poll stop close cancel") {
     CHECK(backend.stopCalls==1);CHECK(backend.closeCalls==1);
     auto newer=std::get<SessionHandle>(backend.start(r));CHECK(newer!=h);CHECK(backend.close(h,0).status==CleanupStatus::unconfirmed);
     CHECK(backend.poll(newer,1,0).empty());CHECK(backend.close(newer,0).status==CleanupStatus::complete);
+}
+TEST_CASE("TR-010 TR-034 missing UCRT has no fabricated window and later registration is separate") {
+    auto missing=binding(0,"_localtime64");missing.apiModule="ucrtbase.dll";missing.exportModule="ucrtbase.dll";
+    missing.exportModulePath.reset();missing.implementationModule.reset();missing.implementationModulePath.reset();
+    missing.address.reset();missing.resolution=Resolution::unresolved;missing.bindingId=bindingId(request().sessionId,missing);
+    auto m=model();prepare(m,{binding(),missing});REQUIRE_FALSE(m.accept(opened(),"open"));
+    REQUIRE_FALSE(m.accept(Coverage{missing.processId,missing.bindingId,0,{},BindingStatus::unavailable,{FailureCode::api_unavailable}},"missing"));
+    CHECK(m.bindings().at(missing.bindingId).windows.empty());CHECK(m.status()==SessionStatus::complete);
+    auto late=missing;late.exportModulePath="C:\\Windows\\System32\\ucrtbase.dll";late.implementationModule="ucrtbase.dll";
+    late.implementationModulePath=late.exportModulePath;late.address="0x0000000020000030";late.resolution=Resolution::export_address;
+    late.bindingId=bindingId(request().sessionId,late);
+    REQUIRE_FALSE(m.accept(BindingRegistered{late.processId,late},"late registration"));
+    REQUIRE_FALSE(m.accept(opened(late),"late window"));auto e=event(late);e.timezoneContext=TimezoneContext::unknown;
+    REQUIRE_FALSE(m.accept(EventBatch{e.processId,1,{e}},"event"));
+    closeWindow(m,binding());auto closed=opened(late);closed.window->activeUntil="end";closed.window->complete=true;
+    closed.window->sequenceFirst="1";closed.window->sequenceLast="1";closed.status=BindingStatus::partial;
+    closed.reasonCodes={FailureCode::api_unavailable};REQUIRE_FALSE(m.accept(closed,"closed"));m.finish(CleanupStatus::complete);
+    CHECK(m.bindings().size()==3);CHECK(m.status()==SessionStatus::partial);CHECK(aggregateTrace(m).size()==1);
+}
+TEST_CASE("TR-034 no-window failure cannot silently erase a live window") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"open"));
+    CHECK(m.accept(Coverage{identity().processId,binding().bindingId,0,{},BindingStatus::unavailable,{}},"invalid").has_value());
+    CHECK(m.bindings().at(binding().bindingId).recording);
+}
+TEST_CASE("TR-013 normalized alias candidates must be unique and sorted") {
+    auto m=model();auto b=binding();b.api.reset();
+    SUBCASE("unsorted"){b.apiCandidates={"z","a"};}
+    SUBCASE("duplicate"){b.apiCandidates={"a","a"};}
+    SUBCASE("empty"){b.apiCandidates={"","a"};}
+    b.bindingId=bindingId(request().sessionId,b);
+    REQUIRE_FALSE(m.accept(AttachAttemptStarted{b.processId},"attempt"));
+    CHECK(m.accept(Ready{b.processId,true,{b}},"ready").has_value());CHECK(m.bindings().empty());
 }
 TEST_CASE("TR-004 request rejects malformed identities profiles budgets and scope") {
     auto r=request();CHECK_FALSE(validateRequest(r));

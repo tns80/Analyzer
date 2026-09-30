@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(AnalyzerProfileFixture LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+add_executable(trace_fixture ../trace_profile_fixture.cpp)
+target_include_directories(trace_fixture PRIVATE ../../third_party)
+target_compile_definitions(trace_fixture PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
+target_compile_options(trace_fixture PRIVATE /W4 /utf-8 /permissive-)

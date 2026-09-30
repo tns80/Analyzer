@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "inputs": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\trace_profile_fixture.cpp",
+      "sha256": "d26a7d4f9a2d90ffe7f4602bd1613602863b2acccf341d8345f82e0e642b8bb0"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\profile-fixture-project\\CMakeLists.txt",
+      "sha256": "35a2ce7efa0815d158ce125eb4829bd5713f658ea4deb6f98071a95d708eb3cc"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\BuildTraceProfileFixtures.py",
+      "sha256": "bcea24fc80df739c3882b4a9e1f0651c29531ede3c5f947fc0a0b299883c8d56"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\timezoneapi.h",
+      "sha256": "621c0252a8a831813592c4a95e183a2e7ae55efbbd7b8ad886af7d8871fc4d50"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt\\time.h",
+      "sha256": "b775fe03a3288dfcd68a72caad43e8198283164eae94b665fdd3375a3baea44c"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\third_party\\frida-policy\\build-toolchain.json",
+      "sha256": "3cde69a0090b2aae3d5898d83925cc9e40fa4ae1062ece1a835dece256e00d02"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+      "sha256": "ab8247ca4554871e5d75c0ee118ee8663727bd6fdf37ad76b17e9cc8d5f286a8"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x64\\CMakeCache.txt",
+      "sha256": "44c629d60550a88283ed98d8ed9034c08e99d4a9490ce4632998bd8fa15a3b34"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x86\\CMakeCache.txt",
+      "sha256": "6511e8aa9a46d13e01e749c78998b8bfceba1524c7d0b8d43f13a5b9bea6a12b"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "-S",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\profile-fixture-project",
+        "-B",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x64",
+        "-G",
+        "Visual Studio 17 2022",
+        "-A",
+        "x64",
+        "-T",
+        "version=14.44.35207",
+        "-DCMAKE_SYSTEM_VERSION=10.0.26100.0"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "--build",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x64",
+        "--config",
+        "Release"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "-S",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tests\\profile-fixture-project",
+        "-B",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x86",
+        "-G",
+        "Visual Studio 17 2022",
+        "-A",
+        "Win32",
+        "-T",
+        "version=14.44.35207",
+        "-DCMAKE_SYSTEM_VERSION=10.0.26100.0"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "--build",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x86",
+        "--config",
+        "Release"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x64\\Release\\trace_fixture.exe",
+      "sha256": "334e4c30301fce3ec7037a27383a9e9e9cddf181f0188e6866be85fb68277bd5"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-B\\build\\v0.3-n5-profile-20260930\\x86\\Release\\trace_fixture.exe",
+      "sha256": "0a55e1d92fdd83a3f0afb544b7acae440f3f208ca6b1e50d09740879448c6dec"
+    }
+  ]
+}
