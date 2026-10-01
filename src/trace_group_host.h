@@ -4,6 +4,7 @@
 #include "trace_selection.h"
 #include "trace_worker_client.h"
 #include "trace_aggregate.h"
+#include "trace_initial_barrier.h"
 #include <memory>
 
 namespace analyzer::trace {
@@ -31,7 +32,7 @@ public:
         model_=std::make_unique<SessionModel>(request_,frozen_.candidates,descriptor_);worker_->ack();
         worker_->idle=[this] {
             if(!stopping_ && WaitForSingleObject(held_.at(request_.rootProcessId)->handle.h,0)==WAIT_OBJECT_0)stop(StopReason::parent_exit);
-            if(!stopping_ && workerclient::durationElapsed(recorded_,workerclient::Clock::now(),started_,request_.limits.durationMs))stop(StopReason::duration_elapsed);
+            if(!stopping_ && worker_->deadlines.durationDue(workerclient::Clock::now(),request_.limits.durationMs))stop(StopReason::duration_elapsed);
 #ifdef ANALYZER_TESTING
             if(!stopping_ && hooks.stopRequested && hooks.stopRequested())stop(StopReason::duration_elapsed);
 #endif
@@ -53,10 +54,10 @@ public:
     void record() {
         if(closed_ || ready_.empty())return;
         workerclient::accepted(model_->startRecording({ready_.begin(),ready_.end()}));
-        recorded_=true;started_=workerclient::Clock::now();worker_->send("start",{{"phase","record"}});
+        recorded_=true;worker_->send("start",{{"phase","record"}});
     }
     void stop(StopReason reason) {
-        if(stopping_ || closed_)return;stopping_=true;model_->requestStop(reason);worker_->send("stop");
+        if(stopping_ || closed_)return;stopping_=true;worker_->deadlines.stopRequested(workerclient::Clock::now());model_->requestStop(reason);worker_->send("stop");
     }
     void run(){while(!closed_)step();}
     void step() {
@@ -92,21 +93,21 @@ public:
             }
             try{verifyIdentityLease(*held_.at(id));}
             catch(const Error& e){rejectPreflight(id,e,true);worker_->ack({{"bindings",Json::array()},{"skipReason",skipCode(id,e)}});if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}return;}
-            std::vector<BindingRegistration> registrations;Json acknowledgments=Json::array();
+            std::vector<BindingRegistration> registrations;Json acknowledgments=Json::array();std::set<std::string> resolved;
             check(body.at("identityVerified")==true,"unverified ready");
             for(const auto& item:body.at("bindings")) {
                 auto b=registration(item.at("binding"),request_.sessionId);registrations.push_back(b);
                 acknowledgments.push_back({{"token",item.at("token")},{"bindingId",b.bindingId}});
-                if(b.resolution!=Resolution::unresolved)++expectedOpen_[id];
+                if(b.resolution!=Resolution::unresolved)resolved.insert(b.bindingId);
             }
-            accepted(model_->accept(Ready{id,true,registrations},received));worker_->ack({{"bindings",acknowledgments}});
+            accepted(model_->accept(Ready{id,true,registrations},received));initialBarrier_.initialAccepted(id,resolved);worker_->ack({{"bindings",acknowledgments}});
             settled_.insert(id);ready_.insert(id);
         } else if(op=="bindingRegistered") {
             const auto b=registration(body.at("binding"),request_.sessionId);
             accepted(model_->accept(BindingRegistered{id,b},received));worker_->ack({{"token",body.at("token")},{"bindingId",b.bindingId}});
         } else if(op=="coverage") {
             const auto c=normalizedCoverage(body);accepted(model_->accept(c,received));worker_->ack();
-            if(!c.window.activeUntil)++opened_[id];
+            initialBarrier_.windowAccepted(id,c.bindingId,!c.window.activeUntil);
             announceRecording();
         } else if(op=="eventBatch") {
             EventBatch batch{id,frame.at("batchSequence").get<std::uint64_t>(),{}};
@@ -138,14 +139,25 @@ public:
     Json failureResult(const std::string& error) {
         // Preserve facts before Job destruction. A missing shutdown notice remains
         // unconfirmed even when the actual worker exit code is available.
+        std::optional<std::string> cleanupError;
+        if(!closed_ && WaitForSingleObject(worker_->process.h,0)==WAIT_TIMEOUT) {
+            try{if(!stopping_)stop(StopReason::backend_error);run();}
+            catch(const std::exception& e){cleanupError=e.what();}
+        }
         auto out=result(false);out["driverStatus"]="FAIL";out["error"]=error;
+        if(cleanupError)out["cleanupDriverError"]=*cleanupError;
+        out["driverFailure"]={{"code",workerclient::driverFailureCode(error)},{"message",error}};
         out["workerObservation"]=worker_->exitObservation();return out;
     }
     Json result(bool requireComplete=true) {
         using namespace workerclient;
-        if(requireComplete)check(closed_ && WaitForSingleObject(worker_->process.h,3000)==WAIT_OBJECT_0,"worker cleanup exit timeout");
+        if(requireComplete) {
+            const auto current=Clock::now();const auto limit=worker_->deadlines.capReceive(current+std::chrono::milliseconds(3000));
+            const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(limit-current).count();
+            check(closed_ && WaitForSingleObject(worker_->process.h,static_cast<DWORD>((std::max)(0LL,remaining)))==WAIT_OBJECT_0,"worker cleanup exit timeout");
+        }
         DWORD exit=STILL_ACTIVE;check(GetExitCodeProcess(worker_->process.h,&exit),"worker exit query");
-        if(!closed_)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","IPC_ERROR"}};
+        if(!closed_)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
         Json out{{"driverStatus","PASS"},{"snapshotIsFinal",requireComplete},{"workerPid",workerPid()},{"workerExitCode",exit},{"cleanup",cleanup_},
                  {"traceStatus",model_->status()==SessionStatus::complete?"complete":model_->status()==SessionStatus::partial?"partial":"failed"},
                  {"sessionId",request_.sessionId},{"targets",Json::array()},{"excluded",Json::array()},{"events",Json::array()},
@@ -202,8 +214,8 @@ private:
     }
     void announceRecording() {
         if(announced_ || !recorded_ || ready_.empty())return;
-        for(const auto& id:ready_)if(opened_[id]!=expectedOpen_[id])return;
-        announced_=true;
+        if(!initialBarrier_.complete(ready_))return;
+        announced_=true;worker_->deadlines.barrierEstablished(workerclient::Clock::now());
 #ifdef ANALYZER_TESTING
         if(hooks.milestone)hooks.milestone("recording",{{"workerPid",workerPid()},{"sessionId",request_.sessionId}});
 #endif
@@ -211,9 +223,9 @@ private:
     FrozenSelection frozen_;std::filesystem::path evidence_;SessionRequest request_;BackendDescriptor descriptor_;
     std::unique_ptr<workerclient::Worker> worker_;std::unique_ptr<SessionModel> model_;
     std::map<std::string,std::shared_ptr<const ProcessIdentityLease>> held_;
-    std::set<std::string> settled_,ready_;std::map<std::string,unsigned> expectedOpen_,opened_;
+    std::set<std::string> settled_,ready_;InitialCoverageBarrier initialBarrier_;
     bool stopping_=false,recorded_=false,closed_=false,announced_=false;
     bool rootStopped_=false;
-    workerclient::Clock::time_point started_{};Json cleanup_;
+    Json cleanup_;
 };
 }

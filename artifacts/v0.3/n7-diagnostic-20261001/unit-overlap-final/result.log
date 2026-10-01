@@ -1,0 +1,93 @@
+unit main entered
+initial slots emitted
+skipped 1
+skipped 2
+skipped 3
+skipped 4
+skipped 5
+skipped 6
+skipped 7
+skipped 8
+skipped 9
+skipped 10
+skipped 11
+skipped 12
+skipped 13
+skipped 14
+skipped 15
+skipped 16
+TEST_SEAM actual GroupEngine: prefix16, initial slots4, skip-before-attach, async cleanup, late ACK, owner-only emit PASS
+TEST_SEAM four preparation-like calls plus cleanup share context: cancellation cannot preempt; refs/callback/timers joined PASS. Actual target stall NOT_REPRODUCED
+1 38715444 cleanup disconnect_handlers start
+2 38715444 cleanup resources_released complete
+3 38715444 cleanup disconnect_handlers start
+4 38715444 cleanup resources_released complete
+5 38715445 cleanup disconnect_handlers start
+6 38715445 cleanup resources_released complete
+7 38715445 cleanup disconnect_handlers start
+8 38715445 cleanup resources_released complete
+9 38715445 cleanup disconnect_handlers start
+10 38715445 cleanup resources_released complete
+11 38715445 cleanup disconnect_handlers start
+12 38715445 cleanup resources_released complete
+13 38715445 cleanup disconnect_handlers start
+14 38715445 cleanup resources_released complete
+15 38715445 cleanup disconnect_handlers start
+16 38715445 cleanup resources_released complete
+17 38715445 cleanup disconnect_handlers start
+18 38715445 cleanup resources_released complete
+19 38715445 cleanup disconnect_handlers start
+20 38715445 cleanup resources_released complete
+21 38715445 cleanup disconnect_handlers start
+22 38715445 cleanup resources_released complete
+23 38715445 cleanup disconnect_handlers start
+24 38715445 cleanup resources_released complete
+25 38715445 cleanup disconnect_handlers start
+26 38715445 cleanup resources_released complete
+27 38715445 cleanup disconnect_handlers start
+28 38715445 cleanup resources_released complete
+29 38715445 cleanup disconnect_handlers start
+30 38715445 cleanup resources_released complete
+31 38715445 cleanup disconnect_handlers start
+32 38715445 cleanup resources_released complete
+33 38715446  bounded_call start
+34 38715480  bounded_call cancel_begin
+35 38715480  bounded_call operation_returned
+36 38715480  bounded_call cancel_done
+37 38715480  bounded_call done
+38 38715485 unit-only queued_manager_close start
+39 38715486 unit-only queued_manager_close native_call_enter
+40 38715514 unit-only queued_manager_close cancel_begin
+41 38715514 unit-only queued_manager_close cancel_done
+42 38715520 unit-only queued_manager_close native_call_return
+43 38715520 unit-only queued_manager_close operation_returned
+44 38715520 unit-only queued_manager_close done
+45 38715527 unit-prepare context_overlap start
+46 38715527 unit-prepare context_overlap start
+47 38715527 unit-prepare context_overlap start
+48 38715527 unit-prepare context_overlap start
+49 38715527 unit-cleanup context_overlap start
+50 38715548 unit-cleanup context_overlap cancel_begin
+51 38715548 unit-cleanup context_overlap cancel_done
+52 38715548 unit-prepare context_overlap cancel_begin
+53 38715548 unit-prepare context_overlap cancel_begin
+54 38715548 unit-prepare context_overlap cancel_done
+55 38715548 unit-prepare context_overlap cancel_begin
+56 38715548 unit-prepare context_overlap cancel_done
+57 38715548 unit-prepare context_overlap cancel_done
+58 38715548 unit-prepare context_overlap cancel_begin
+59 38715548 unit-prepare context_overlap cancel_done
+60 38715562 unit-prepare context_overlap operation_returned
+61 38715562 unit-prepare context_overlap done
+62 38715562 unit-prepare context_overlap operation_returned
+63 38715562 unit-prepare context_overlap operation_returned
+64 38715562 unit-prepare context_overlap done
+65 38715562 unit-prepare context_overlap operation_returned
+66 38715562 unit-prepare context_overlap done
+67 38715562 unit-cleanup context_overlap operation_returned
+68 38715562 unit-prepare context_overlap done
+69 38715562 unit-cleanup context_overlap done
+70 38715562 unit-only deinit start
+71 38715562 unit-only deinit done
+TEST_SEAM pinned own context: cancel fires while sync caller cannot return until dispatch release PASS
+TEST_SEAM shared cancellation helper PASS; native target attach NOT_RUN

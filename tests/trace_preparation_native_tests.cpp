@@ -76,6 +76,33 @@ int main() {
         require(blocked->exited.load(),"context callback lifetime not settled");
         require(queuedError && g_error_matches(queuedError,G_IO_ERROR,G_IO_ERROR_CANCELLED),"queued native close cancellation result lost");
         g_clear_error(&queuedError);g_object_unref(queuedCancel);g_object_unref(manager);
+        // Four preparation-like callers overlap one cleanup caller on the SAME
+        // own pinned context. This probes cancellation/ownership, not target attach.
+        auto overlap=std::make_shared<OwnContextBlock>();auto* sharedManager=frida_device_manager_new();
+        auto* blocker=g_idle_source_new();g_source_set_callback(blocker,blockOwnContext,new std::shared_ptr<OwnContextBlock>(overlap),freeContextBlock);
+        g_source_attach(blocker,frida_get_main_context());g_source_unref(blocker);
+        const auto overlapLimit=std::chrono::steady_clock::now()+std::chrono::seconds(1);
+        while(!overlap->entered.load() && std::chrono::steady_clock::now()<overlapLimit)Sleep(1);
+        if(!overlap->entered.load()){overlap->release.store(true);throw std::runtime_error("overlap block absent");}
+        std::array<GCancellable*,5> cancellations{};std::array<GError*,5> errors{};
+        std::array<OwnedPreparationTask,5> operations;
+        ReleaseOnFailure releaseOverlap{overlap}; // release context, then join, then destroy captured arrays
+        for(unsigned i=0;i<5;++i) {
+            cancellations[i]=g_cancellable_new();
+            operations[i].launch([&,i]{boundedCallWithCancel(20,cancellations[i],[&](GCancellable* c){frida_device_manager_close_sync(sharedManager,c,&errors[i]);return 0;} N7_PROGRESS_CONTEXT(i==4?"unit-cleanup":"unit-prepare", "context_overlap"));});
+        }
+        bool allCancelled=false;
+        while(std::chrono::steady_clock::now()<overlapLimit) {
+            allCancelled=std::all_of(cancellations.begin(),cancellations.end(),[](auto* c){return g_cancellable_is_cancelled(c);});
+            if(allCancelled)break;Sleep(1);
+        }
+        const bool allPending=std::all_of(operations.begin(),operations.end(),[](const auto& t){return !t.done();});
+        overlap->release.store(true);
+        for(auto& op:operations)op.finish();
+        require(allCancelled && allPending && overlap->exited.load(),"overlap cancellation/context/lifetime proof absent");
+        for(unsigned i=0;i<5;++i){require(errors[i] && g_error_matches(errors[i],G_IO_ERROR,G_IO_ERROR_CANCELLED),"overlap native cancellation lost");g_clear_error(&errors[i]);g_object_unref(cancellations[i]);}
+        g_object_unref(sharedManager);
+        std::cout<<"TEST_SEAM four preparation-like calls plus cleanup share context: cancellation cannot preempt; refs/callback/timers joined PASS. Actual target stall NOT_REPRODUCED\n";
         N7_PROGRESS("unit-only","deinit","start");frida_deinit();N7_PROGRESS("unit-only","deinit","done");
 #ifdef ANALYZER_N7_INTERNAL_PROGRESS
         require(!InternalProgress::truncated() && InternalProgress::sinkFailures()==0,"internal progress incomplete");

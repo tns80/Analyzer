@@ -8,7 +8,9 @@ using namespace analyzer::trace::workerclient;
 int wmain(int argc,wchar_t** argv) {
     if(argc!=6)return 2;
     const std::filesystem::path evidence=argv[4];std::filesystem::create_directories(evidence);
-    Json record{{"driverStatus","FAIL"},{"kind","REAL_OS_OWNED_TREE"}};
+    const bool diagnostic=std::wstring(argv[5])==L"diagnostic";
+    const char* evidenceKind=diagnostic?"INTERNAL_DIAGNOSTIC_NOT_ACCEPTANCE":"REAL_OS_OWNED_TREE";
+    Json record{{"driverStatus","FAIL"},{"kind",evidenceKind}};
     std::unique_ptr<TraceGroupHost> ownedGroup;
     try {
         const auto scope=std::wstring(argv[2])==L"root"?Scope::root:Scope::existing_tree;
@@ -35,12 +37,14 @@ int wmain(int argc,wchar_t** argv) {
             check(bool(std::getline(std::cin,command)) && command=="record","owned record control");
             group.record();group.run();
         }
-        record=group.result();record["kind"]="REAL_OS_OWNED_TREE";
+        record=group.result();record["kind"]=evidenceKind;
+        if(diagnostic){record["driverStatus"]="NOT_RUN";record["acceptanceStatus"]="NOT_RUN";record["diagnosticDriverOutcome"]="completed";}
         // Snapshot facts are preserved independently; no trace facts added to this old report.
         std::ifstream savedObservation(evidence/"observer.json");
         check(observation.report==Json::parse(savedObservation),"Observer facts mutated");
-        save(evidence/"result.json",record);std::cout<<Json{{"kind","detached"},{"driverStatus","PASS"}}.dump()<<std::endl;return 0;
+        save(evidence/"result.json",record);std::cout<<Json{{"kind","detached"},{"driverStatus",diagnostic?"NOT_RUN":"PASS"}}.dump()<<std::endl;return 0;
     }catch(const std::exception& e){
-        if(ownedGroup)try{record=ownedGroup->failureResult(e.what());record["kind"]="REAL_OS_OWNED_TREE";}catch(const std::exception& snapshot){record["snapshotError"]=snapshot.what();}
+        if(ownedGroup)try{record=ownedGroup->failureResult(e.what());record["kind"]=evidenceKind;}catch(const std::exception& snapshot){record["snapshotError"]=snapshot.what();}
+        if(diagnostic){record["acceptanceStatus"]="NOT_RUN";record["diagnosticDriverOutcome"]="failed";}
         record["error"]=e.what();save(evidence/"result.json",record);std::cerr<<e.what()<<std::endl;return 1;}
 }

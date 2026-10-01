@@ -278,6 +278,11 @@ private:
             if (strlen(text) > 1024 * 1024) throw std::runtime_error("oversized agent notice");
             auto value = Json::parse(text);
             N7_PROGRESS(self.target_.at("processId"),"agent_callback","received");
+#ifdef ANALYZER_N7_INTERNAL_PROGRESS
+            if(value.value("type","")=="send" && value.contains("payload")) {
+                N7_PROGRESS(self.target_.at("processId"),value.at("payload").value("kind","")=="recording"?"agent_recording":value.at("payload").value("kind","")=="identity"?"agent_identity":value.at("payload").value("kind","")=="bindings"?"agent_bindings":"agent_notice","callback_received");
+            }
+#endif
             std::lock_guard lock(self.mutex_);
             const auto bytes=strlen(text);
             if (!self.budget_->reserve(bytes)) self.overflow_ = true;
@@ -290,7 +295,20 @@ private:
     void post(const char* type,Json body=Json::object()) {
         body["type"]=type;const auto text = body.dump();
         N7_PROGRESS(target_.at("processId"),type,"post_start");
+#ifdef ANALYZER_N7_INTERNAL_PROGRESS
+        // Same IdleSource/context/priority/ref lifetime as pinned Script.post.
+        // On-context API call is unchanged; this wrapper brackets actual dispatch.
+        struct Dispatch {FridaScript* script;std::string text,id,type;};
+        auto* dispatch=new Dispatch{static_cast<FridaScript*>(g_object_ref(script_)),text,target_.at("processId"),type};
+        auto* source=g_idle_source_new();
+        g_source_set_callback(source,[](gpointer data)->gboolean {
+            auto& d=*static_cast<Dispatch*>(data);N7_PROGRESS(d.id,d.type.c_str(),"dispatch_start");
+            frida_script_post(d.script,d.text.c_str(),nullptr);N7_PROGRESS(d.id,d.type.c_str(),"dispatch_return");return FALSE;
+        },dispatch,[](gpointer data){auto* d=static_cast<Dispatch*>(data);g_object_unref(d->script);delete d;});
+        g_source_attach(source,frida_get_main_context());g_source_unref(source);
+#else
         frida_script_post(script_, text.c_str(), nullptr);
+#endif
         N7_PROGRESS(target_.at("processId"),type,"post_returned_enqueue_only");
     }
     Json registerBinding(const Json& item) {

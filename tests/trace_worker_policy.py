@@ -9,6 +9,7 @@ import secrets
 import struct
 import subprocess
 import threading
+import _winapi
 
 k = c.WinDLL("kernel32", use_last_error=True)
 
@@ -44,6 +45,7 @@ set_job = api("SetInformationJobObject", w.BOOL, [w.HANDLE, c.c_int, w.LPVOID, w
 assign_job = api("AssignProcessToJobObject", w.BOOL, [w.HANDLE, w.HANDLE])
 in_job = api("IsProcessInJob", w.BOOL, [w.HANDLE, w.HANDLE, c.POINTER(w.BOOL)])
 close = api("CloseHandle", w.BOOL, [w.HANDLE])
+resume_thread = api("ResumeThread", w.DWORD, [w.HANDLE])
 read = api("ReadFile", w.BOOL, [w.HANDLE, w.LPVOID, w.DWORD, c.POINTER(w.DWORD), w.LPVOID])
 write = api("WriteFile", w.BOOL, [w.HANDLE, w.LPCVOID, w.DWORD, c.POINTER(w.DWORD), w.LPVOID])
 
@@ -101,8 +103,24 @@ def run(binary, case, bringup=False):
     nonce, session = secrets.token_hex(16), "n3a-policy-audit"
     startup = subprocess.STARTUPINFO()
     startup.lpAttributeList = {"handle_list": [child_in, child_out]}
-    proc = subprocess.Popen([str(binary), str(child_in), str(child_out), session, nonce],
-                            startupinfo=startup, close_fds=True, creationflags=subprocess.CREATE_NO_WINDOW)
+    # Same atomic own-worker Job startup as the host. Preserve only this newly
+    # created worker's thread handle before Popen closes its original handle.
+    # No target process/thread is opened, suspended, resumed or placed in this Job.
+    thread_handle=[];create_process=_winapi.CreateProcess
+    def create_owned_worker(*args,**kwargs):
+        result=create_process(*args,**kwargs)
+        current=_winapi.GetCurrentProcess()
+        try:thread_handle.append(_winapi.DuplicateHandle(current,result[1],current,0,False,2))
+        except Exception:
+            # Exact newly-created private worker only; do not leave an orphan suspended process.
+            _winapi.TerminateProcess(result[0],5);_winapi.CloseHandle(result[1]);_winapi.CloseHandle(result[0]);raise
+        return result
+    try:
+        _winapi.CreateProcess=create_owned_worker
+        proc = subprocess.Popen([str(binary), str(child_in), str(child_out), session, nonce],
+                                startupinfo=startup, close_fds=True, creationflags=subprocess.CREATE_NO_WINDOW|0x4)
+    finally:
+        _winapi.CreateProcess=create_process
     close(child_in)
     close(child_out)
     timer = threading.Timer(5, lambda: proc.kill() if proc.poll() is None else None)
@@ -115,6 +133,8 @@ def run(binary, case, bringup=False):
             check(in_job(int(proc._handle), job, c.byref(belongs)))
             if not belongs.value:
                 raise RuntimeError("worker not in the test-owned Job")
+        previous_suspend_count=resume_thread(thread_handle[0]);check(previous_suspend_count==1)
+        close(thread_handle.pop())
         def frame(opcode, seq, body=None):
             return {"protocolVersion": 1, "sessionId": session, "nonce": nonce,
                     "batchSequence": seq, "opcode": opcode, "body": body or {}}
@@ -164,12 +184,14 @@ def run(binary, case, bringup=False):
         code = proc.wait(timeout=4)
         if code != expected:
             raise RuntimeError(f"exit {code}, expected {expected}")
-        return {"case": case, "status": "PASS", "exitCode": code, "responses": responses}
+        return {"case": case, "status": "PASS", "exitCode": code, "responses": responses,
+                "startup":{"createdSuspended":True,"resumePreviousCount":previous_suspend_count,"ownJobVerifiedBeforeResume":case!="missing-job" and bool(belongs.value),"killOnCloseConfigured":True,"inheritedHandleCount":2}}
     finally:
         if proc.poll() is None:
             proc.kill()
             proc.wait()
         timer.cancel()
+        for handle in thread_handle:close(handle)
         close(parent_out)
         close(parent_in)
         close(job)

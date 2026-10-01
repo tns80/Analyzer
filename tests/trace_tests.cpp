@@ -4,6 +4,8 @@
 #include "trace_aggregate.h"
 #include "fake_trace_backend.h"
 #include "runtime.h"
+#include "trace_initial_barrier.h"
+#include "trace_host_deadlines.h"
 #include <set>
 using namespace analyzer;
 using namespace analyzer::trace;
@@ -265,4 +267,24 @@ TEST_CASE("N2 REAL_OS own Observer lease shares handle across cycles and preserv
     for (std::size_t i=0;i<leases.size();++i) {CHECK(leases[i].processEvidenceId==result.report["runtimeObservation"]["processes"][i]["evidenceId"].get<std::string>());CHECK_NOTHROW(verifyIdentityLease(*leases[i].identity));}
     CHECK(result.report["schemaRevision"]==3);CHECK_FALSE(result.report.contains("trace"));
     auto held=leases[0].identity;options.pid=MAXDWORD;CHECK(observeWithLeases(options,leases).exitCode==7);CHECK(leases.empty());CHECK_NOTHROW(verifyIdentityLease(*held));
+}
+TEST_CASE("N7 real normalized acceptance drives only initial barrier; unavailable/dynamic/duplicate keep semantics") {
+    auto initial=binding();auto missing=binding(0,"_localtime64");missing.apiModule="ucrtbase.dll";
+    missing.exportModule.reset();missing.exportModulePath.reset();missing.implementationModule.reset();missing.implementationModulePath.reset();missing.address.reset();
+    missing.resolution=Resolution::unresolved;missing.bindingId=bindingId(request().sessionId,missing);
+    auto m=model();prepare(m,{initial,missing});InitialCoverageBarrier barrier;
+    barrier.initialAccepted(initial.processId,{initial.bindingId});
+    REQUIRE(m.bindings().at(missing.bindingId).windows.empty());CHECK_FALSE(barrier.complete({initial.processId}));
+    auto late=binding(0,"GetTimeZoneInformation");late.address="0x0000000055550100";late.bindingId=bindingId(request().sessionId,late);
+    REQUIRE_FALSE(m.accept(BindingRegistered{late.processId,late},"host-late"));
+    REQUIRE_FALSE(m.accept(opened(late),"host-late-window"));barrier.windowAccepted(late.processId,late.bindingId,true);
+    CHECK_FALSE(barrier.complete({initial.processId}));
+    REQUIRE_FALSE(m.accept(opened(initial),"host-initial-window"));barrier.windowAccepted(initial.processId,initial.bindingId,true);
+    REQUIRE(barrier.complete({initial.processId}));
+    using namespace analyzer::trace::workerclient;using namespace std::chrono;
+    TraceHostDeadlines clock;const DeadlineClock::time_point epoch{};clock.barrierEstablished(epoch);
+    const auto duplicate=m.accept(opened(initial),"duplicate-opening");REQUIRE(duplicate.has_value());CHECK(duplicate->code==FailureCode::protocol_error);
+    // Rejected coverage never reaches barrier bookkeeping; existing facts/epoch persist.
+    CHECK(m.bindings().at(initial.bindingId).windows.size()==1);CHECK(clock.durationDue(epoch+milliseconds(5000),5000));
+    CHECK(m.bindings().at(missing.bindingId).windows.empty());
 }

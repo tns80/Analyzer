@@ -81,6 +81,7 @@ bool hexNonce(std::string_view value) {
 #ifdef ANALYZER_N3B_BRINGUP
 #include "trace_worker_group.h"
 #include "trace_worker_schedule.h"
+#include "trace_internal_progress_file.h"
 
 // Deliberately one unacknowledged frame (the protocol permits at most two).
 // Agent callbacks enqueue; they never wait for a pipe write or a host ACK.
@@ -124,6 +125,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             lastHost = Clock::now();
             const auto opcode = frame.at("opcode").get<std::string>();
             const auto& body = frame.at("body");
+            N7_PROGRESS("worker",opcode.c_str(),"frame_received");
             if (opcode == "ack") {
                 if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
                     body.size() != (pendingOpcode == "ready" ? (body.contains("skipReason")?3u:2u) : pendingOpcode=="bindingRegistered"?3u:pendingOpcode=="attachAttemptStarted"&&body.contains("skipReason")?2u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
@@ -190,6 +192,10 @@ int main(int argc, char** argv) {
         const HANDLE input = parseHandle(argv[1]), output = parseHandle(argv[2]);
         const std::string session = argv[3], nonce = argv[4];
         if (input == output || session.empty() || session.size() > 128 || !hexNonce(nonce)) return 2;
+#ifdef ANALYZER_N7_INTERNAL_PROGRESS
+        BOOL ownJob=FALSE;if(!IsProcessInJob(GetCurrentProcess(),nullptr,&ownJob) || !ownJob)return 2;
+        analyzer::worker::InternalProgressFile progressFile(nonce);
+#endif
 #ifdef ANALYZER_N3B_BRINGUP
         return bringup(input, output, session, nonce);
 #else

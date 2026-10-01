@@ -70,6 +70,7 @@ public:
     Clock::time_point leaseSent = Clock::now();
     std::uint64_t peakHostPrivateBytes=0,peakWorkerPrivateBytes=0,memorySamples=0,unavailableMemorySamples=0;
     std::function<void()> idle;
+    TraceHostDeadlines deadlines;
     Worker(const std::wstring& binary, std::string s, std::string n, const std::filesystem::path& evidence)
         : session(std::move(s)), nonce(std::move(n)), log(evidence / "wire.jsonl", std::ios::binary) {
         SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
@@ -129,6 +130,7 @@ public:
             if (event == Json::parse_event_t::object_end) keys.pop_back();
             return true;
         });
+        checkReceiveDeadline(deadline);
         log << Json{{"direction","worker-host"},{"at",now()},{"frame",frame}}.dump() << '\n'; log.flush();
         check(frame.is_object() && frame.size()==6 && frame.at("protocolVersion")==1 && frame.at("sessionId")==session && frame.at("nonce")==nonce &&
             frame.at("batchSequence").is_number_unsigned() && frame.at("batchSequence").get<std::uint64_t>()==incoming+1 && frame.at("body").is_object(), "PROTOCOL_ERROR");
@@ -141,6 +143,11 @@ public:
             {"processSignaled",WaitForSingleObject(process.h,0)==WAIT_OBJECT_0},{"exitCodeQueryError",queried?Json(nullptr):Json(GetLastError())}};
     }
 private:
+    void checkReceiveDeadline(Clock::time_point response)const {
+        const auto current=Clock::now();
+        if(deadlines.cleanupDue(current))throw std::runtime_error("CLEANUP_UNCONFIRMED: absolute stop+3s deadline expired");
+        check(current<deadlines.capReceive(response),"worker response timeout");
+    }
     void write(const void* buffer, DWORD size) {
         auto* p = static_cast<const char*>(buffer);
         while (size) { DWORD done=0; check(WriteFile(output.h,p,size,&done,nullptr) && done, "IPC write"); p+=done;size-=done; }
@@ -148,6 +155,7 @@ private:
     void read(void* buffer, DWORD size, Clock::time_point deadline) {
         auto* p = static_cast<char*>(buffer);
         while (size) {
+            checkReceiveDeadline(deadline);
             if (WaitForSingleObject(process.h,0)==WAIT_TIMEOUT) {
                 try {
                     const auto hostBytes=resources(GetCurrentProcess()).at("privateBytes").get<std::uint64_t>();
@@ -156,7 +164,7 @@ private:
                     peakWorkerPrivateBytes=(std::max)(peakWorkerPrivateBytes,workerBytes);++memorySamples;
                 } catch(...) { ++unavailableMemorySamples; } // Process may exit between wait and sampling; never affect its cleanup.
             }
-            check(Clock::now()<deadline, "worker response timeout");
+            checkReceiveDeadline(deadline);
             DWORD available=0;
             if(!PeekNamedPipe(input.h,nullptr,0,nullptr,&available,nullptr)) {
                 const auto pipeError=GetLastError();auto observed=exitObservation();observed["pipeError"]=pipeError;
@@ -164,11 +172,14 @@ private:
             }
             if (!available) {
                 if(idle)idle();
+                checkReceiveDeadline(deadline);
                 if (Clock::now()-leaseSent>=std::chrono::milliseconds(500)) send("start",{{"phase","lease"}});
-                Sleep(5); continue;
+                const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(deadlines.capReceive(deadline)-Clock::now()).count();
+                Sleep(static_cast<DWORD>((std::max)(0LL,(std::min)(5LL,remaining))));continue;
             }
             DWORD done=0; check(ReadFile(input.h,p,(std::min)(size,available),&done,nullptr) && done, "IPC read"); p+=done;size-=done;
         }
+        checkReceiveDeadline(deadline);
     }
 };
 inline void accepted(std::optional<TraceFailure> error) { if (error) throw std::runtime_error(codeName(error->code)+": "+error->message); }

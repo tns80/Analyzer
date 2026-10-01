@@ -1,0 +1,164 @@
+{
+  "kind": "REAL_OS_OWN_WORKER_NO_TARGET",
+  "binary": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default\\analyzer-trace-worker.exe",
+  "sha256": "39bd35b87ac08f3e5f33c3c924cf1f1e2b75c7c014f08a592c7a201a9086bc27",
+  "results": [
+    {
+      "case": "describe-stop",
+      "status": "PASS",
+      "exitCode": 0,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+            "agentVariant": "TZ_CORE_1",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N7",
+            "version": "17.18.0"
+          },
+          "nonce": "9ca6c483ae7f2ac7fda5cecb369e71db",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        },
+        {
+          "batchSequence": 2,
+          "body": {
+            "cleanupStatus": "complete",
+            "reasonCode": "TRACE_CANCELLED"
+          },
+          "nonce": "9ca6c483ae7f2ac7fda5cecb369e71db",
+          "opcode": "sessionStopped",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    },
+    {
+      "case": "wrong-nonce",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    },
+    {
+      "case": "first-sequence-gap",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    },
+    {
+      "case": "unknown-opcode",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    },
+    {
+      "case": "duplicate-key",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    },
+    {
+      "case": "duplicate-sequence",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+            "agentVariant": "TZ_CORE_1",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N7",
+            "version": "17.18.0"
+          },
+          "nonce": "eafd57e2ed54c2bd216666ec2d869c43",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    },
+    {
+      "case": "start-without-identity-rejected",
+      "status": "PASS",
+      "exitCode": 4,
+      "responses": [
+        {
+          "batchSequence": 1,
+          "body": {
+            "agentSourceHash": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20",
+            "agentVariant": "TZ_CORE_1",
+            "attachAvailable": true,
+            "backend": "frida",
+            "hostArchitecture": "x64",
+            "policyId": "analyzer-observe-only-1",
+            "stage": "N7",
+            "version": "17.18.0"
+          },
+          "nonce": "a5efa769352714ff2c76e20b5157990a",
+          "opcode": "describe",
+          "protocolVersion": 1,
+          "sessionId": "n3a-policy-audit"
+        }
+      ],
+      "startup": {
+        "createdSuspended": true,
+        "resumePreviousCount": 1,
+        "ownJobVerifiedBeforeResume": true,
+        "killOnCloseConfigured": true,
+        "inheritedHandleCount": 2
+      }
+    }
+  ],
+  "limitations": "Not Frida attach, target safety, PB-003+, or full TR-035 acceptance."
+}

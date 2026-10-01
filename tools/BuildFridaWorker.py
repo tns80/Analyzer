@@ -27,7 +27,10 @@ def main():
     parser.add_argument("--minimal-smoke",action="store_true",help="Internal compiled GetLocalTime-only smoke build, never a runtime profile selection")
     parser.add_argument("--lifecycle-fixture",action="store_true",help="Isolated TEST_ONLY fixed owned-DLL descriptor; no runtime DLL/API/address input")
     parser.add_argument("--child-denial",action="store_true",help="Isolated N7 TEST_ONLY compiled denial of second frozen queue target")
+    parser.add_argument("--internal-progress",action="store_true",help="Isolated N7 diagnostic own-file sink; no runtime input and never acceptance by itself")
     args = parser.parse_args()
+    if args.internal_progress and (not args.bringup_output or args.handshake_fault or args.minimal_smoke or args.lifecycle_fixture or args.child_denial):
+        raise ValueError("INTERNAL diagnostic must be isolated fixed tz-core-1 without other seams")
     if args.child_denial and (not args.bringup_output or args.handshake_fault or args.minimal_smoke or args.lifecycle_fixture):
         raise ValueError("child denial requires a separate fixed-profile build with no other seams")
     if args.handshake_fault and not args.bringup_output:
@@ -73,6 +76,7 @@ def main():
         inputs.append(root / "src/trace_worker_group.h")
         inputs.append(root / "src/trace_worker_schedule.h")
         inputs.append(root / "src/trace_internal_progress.h")
+        inputs.append(root / "src/trace_internal_progress_file.h")
         embedded = output / "trace_agent_embedded.h"
         profile = root / "src/trace_timezone_profile.js"
         script = profile.read_text(encoding="utf-8") + "\n" + agent.read_text(encoding="utf-8")
@@ -102,10 +106,11 @@ def main():
         command[1:1] = ["/DANALYZER_N3B_BRINGUP", "/I" + str(output)]
         if args.minimal_smoke:command.insert(1,"/DANALYZER_TRACE_MINIMAL_SMOKE")
         if args.child_denial:command.insert(1,"/DANALYZER_N7_TEST_ONLY_CHILD_DENIAL")
+        if args.internal_progress:command.insert(1,"/DANALYZER_N7_INTERNAL_PROGRESS")
         inputs += [agent, profile, compiled_script,root / "src/trace_worker_bringup.h", embedded,
                    root / "src/trace_identity_handshake.h",root / "src/trace_backend.h",
                    root / "third_party/frida-policy/build-toolchain.json"]
-    record = {"command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],
+    record = {"nativeVariant":"N7_INTERNAL_DIAGNOSTIC" if args.internal_progress else "DEFAULT_OR_EXISTING_FIXED_TEST_VARIANT","command": command, "inputs": [{"path": str(p), "sha256": sha(p)} for p in inputs],
               "environment": {k: environment.get(k) for k in ("PATH", "INCLUDE", "LIB", "LIBPATH")}}
     args.evidence.mkdir(parents=True, exist_ok=True)
     with (args.evidence / "worker-build.log").open("wb") as log:
