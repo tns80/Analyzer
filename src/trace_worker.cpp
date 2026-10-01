@@ -85,6 +85,9 @@ bool hexNonce(std::string_view value) {
 
 // Deliberately one unacknowledged frame (the protocol permits at most two).
 // Agent callbacks enqueue; they never wait for a pipe write or a host ACK.
+// Compile-time unit instantiation only; production always uses GroupEngine.
+// The no-target workload exercises this exact pump, not copied wire logic.
+template<class Engine = analyzer::worker::GroupEngine>
 int bringup(HANDLE input, HANDLE output, const std::string& session, const std::string& nonce) {
     using Clock = std::chrono::steady_clock;
     std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
@@ -94,7 +97,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
     bool described = false;
     auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
     bool recording = false, stopping = false, failed = false;
-    analyzer::worker::GroupEngine engine(nonce, [&](const char* opcode, Json body) {
+    Engine engine(nonce, [&](const char* opcode, Json body) {
         const auto bytes=body.dump().size();
         if (queue.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
         if (std::string_view(opcode) == "coverage" && body.at("activeUntil").is_null()) recording = true;
@@ -197,7 +200,7 @@ int main(int argc, char** argv) {
         analyzer::worker::InternalProgressFile progressFile(nonce);
 #endif
 #ifdef ANALYZER_N3B_BRINGUP
-        return bringup(input, output, session, nonce);
+        return bringup<>(input, output, session, nonce);
 #else
         // The host must create the worker within its own kill-on-close Job.
         // This necessary check cannot by itself prove correct parent Job ownership.

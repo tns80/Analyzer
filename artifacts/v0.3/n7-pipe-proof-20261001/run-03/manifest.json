@@ -1,0 +1,2301 @@
+{
+  "status": "FAIL",
+  "kind": "TEST_SEAM_NO_TARGET_ACTUAL_PRIVATE_PIPE",
+  "targetAttach": "NOT_RUN",
+  "acceptance": "NOT_RUN",
+  "baseWorkerManifest": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n7-diagnostic-20261001\\worker-default\\worker-build.json",
+    "sha256": "c34919b5b9dab00c72a3829d86f544421b67e93f1da7ab03a6e1d921ce2650f8"
+  },
+  "builds": [
+    {
+      "variant": "old",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/DANALYZER_N7_INTERNAL_PROGRESS",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/DANALYZER_N3B_BRINGUP",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MT",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\old\\pipe-probe.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\old\\probe.obj",
+        "/link",
+        "/LIBPATH:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/MAP:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\old\\probe.map"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\old\\pipe-probe.exe",
+        "sha256": "3d8e0aff99dcd24c9326bbf51301db8352494550de7a81cafcc0ad938969a191"
+      }
+    },
+    {
+      "variant": "decoupled",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/DPIPE_PROBE_DECOUPLED",
+        "/DANALYZER_N7_INTERNAL_PROGRESS",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/DANALYZER_N3B_BRINGUP",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MT",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\decoupled\\pipe-probe.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\decoupled\\probe.obj",
+        "/link",
+        "/LIBPATH:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/MAP:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\decoupled\\probe.map"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\decoupled\\pipe-probe.exe",
+        "sha256": "c734306aa46f9b61e77b9839f78f91027f1f3f9dfb68a1bd6a9eafdbeee4e21d"
+      }
+    },
+    {
+      "variant": "preparation",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/DPIPE_PROBE_PREPARATION",
+        "/DANALYZER_N7_INTERNAL_PROGRESS",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/DANALYZER_N3B_BRINGUP",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MT",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation\\pipe-probe.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation\\probe.obj",
+        "/link",
+        "/LIBPATH:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/MAP:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation\\probe.map"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation\\pipe-probe.exe",
+        "sha256": "e6533a93a6a19c84d6e7653b96d1bc94e442c9ae7d430db063be68d38f4dc2de"
+      }
+    },
+    {
+      "variant": "preparation-no-backpressure",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/DPIPE_PROBE_PREPARATION",
+        "/DPIPE_PROBE_NO_BACKPRESSURE",
+        "/DANALYZER_N7_INTERNAL_PROGRESS",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/DANALYZER_N3B_BRINGUP",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MT",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation-no-backpressure\\pipe-probe.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation-no-backpressure\\probe.obj",
+        "/link",
+        "/LIBPATH:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/MAP:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation-no-backpressure\\probe.map"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\preparation-no-backpressure\\pipe-probe.exe",
+        "sha256": "a0a0884e965306ecf5ba40fba300a843d4db85767d405b33fa72e25ce1b55512"
+      }
+    },
+    {
+      "variant": "bounds",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/DPIPE_PROBE_BOUNDS",
+        "/DANALYZER_N7_INTERNAL_PROGRESS",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/DANALYZER_N3B_BRINGUP",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MT",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\bounds\\pipe-probe.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\bounds\\probe.obj",
+        "/link",
+        "/LIBPATH:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/MAP:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\bounds\\probe.map"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\bounds\\pipe-probe.exe",
+        "sha256": "fbe281f0b338fb2d4ab2876496a2de3c9080ef569888b9dd787cdc0780a3c5ec"
+      }
+    },
+    {
+      "variant": "byte-cap",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/DPIPE_PROBE_BYTE_CAP",
+        "/DANALYZER_N7_INTERNAL_PROGRESS",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/DANALYZER_N3B_BRINGUP",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MT",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\byte-cap\\pipe-probe.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\byte-cap\\probe.obj",
+        "/link",
+        "/LIBPATH:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/MAP:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\byte-cap\\probe.map"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\byte-cap\\pipe-probe.exe",
+        "sha256": "a2bf7435cfe6b8d41dc70bfb611fdc275ba7fbc7dbda5899b59334b20ff6843c"
+      }
+    },
+    {
+      "variant": "host",
+      "command": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "/nologo",
+        "/std:c++20",
+        "/O2",
+        "/MD",
+        "/EHsc",
+        "/utf-8",
+        "/W4",
+        "/DNOMINMAX",
+        "/DWIN32_LEAN_AND_MEAN",
+        "/DUNICODE",
+        "/D_UNICODE",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+        "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_host.cpp",
+        "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\pipe-host.exe",
+        "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\host.obj",
+        "/link",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\analyzer\\Release\\analyzer_test_core.lib",
+        "bcrypt.lib",
+        "version.lib",
+        "psapi.lib",
+        "/DYNAMICBASE",
+        "/NXCOMPAT"
+      ],
+      "exitCode": 0,
+      "binary": {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-pipe-proof-20261001\\pipe-host.exe",
+        "sha256": "dd2abaaf888bd1065f3a2613a4bc946a3bfea6b934d16463264a4d6b88c71964"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "cleanup-old-slow",
+      "driverExit": 0,
+      "probe": {
+        "acked": 39,
+        "allACKBefore3s": false,
+        "completeTR028RepairCandidate": false,
+        "emitted": 40,
+        "error": "CLEANUP_UNCONFIRMED",
+        "historicalNativeRootProved": false,
+        "kind": "TEST_SEAM_NO_TARGET_RAW_PIPE",
+        "maxPending": 20,
+        "nativeWorkBefore3s": false,
+        "operationsPublished": 2,
+        "operationsStarted": 2,
+        "targetAttach": "NOT_RUN",
+        "timeline": [
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "stop_start"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 0,
+            "ms": 15,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 1,
+            "ms": 78,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 2,
+            "ms": 156,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 3,
+            "ms": 233,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 4,
+            "ms": 311,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 5,
+            "ms": 388,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 6,
+            "ms": 465,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 7,
+            "ms": 542,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 8,
+            "ms": 618,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 9,
+            "ms": 697,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 10,
+            "ms": 773,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 11,
+            "ms": 859,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 12,
+            "ms": 913,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 13,
+            "ms": 978,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 14,
+            "ms": 1056,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 15,
+            "ms": 1133,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 16,
+            "ms": 1210,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 17,
+            "ms": 1288,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 18,
+            "ms": 1365,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 19,
+            "ms": 1442,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 20,
+            "ms": 1520,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 1,
+            "ms": 1520,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 1,
+            "ms": 1520,
+            "stage": "native_start"
+          },
+          {
+            "index": 1,
+            "ms": 1520,
+            "stage": "native_return"
+          },
+          {
+            "index": 1,
+            "ms": 1535,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 21,
+            "ms": 1583,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 22,
+            "ms": 1659,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 23,
+            "ms": 1736,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 24,
+            "ms": 1813,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 25,
+            "ms": 1891,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 26,
+            "ms": 1969,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 27,
+            "ms": 2046,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 28,
+            "ms": 2124,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 29,
+            "ms": 2201,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 30,
+            "ms": 2278,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 31,
+            "ms": 2356,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 32,
+            "ms": 2434,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 33,
+            "ms": 2512,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 34,
+            "ms": 2591,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 35,
+            "ms": 2669,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 36,
+            "ms": 2746,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 37,
+            "ms": 2823,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 38,
+            "ms": 2902,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 39,
+            "ms": 2980,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 0,
+            "ms": 3010,
+            "stage": "shared_close_start"
+          },
+          {
+            "index": 0,
+            "ms": 3011,
+            "stage": "shared_close_done"
+          }
+        ]
+      },
+      "jobVerified": true,
+      "framesOrdered": true
+    },
+    {
+      "name": "cleanup-old-fast-control",
+      "driverExit": 0,
+      "probe": {
+        "acked": 98,
+        "allACKBefore3s": false,
+        "completeTR028RepairCandidate": false,
+        "emitted": 100,
+        "error": "CLEANUP_UNCONFIRMED",
+        "historicalNativeRootProved": false,
+        "kind": "TEST_SEAM_NO_TARGET_RAW_PIPE",
+        "maxPending": 20,
+        "nativeWorkBefore3s": false,
+        "operationsPublished": 5,
+        "operationsStarted": 5,
+        "targetAttach": "NOT_RUN",
+        "timeline": [
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "stop_start"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 0,
+            "ms": 14,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 1,
+            "ms": 30,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 2,
+            "ms": 63,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 3,
+            "ms": 94,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 4,
+            "ms": 125,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 5,
+            "ms": 157,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 6,
+            "ms": 188,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 7,
+            "ms": 219,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 8,
+            "ms": 249,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 9,
+            "ms": 281,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 10,
+            "ms": 312,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 11,
+            "ms": 343,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 12,
+            "ms": 378,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 13,
+            "ms": 406,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 14,
+            "ms": 437,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 15,
+            "ms": 469,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 16,
+            "ms": 501,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 17,
+            "ms": 532,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 18,
+            "ms": 562,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 19,
+            "ms": 593,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 20,
+            "ms": 625,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 1,
+            "ms": 625,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 1,
+            "ms": 625,
+            "stage": "native_start"
+          },
+          {
+            "index": 1,
+            "ms": 625,
+            "stage": "native_return"
+          },
+          {
+            "index": 1,
+            "ms": 640,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 21,
+            "ms": 655,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 22,
+            "ms": 685,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 23,
+            "ms": 716,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 24,
+            "ms": 747,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 25,
+            "ms": 777,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 26,
+            "ms": 808,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 27,
+            "ms": 839,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 28,
+            "ms": 868,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 29,
+            "ms": 900,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 30,
+            "ms": 932,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 31,
+            "ms": 962,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 32,
+            "ms": 992,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 33,
+            "ms": 1023,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 34,
+            "ms": 1054,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 35,
+            "ms": 1085,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 36,
+            "ms": 1116,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 37,
+            "ms": 1132,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 38,
+            "ms": 1163,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 39,
+            "ms": 1193,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 40,
+            "ms": 1224,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 2,
+            "ms": 1224,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 2,
+            "ms": 1224,
+            "stage": "native_start"
+          },
+          {
+            "index": 2,
+            "ms": 1224,
+            "stage": "native_return"
+          },
+          {
+            "index": 2,
+            "ms": 1240,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 41,
+            "ms": 1255,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 42,
+            "ms": 1286,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 43,
+            "ms": 1317,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 44,
+            "ms": 1348,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 45,
+            "ms": 1379,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 46,
+            "ms": 1411,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 47,
+            "ms": 1442,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 48,
+            "ms": 1473,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 49,
+            "ms": 1504,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 50,
+            "ms": 1534,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 51,
+            "ms": 1566,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 52,
+            "ms": 1597,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 53,
+            "ms": 1629,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 54,
+            "ms": 1660,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 55,
+            "ms": 1691,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 56,
+            "ms": 1721,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 57,
+            "ms": 1752,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 58,
+            "ms": 1783,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 59,
+            "ms": 1814,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 60,
+            "ms": 1845,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 3,
+            "ms": 1845,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 3,
+            "ms": 1845,
+            "stage": "native_start"
+          },
+          {
+            "index": 3,
+            "ms": 1845,
+            "stage": "native_return"
+          },
+          {
+            "index": 3,
+            "ms": 1861,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 61,
+            "ms": 1877,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 62,
+            "ms": 1908,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 63,
+            "ms": 1938,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 64,
+            "ms": 1970,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 65,
+            "ms": 2000,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 66,
+            "ms": 2030,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 67,
+            "ms": 2060,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 68,
+            "ms": 2091,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 69,
+            "ms": 2121,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 70,
+            "ms": 2152,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 71,
+            "ms": 2181,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 72,
+            "ms": 2213,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 73,
+            "ms": 2244,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 74,
+            "ms": 2274,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 75,
+            "ms": 2299,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 76,
+            "ms": 2329,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 77,
+            "ms": 2359,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 78,
+            "ms": 2389,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 79,
+            "ms": 2425,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 80,
+            "ms": 2450,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 4,
+            "ms": 2450,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 4,
+            "ms": 2450,
+            "stage": "native_start"
+          },
+          {
+            "index": 4,
+            "ms": 2451,
+            "stage": "native_return"
+          },
+          {
+            "index": 4,
+            "ms": 2465,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 81,
+            "ms": 2480,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 82,
+            "ms": 2511,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 83,
+            "ms": 2542,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 84,
+            "ms": 2564,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 85,
+            "ms": 2595,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 86,
+            "ms": 2627,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 87,
+            "ms": 2658,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 88,
+            "ms": 2689,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 89,
+            "ms": 2720,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 90,
+            "ms": 2750,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 91,
+            "ms": 2781,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 92,
+            "ms": 2811,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 93,
+            "ms": 2842,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 94,
+            "ms": 2873,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 95,
+            "ms": 2905,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 96,
+            "ms": 2935,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 97,
+            "ms": 2966,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 98,
+            "ms": 2996,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 0,
+            "ms": 3012,
+            "stage": "shared_close_start"
+          },
+          {
+            "index": 0,
+            "ms": 3012,
+            "stage": "shared_close_done"
+          }
+        ]
+      },
+      "jobVerified": true,
+      "framesOrdered": true,
+      "completeCleanupCriterion": "FAIL",
+      "note": "No added ACK delay; actual pump/host timing is measured, not presumed fast"
+    },
+    {
+      "name": "cleanup-decoupled-slow",
+      "driverExit": 0,
+      "probe": {
+        "acked": 39,
+        "allACKBefore3s": false,
+        "completeTR028RepairCandidate": false,
+        "emitted": 40,
+        "error": "CLEANUP_UNCONFIRMED",
+        "historicalNativeRootProved": false,
+        "kind": "TEST_SEAM_NO_TARGET_RAW_PIPE",
+        "maxPending": 20,
+        "nativeWorkBefore3s": true,
+        "operationsPublished": 6,
+        "operationsStarted": 6,
+        "targetAttach": "NOT_RUN",
+        "timeline": [
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "stop_start"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 1,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 2,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 3,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 4,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 5,
+            "ms": 0,
+            "stage": "native_start"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 4,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 5,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 2,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 1,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 3,
+            "ms": 0,
+            "stage": "native_return"
+          },
+          {
+            "index": 0,
+            "ms": 14,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 1,
+            "ms": 14,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 2,
+            "ms": 14,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 3,
+            "ms": 15,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 4,
+            "ms": 15,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 5,
+            "ms": 15,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 1,
+            "ms": 77,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 2,
+            "ms": 154,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 3,
+            "ms": 233,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 4,
+            "ms": 309,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 5,
+            "ms": 387,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 6,
+            "ms": 465,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 7,
+            "ms": 543,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 8,
+            "ms": 621,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 9,
+            "ms": 698,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 10,
+            "ms": 775,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 11,
+            "ms": 853,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 12,
+            "ms": 930,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 13,
+            "ms": 1009,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 14,
+            "ms": 1087,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 15,
+            "ms": 1164,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 16,
+            "ms": 1243,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 17,
+            "ms": 1321,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 18,
+            "ms": 1400,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 19,
+            "ms": 1478,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 20,
+            "ms": 1556,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 1,
+            "ms": 1556,
+            "stage": "gated_work_poll"
+          },
+          {
+            "index": 21,
+            "ms": 1633,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 22,
+            "ms": 1712,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 23,
+            "ms": 1789,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 24,
+            "ms": 1867,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 25,
+            "ms": 1944,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 26,
+            "ms": 2022,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 27,
+            "ms": 2099,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 28,
+            "ms": 2177,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 29,
+            "ms": 2254,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 30,
+            "ms": 2332,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 31,
+            "ms": 2409,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 32,
+            "ms": 2486,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 33,
+            "ms": 2563,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 34,
+            "ms": 2640,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 35,
+            "ms": 2718,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 36,
+            "ms": 2780,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 37,
+            "ms": 2841,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 38,
+            "ms": 2918,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 39,
+            "ms": 2996,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 0,
+            "ms": 3011,
+            "stage": "shared_close_start"
+          },
+          {
+            "index": 0,
+            "ms": 3012,
+            "stage": "shared_close_done"
+          }
+        ]
+      },
+      "jobVerified": true,
+      "framesOrdered": true,
+      "candidateCompleteCleanup": "FAIL"
+    },
+    {
+      "name": "preparation-context-and-backpressure",
+      "driverExit": 0,
+      "probe": {
+        "acked": 120,
+        "allACKBefore3s": false,
+        "completeTR028RepairCandidate": false,
+        "emitted": 120,
+        "error": "IPC_ERROR",
+        "historicalNativeRootProved": false,
+        "kind": "TEST_SEAM_NO_TARGET_RAW_PIPE",
+        "maxPending": 120,
+        "nativeWorkBefore3s": false,
+        "operationsPublished": 4,
+        "operationsStarted": 4,
+        "targetAttach": "NOT_RUN",
+        "timeline": [
+          {
+            "index": 0,
+            "ms": 24,
+            "stage": "post_drain_control_poll"
+          },
+          {
+            "index": 0,
+            "ms": 0,
+            "stage": "prepare_start"
+          },
+          {
+            "index": 0,
+            "ms": 13,
+            "stage": "native_start"
+          },
+          {
+            "index": 1,
+            "ms": 13,
+            "stage": "native_start"
+          },
+          {
+            "index": 2,
+            "ms": 13,
+            "stage": "native_start"
+          },
+          {
+            "index": 3,
+            "ms": 13,
+            "stage": "native_start"
+          },
+          {
+            "index": 1,
+            "ms": 91,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 2,
+            "ms": 168,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 3,
+            "ms": 245,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 4,
+            "ms": 322,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 5,
+            "ms": 399,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 6,
+            "ms": 477,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 7,
+            "ms": 554,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 8,
+            "ms": 633,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 9,
+            "ms": 710,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 10,
+            "ms": 787,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 11,
+            "ms": 864,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 12,
+            "ms": 942,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 13,
+            "ms": 1019,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 14,
+            "ms": 1097,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 15,
+            "ms": 1163,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 16,
+            "ms": 1243,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 17,
+            "ms": 1318,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 18,
+            "ms": 1396,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 19,
+            "ms": 1473,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 20,
+            "ms": 1551,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 21,
+            "ms": 1628,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 22,
+            "ms": 1706,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 23,
+            "ms": 1784,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 24,
+            "ms": 1864,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 25,
+            "ms": 1940,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 26,
+            "ms": 2002,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 27,
+            "ms": 2080,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 28,
+            "ms": 2157,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 29,
+            "ms": 2235,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 30,
+            "ms": 2312,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 0,
+            "ms": 2343,
+            "stage": "native_cancelled_return"
+          },
+          {
+            "index": 1,
+            "ms": 2343,
+            "stage": "native_cancelled_return"
+          },
+          {
+            "index": 3,
+            "ms": 2343,
+            "stage": "native_cancelled_return"
+          },
+          {
+            "index": 2,
+            "ms": 2343,
+            "stage": "native_cancelled_return"
+          },
+          {
+            "index": 0,
+            "ms": 2358,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 1,
+            "ms": 2358,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 2,
+            "ms": 2358,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 3,
+            "ms": 2358,
+            "stage": "native_result_published"
+          },
+          {
+            "index": 31,
+            "ms": 2390,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 32,
+            "ms": 2467,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 33,
+            "ms": 2545,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 34,
+            "ms": 2622,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 35,
+            "ms": 2699,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 36,
+            "ms": 2777,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 37,
+            "ms": 2854,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 38,
+            "ms": 2919,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 39,
+            "ms": 2997,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 40,
+            "ms": 3074,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 41,
+            "ms": 3151,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 42,
+            "ms": 3229,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 43,
+            "ms": 3306,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 44,
+            "ms": 3383,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 45,
+            "ms": 3461,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 46,
+            "ms": 3537,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 47,
+            "ms": 3616,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 48,
+            "ms": 3691,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 49,
+            "ms": 3768,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 50,
+            "ms": 3832,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 51,
+            "ms": 3908,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 52,
+            "ms": 3986,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 53,
+            "ms": 4062,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 54,
+            "ms": 4140,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 55,
+            "ms": 4218,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 56,
+            "ms": 4296,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 57,
+            "ms": 4374,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 58,
+            "ms": 4452,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 59,
+            "ms": 4530,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 60,
+            "ms": 4608,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 61,
+            "ms": 4671,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 62,
+            "ms": 4747,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 63,
+            "ms": 4824,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 64,
+            "ms": 4888,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 65,
+            "ms": 4964,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 66,
+            "ms": 5042,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 67,
+            "ms": 5121,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 68,
+            "ms": 5199,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 69,
+            "ms": 5277,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 70,
+            "ms": 5356,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 71,
+            "ms": 5435,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 72,
+            "ms": 5512,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 73,
+            "ms": 5590,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 74,
+            "ms": 5668,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 75,
+            "ms": 5746,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 76,
+            "ms": 5824,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 77,
+            "ms": 5902,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 78,
+            "ms": 5979,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 79,
+            "ms": 6057,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 80,
+            "ms": 6136,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 81,
+            "ms": 6213,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 82,
+            "ms": 6289,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 83,
+            "ms": 6367,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 84,
+            "ms": 6444,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 85,
+            "ms": 6522,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 86,
+            "ms": 6599,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 87,
+            "ms": 6663,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 88,
+            "ms": 6741,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 89,
+            "ms": 6817,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 90,
+            "ms": 6896,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 91,
+            "ms": 6973,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 92,
+            "ms": 7052,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 93,
+            "ms": 7129,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 94,
+            "ms": 7207,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 95,
+            "ms": 7285,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 96,
+            "ms": 7361,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 97,
+            "ms": 7438,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 98,
+            "ms": 7517,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 99,
+            "ms": 7596,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 100,
+            "ms": 7675,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 101,
+            "ms": 7754,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 102,
+            "ms": 7833,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 103,
+            "ms": 7911,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 104,
+            "ms": 7991,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 105,
+            "ms": 8070,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 106,
+            "ms": 8149,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 107,
+            "ms": 8228,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 108,
+            "ms": 8307,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 109,
+            "ms": 8386,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 110,
+            "ms": 8465,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 111,
+            "ms": 8544,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 112,
+            "ms": 8623,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 113,
+            "ms": 8701,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 114,
+            "ms": 8780,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 115,
+            "ms": 8859,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 116,
+            "ms": 8939,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 117,
+            "ms": 9018,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 118,
+            "ms": 9081,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 119,
+            "ms": 9160,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 120,
+            "ms": 9239,
+            "stage": "raw_ack"
+          },
+          {
+            "index": 0,
+            "ms": 9254,
+            "stage": "IPC_ERROR"
+          },
+          {
+            "index": 0,
+            "ms": 9255,
+            "stage": "shared_close_start"
+          },
+          {
+            "index": 0,
+            "ms": 9255,
+            "stage": "shared_close_done"
+          }
+        ]
+      },
+      "jobVerified": true,
+      "framesOrdered": true
+    }
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_worker.cpp",
+      "sha256": "1cd2e11849382776b8c8c9dc381ffdd142ce44b3b672534c3f33fa290e8c1535"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\BuildFridaWorker.py",
+      "sha256": "1406fd03cd80536b66c6e475a0ae613cbaa61f39a6fee06d714b60d8f4c95aac"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party\\nlohmann\\json.hpp",
+      "sha256": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit\\frida-core.h",
+      "sha256": "164e14fec1cb02550af690c5122f96f86a88069e40f3953f96acbd001a425b43"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\src\\devkit\\frida-core.lib",
+      "sha256": "89526237bdca03a23ecc05359ed9632fbf601af6b30a72699cb57d544363a8b2"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\native\\frida-env.dat",
+      "sha256": "8348bd8bdb4f841249cef88d60205944e963b7e9addd88742d9109d8cd8ce090"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_worker_group.h",
+      "sha256": "c7c6dbb8c5399672ddeae14fdce5c2c2d23cfe9eeb8c723a9258179a1e30c155"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_worker_schedule.h",
+      "sha256": "ac1a77d6a65a092479dbd2d9fdb301c72887cf22fc0bf6b7fee6e5d9968d5bea"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_internal_progress.h",
+      "sha256": "982214aa29a09767190a4ad0c898a2912828024918220e849dd2bdeead68c13c"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_internal_progress_file.h",
+      "sha256": "46b1a75b0d7243f634e547ce47ec442b1936edc50bb88c997eeb688db1a118ac"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_agent_bringup.js",
+      "sha256": "4c3498f6acc4d7909f8449f4868a55b9d67c5af7b6828f0782ea3ddcdeabf271"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_timezone_profile.js",
+      "sha256": "0c7d98b9c62aa10a4a31bfbc6197d78ceefdf86b185018ecc346c59d7f0e2bbd"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default\\trace_agent_compiled.js",
+      "sha256": "4c4432751f8ed5c91ec496c28bfcc296d9d06a1b86af3c013e1727de4f16fb20"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_worker_bringup.h",
+      "sha256": "4fed78887b5eb43ca92546b63ee1175847c3277efbd9c9160ffe94488e48cd65"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n7-diagnostic-20261001\\worker-default\\trace_agent_embedded.h",
+      "sha256": "cd951a682dd02ea0e763d20eb611896d1aa9490d26e409c22e94b7532b731c98"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_identity_handshake.h",
+      "sha256": "938b89715437a018d4f01dfbde89df6d3b936c966df09107ae5a6235de67874d"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_backend.h",
+      "sha256": "6189043d3994f0b0c3bfe8db8220dac72754bd63fe5ddf1cfa7750290b5695ee"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party\\frida-policy\\build-toolchain.json",
+      "sha256": "3cde69a0090b2aae3d5898d83925cc9e40fa4ae1062ece1a835dece256e00d02"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_probe.cpp",
+      "sha256": "95eaf47aeec5c390f2afec82a67d3b1fee3cbbeb2cb98e4589052eaf4eed1ecd"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_pipe_pump_host.cpp",
+      "sha256": "07445d2ed6412f4f6247ec5cf280971616b81a2e95391e325a4a1bb53847f671"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_worker_client.h",
+      "sha256": "952633b6a355566b5fd35c83cae217e6847d113e496f7969eec763e9562ced83"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_host_deadlines.h",
+      "sha256": "1773c2d54eba46266b4e0c6bedbb077698d29e1894353cc9ca96347b072234ad"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\TestN7PrivatePipe.py",
+      "sha256": "0c2121284206c1bb925cbb3fe6a6610646db00cefb46fd6939c8d578dd268e4e"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\analyzer\\Release\\analyzer_test_core.lib",
+      "sha256": "d84b1ca94c2fc4645f8a3f46f83b4aa860c509d3c9a2f125a65f4025d2b5022d"
+    }
+  ]
+}
