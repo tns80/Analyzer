@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import time
 import uuid
+from trace_teardown_evidence import observe_exit, error_fact
 
 kernel = ctypes.WinDLL('kernel32', use_last_error=True)
 kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];kernel.OpenProcess.restype=wintypes.HANDLE
@@ -15,6 +16,15 @@ kernel.CloseHandle.argtypes=[wintypes.HANDLE];kernel.CloseHandle.restype=wintype
 kernel.CreateFileW.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,wintypes.LPVOID,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE];kernel.CreateFileW.restype=wintypes.HANDLE
 kernel.WriteFile.argtypes=[wintypes.HANDLE,wintypes.LPVOID,wintypes.DWORD,ctypes.POINTER(wintypes.DWORD),wintypes.LPVOID];kernel.WriteFile.restype=wintypes.BOOL
 kernel.ReadFile.argtypes=kernel.WriteFile.argtypes;kernel.ReadFile.restype=wintypes.BOOL
+kernel.PeekNamedPipe.argtypes=[wintypes.HANDLE,wintypes.LPVOID,wintypes.DWORD,wintypes.LPVOID,ctypes.POINTER(wintypes.DWORD),wintypes.LPVOID];kernel.PeekNamedPipe.restype=wintypes.BOOL
+kernel.GetProcessTimes.argtypes=[wintypes.HANDLE]+[ctypes.POINTER(wintypes.FILETIME)]*4;kernel.GetProcessTimes.restype=wintypes.BOOL
+kernel.QueryFullProcessImageNameW.argtypes=[wintypes.HANDLE,wintypes.DWORD,wintypes.LPWSTR,ctypes.POINTER(wintypes.DWORD)];kernel.QueryFullProcessImageNameW.restype=wintypes.BOOL
+
+
+class TeardownFailure(RuntimeError):
+    def __init__(self, report):
+        super().__init__('owned fixture teardown did not confirm every held-handle exit0')
+        self.report = report
 
 
 class Tree:
@@ -27,6 +37,7 @@ class Tree:
                                          'holder', str(depth), str(fanout)], creationflags=subprocess.CREATE_NO_WINDOW)
         self.nodes = {}
         self.handles = {}
+        self.exit_records = {}
         self.await_count(5 if depth == 2 and fanout == 0 else fanout + 3)
         self.root = next(n for n in self.nodes.values() if n['role'] == 'root')
         self.sibling = next(n for n in self.nodes.values() if n['role'] == 'sibling')
@@ -45,11 +56,24 @@ class Tree:
                 except json.JSONDecodeError:
                     continue
                 assert row['kind'] == 'ready' and row['pid'] == int(p.stem)
-                self.nodes[row['pid']] = row
                 handle = kernel.OpenProcess(0x1000 | 0x100000, False, row['pid'])
                 if not handle:
                     raise ctypes.WinError(ctypes.get_last_error())
+                try:
+                    times = [wintypes.FILETIME() for _ in range(4)]
+                    if not kernel.GetProcessTimes(handle, *[ctypes.byref(t) for t in times]): raise ctypes.WinError(ctypes.get_last_error())
+                    ticks = str((times[0].dwHighDateTime << 32) | times[0].dwLowDateTime)
+                    buffer = ctypes.create_unicode_buffer(32768); length = wintypes.DWORD(len(buffer))
+                    if not kernel.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(length)): raise ctypes.WinError(ctypes.get_last_error())
+                    assert ticks == row['creationTimeTicks'] and buffer.value.casefold() == row['path'].casefold(), 'owned held-handle identity mismatch'
+                except Exception:
+                    kernel.CloseHandle(handle); raise
+                self.nodes[row['pid']] = row
                 self.handles[row['pid']] = handle
+                self.exit_records[row['pid']] = {'identity': dict(row), 'heldHandleIdentityVerified': True,
+                    'handleProvenance': 'opened once at fixture ready, retained throughout attach/teardown; never PID-reopened',
+                    'qAttempts': [], 'observations': [], 'finalOwnedTargetState': 'NOT_OBSERVED'}
+                self.persist_exit(self.exit_records[row['pid']])
 
     def await_count(self, count):
         deadline = time.monotonic() + 8
@@ -60,6 +84,21 @@ class Tree:
             time.sleep(.02)
 
     def command(self, pid, command):
+        q = None
+        if command == 'q':
+            q = {'requestedAt': time.time(), 'sent': False, 'bytesWritten': 0, 'result': None, 'error': None}
+            self.exit_records[pid]['qAttempts'].append(q); self.persist_exit(self.exit_records[pid])
+        try:
+            result = self._command(pid, command, q)
+            if q is not None: q['result'] = result
+            return result
+        except Exception as error:
+            if q is not None: q['error'] = error_fact(error)
+            raise
+        finally:
+            if q is not None: self.persist_exit(self.exit_records[pid])
+
+    def _command(self, pid, command, q):
         assert pid in self.nodes and (command in ('h', 'q', 'spawn') or command in ('g 1', 'g 7'))
         name = rf'\\.\pipe\analyzer-n7-{self.run}-{pid}'
         deadline = time.monotonic() + 3
@@ -73,12 +112,23 @@ class Tree:
             time.sleep(.01)
         try:
             request=ctypes.create_string_buffer((command+'\n').encode('ascii'));written=wintypes.DWORD()
-            if not kernel.WriteFile(pipe,request,len(request.value),ctypes.byref(written),None) or written.value!=len(request.value):
-                raise ctypes.WinError(ctypes.get_last_error())
+            succeeded = bool(kernel.WriteFile(pipe,request,len(request.value),ctypes.byref(written),None))
+            write_error = None if succeeded else ctypes.get_last_error()
+            if q is not None:
+                q.update(sent=succeeded and written.value==len(request.value), bytesWritten=written.value, writeSucceeded=succeeded, writeWin32Error=write_error)
+                self.persist_exit(self.exit_records[pid])
+            if not succeeded or written.value!=len(request.value):
+                raise ctypes.WinError(write_error or 0)
             response = b''
+            response_deadline = time.monotonic() + 3
             while b'\n' not in response:
+                available = wintypes.DWORD()
+                if not kernel.PeekNamedPipe(pipe,None,0,None,ctypes.byref(available),None): raise ctypes.WinError(ctypes.get_last_error())
+                if not available.value:
+                    if time.monotonic() >= response_deadline: raise TimeoutError('owned fixture reply timeout (3s)')
+                    time.sleep(.01); continue
                 buffer=ctypes.create_string_buffer(4096);received=wintypes.DWORD()
-                if not kernel.ReadFile(pipe,buffer,len(buffer),ctypes.byref(received),None) or not received.value:
+                if not kernel.ReadFile(pipe,buffer,min(len(buffer),available.value),ctypes.byref(received),None) or not received.value:
                     raise ctypes.WinError(ctypes.get_last_error())
                 response += buffer.raw[:received.value]
                 if len(response) > 4096:
@@ -86,6 +136,8 @@ class Tree:
         finally:
             kernel.CloseHandle(pipe)
         result = json.loads(response.decode('utf-8'))
+        if q is not None:
+            q['result'] = result; self.persist_exit(self.exit_records[pid])
         assert result['pid'] == pid
         return result
 
@@ -110,36 +162,58 @@ class Tree:
         return selected
 
     def wait_exit(self, pid):
-        deadline = time.monotonic() + 12
-        while time.monotonic() < deadline:
-            rows = [json.loads(s) for s in (self.directory / f'{pid}.jsonl').read_text(encoding='utf-8').splitlines()]
-            if rows[-1]['kind'] == 'naturalExit':
-                assert rows[-1]['exitCode'] == 0
-                assert kernel.WaitForSingleObject(self.handles[pid], 5000) == 0
-                code = wintypes.DWORD()
-                assert kernel.GetExitCodeProcess(self.handles[pid], ctypes.byref(code)) and code.value == 0
-                return rows[-1]
-            time.sleep(.02)
-        raise RuntimeError('owned fixture failed natural exit')
+        record = observe_exit(self.exit_records[pid], lambda: self.query_exit(pid), lambda: self.exit_markers(pid), self.persist_exit)
+        if record['firstFinalState'] != 'EXIT_ZERO': raise TeardownFailure({'status': 'FAIL', 'targets': [record]})
+        return record
+
+    def exit_markers(self, pid):
+        rows = []
+        for line in (self.directory / f'{pid}.jsonl').read_text(encoding='utf-8').splitlines():
+            try: rows.append(json.loads(line))
+            except json.JSONDecodeError: continue  # concurrent incomplete tail, not a fabricated marker
+        return (next((r for r in reversed(rows) if r['kind']=='naturalExit'),None),
+                next((r for r in reversed(rows) if r['kind']=='exit'),None))
+
+    def query_exit(self, pid):
+        wait = kernel.WaitForSingleObject(self.handles[pid],0)
+        wait_error = ctypes.get_last_error() if wait == 0xffffffff else None
+        code = wintypes.DWORD(); succeeded = bool(kernel.GetExitCodeProcess(self.handles[pid],ctypes.byref(code)))
+        error = None if succeeded else ctypes.get_last_error()
+        return {'waitResult': wait, 'waitError': wait_error, 'exitQuerySucceeded': succeeded,
+                'exitCode': code.value if succeeded else None, 'exitQueryError': error}
+
+    def persist_exit(self, record):
+        (self.directory / f"exit-{record['identity']['pid']}.json").write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8',newline='\n')
 
     def finish(self):
-        self.refresh()
+        failures = []; command_errors = []
+        try: self.refresh()
+        except Exception as error: failures.append(error_fact(error))
         # Descendants first: never consume foreign references or force target termination.
         remaining = set(self.nodes)
         while remaining:
             leaves = [pid for pid in remaining if not any(self.nodes[q]['parentPid'] == pid for q in remaining)]
             if not leaves:
-                raise RuntimeError('independent tree cycle')
+                failures.append({'type':'RuntimeError','message':'independent tree cycle'}); break
             for pid in leaves:
-                rows = [json.loads(s) for s in (self.directory / f'{pid}.jsonl').read_text(encoding='utf-8').splitlines()]
-                if rows[-1]['kind'] != 'naturalExit':
-                    self.command(pid, 'q')
-                self.wait_exit(pid)
+                record = self.exit_records[pid]
+                try:
+                    observed = self.query_exit(pid)
+                    # Never send q to a signaled handle or repeat a previously sent q.
+                    if observed['waitResult'] == 258 and not any(q['sent'] for q in record['qAttempts']):
+                        try: self.command(pid,'q')
+                        except Exception as error: command_errors.append({'pid':pid,'phase':'q','error':error_fact(error)})
+                    self.wait_exit(pid)
+                except Exception as error: failures.append({'pid':pid,'phase':'exit-observation','error':error_fact(error)})
                 remaining.remove(pid)
-        assert self.process.wait(timeout=5) == 0
+        report = {'status': 'PASS' if not failures and all(r.get('firstFinalState')=='EXIT_ZERO' for r in self.exit_records.values()) else 'FAIL',
+                  'failures': failures, 'commandErrors': command_errors, 'targets': list(self.exit_records.values()), 'targetKill': False}
+        (self.directory/'teardown.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8',newline='\n')
         for handle in self.handles.values():
             kernel.CloseHandle(handle)
         self.handles.clear()
+        if report['status'] != 'PASS': raise TeardownFailure(report)
+        return report
 
 
 def standalone(fixture, directory):

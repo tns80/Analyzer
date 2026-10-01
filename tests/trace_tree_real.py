@@ -8,9 +8,11 @@ import queue
 import subprocess
 import threading
 import time
+import traceback
 from trace_tree_oracle import Tree
 from trace_n7_partition_oracle import validate_partition
 from trace_n7_observation import ObservationWatchdog
+from trace_teardown_evidence import persist_final_result, error_fact
 
 
 def sha(path):
@@ -28,12 +30,13 @@ def main():
     assert gate['status'] == 'PASS' and gate['realAttach'] == 'NOT_RUN'
     for item in gate['inputs']:
         assert sha(Path(item['path'])) == item['sha256'], item['path']
-    for path in (host, worker, fixture, Path(__file__).resolve(), Path(__file__).with_name('trace_tree_oracle.py').resolve(), Path(__file__).with_name('trace_n7_partition_oracle.py').resolve(), Path(__file__).with_name('trace_n7_observation.py').resolve()):
+    for path in (host, worker, fixture, Path(__file__).resolve(), Path(__file__).with_name('trace_tree_oracle.py').resolve(), Path(__file__).with_name('trace_n7_partition_oracle.py').resolve(), Path(__file__).with_name('trace_n7_observation.py').resolve(), Path(__file__).with_name('trace_teardown_evidence.py').resolve()):
         assert any(Path(r['path']) == path and r['sha256'] == sha(path) for r in gate['inputs']), path
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     session = out / 'session'
     budget = args.mode.startswith('budget')
+    exit_scenario = args.mode in ('pre-exit', 'attempt-exit', 'prepared-exit', 'recorded-exit')
     tree = Tree(fixture, out / 'oracle', depth=0 if budget else 2, fanout=17 if budget else 0)
     driver = None
     result = {'status': 'FAIL', 'mode': args.mode, 'kind': 'REAL_OS_WITH_INDEPENDENT_OWNED_TREE_ORACLE',
@@ -153,10 +156,11 @@ def main():
             if recording: stage = wait(('detached', 'terminal'), timeout=15)
             host_exit = driver.wait(timeout=5)
             capture = json.loads((session / 'result.json').read_text(encoding='utf-8'))
-            if budget:
+            if budget or exit_scenario:
                 assert host_exit in (0, 1)
                 if capture['driverStatus'] == 'FAIL':
-                    assert capture['driverFailure']['code'] in ('TRACE_TIMEOUT', 'CLEANUP_UNCONFIRMED', 'IPC_ERROR'), 'unexpected driver failure'
+                    allowed = ('TRACE_TIMEOUT', 'CLEANUP_UNCONFIRMED', 'IPC_ERROR') if budget else ('CLEANUP_UNCONFIRMED',)
+                    assert capture['driverFailure']['code'] in allowed, 'unexpected driver failure'
                     assert capture['driverFailure']['message'] == capture['error']
             else:
                 assert host_exit == 0 and capture['driverStatus'] == 'PASS' and capture['cleanup']['cleanupStatus'] == 'complete' and capture['workerExitCode'] == 0
@@ -229,7 +233,13 @@ def main():
                 elif t['pid'] == exited:
                     assert t['status'] == ('partial' if args.mode == 'recorded-exit' else 'failed') and 'PROCESS_EXITED' in t['reasonCodes']
                 else:
-                    assert t['status'] == 'recorded' and not t['reasonCodes']
+                    if exit_scenario:
+                        # TR-026 requires actual surviving-target recording/calls,
+                        # not the N8 complete-cleanup gate. Partition oracle already
+                        # checks window/status/reason truth; cleanup remains exposed.
+                        assert t['status'] in ('recorded', 'partial')
+                    else:
+                        assert t['status'] == 'recorded' and not t['reasonCodes']
             if not budget: assert capture['traceStatus'] == ('partial' if denied or exited else 'complete')
             # Safety/semantics remain mandatory even when no recording was possible.
             for pid in tree.nodes:
@@ -245,15 +255,19 @@ def main():
                           sourceLevels=['REAL_OS', 'independent owned oracle'] + (['compiled child denial TEST_SEAM'] if denied else []))
     except Exception as error:
         result['error'] = str(error)
-        raise
+        result['status'] = 'FAIL'
+        result['assertionFailure'] = error_fact(error)
+        result['assertionTraceback'] = traceback.format_exc()
     finally:
-        if driver is not None and driver.poll() is None:
-            # Exact owned host only; its Job is restricted to the worker, not targets.
-            driver.kill(); driver.wait(timeout=5); result['hostWatchdog'] = 'triggered'
-        tree.finish()
-        result['allOwnedNaturalExitCodes'] = [0] * len(tree.nodes)
-        (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
-    print(args.mode, result['status'], result['traceStatus'], result['selectedEvents'])
+        try:
+            if driver is not None and driver.poll() is None:
+                # Exact owned host only; its Job is restricted to the worker, not targets.
+                driver.kill(); driver.wait(timeout=5); result['hostWatchdog'] = 'triggered'
+        except Exception as error:
+            result['status'] = 'FAIL'; result['hostTeardownFailure'] = error_fact(error)
+        persist_final_result(result, tree.finish, out/'result.json')
+    print(args.mode, result['status'], result.get('traceStatus'), result.get('selectedEvents'))
+    if result['status'] != 'PASS': raise SystemExit(1)
 
 
 if __name__ == '__main__':
