@@ -20,7 +20,7 @@ struct TraceHostDeadlines {
 };
 inline const char* driverFailureCode(const std::string& error) {
     if(error=="worker response timeout")return "TRACE_TIMEOUT";
-    if(error.starts_with("CLEANUP_UNCONFIRMED:"))return "CLEANUP_UNCONFIRMED";
+    if(error.starts_with("CLEANUP_UNCONFIRMED:") || error=="worker cleanup exit timeout" || error=="cleanup unconfirmed")return "CLEANUP_UNCONFIRMED";
     if(error.starts_with("IPC read closed:") || error=="IPC write" || error=="IPC read")return "IPC_ERROR";
     if(error.starts_with("PROTOCOL_ERROR"))return "PROTOCOL_ERROR";
     return "BACKEND_UNAVAILABLE"; // Unknown driver error retains its exact text.

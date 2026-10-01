@@ -9,6 +9,8 @@ import subprocess
 import threading
 import time
 from trace_tree_oracle import Tree
+from trace_n7_partition_oracle import validate_partition
+from trace_n7_observation import ObservationWatchdog
 
 
 def sha(path):
@@ -19,14 +21,14 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ('host', 'worker', 'fixture', 'gate', 'output'):
         parser.add_argument(name, type=Path)
-    parser.add_argument('mode', choices=('root', 'tree', 'late', 'pre-exit', 'attempt-exit', 'prepared-exit', 'recorded-exit', 'denied', 'budget', 'budget-denied'))
+    parser.add_argument('mode', choices=('root', 'tree', 'late', 'pre-exit', 'attempt-exit', 'prepared-exit', 'recorded-exit', 'denied', 'budget', 'budget-denied', 'short-child-before-freeze'))
     args = parser.parse_args()
     host, worker, fixture = [p.resolve() for p in (args.host, args.worker, args.fixture)]
     gate = json.loads(args.gate.read_text(encoding='utf-8'))
     assert gate['status'] == 'PASS' and gate['realAttach'] == 'NOT_RUN'
     for item in gate['inputs']:
         assert sha(Path(item['path'])) == item['sha256'], item['path']
-    for path in (host, worker, fixture, Path(__file__).resolve(), Path(__file__).with_name('trace_tree_oracle.py').resolve()):
+    for path in (host, worker, fixture, Path(__file__).resolve(), Path(__file__).with_name('trace_tree_oracle.py').resolve(), Path(__file__).with_name('trace_n7_partition_oracle.py').resolve(), Path(__file__).with_name('trace_n7_observation.py').resolve()):
         assert any(Path(r['path']) == path and r['sha256'] == sha(path) for r in gate['inputs']), path
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -43,24 +45,46 @@ def main():
         driver.stdin.write(value + '\n'); driver.stdin.flush()
 
     def wait(kind, predicate=lambda x: True, timeout=15):
-        deadline = time.monotonic() + timeout
+        watchdog = ObservationWatchdog(time.monotonic(), timeout)
+        wire_path = session / 'wire.jsonl'
+        wire_offset = 0
+        identity = None
         while True:
-            if time.monotonic() >= deadline:
-                raise RuntimeError('missing host milestone ' + kind)
+            if wire_path.exists():
+                with wire_path.open('r', encoding='utf-8') as stream:
+                    stream.seek(wire_offset)
+                    while True:
+                        begin = stream.tell(); line = stream.readline()
+                        if not line.endswith('\n'): wire_offset = begin; break
+                        wire_offset = stream.tell(); row = json.loads(line)
+                        if row['direction'] != 'worker-host': continue
+                        frame = row['frame']
+                        if identity is None: identity = (frame['sessionId'], frame['nonce'])
+                        assert (frame['sessionId'], frame['nonce']) == identity and frame['protocolVersion'] == 1
+                        sequence = frame['batchSequence']
+                        assert sequence == watchdog.sequence + 1, 'observer saw invalid worker sequence'
+                        watchdog.observe(time.monotonic(), sequence)
+            if watchdog.expired(time.monotonic()):
+                raise RuntimeError('missing host milestone ' + str(kind) + '; no new worker frame for ' + str(timeout) + 's')
             try:
                 item = messages.get(timeout=.1)
             except queue.Empty:
                 if driver.poll() is not None:
-                    raise RuntimeError('host exited before ' + kind)
+                    raise RuntimeError('host exited before ' + str(kind))
                 continue
             seen.append(item)
-            if item.get('kind') == kind and predicate(item):
+            if item.get('kind') in (kind if isinstance(kind, tuple) else (kind,)) and predicate(item):
                 return item
 
     try:
         before = {pid: tree.command(pid, 'g 1') for pid in tree.nodes}
         heartbeats = {pid: tree.command(pid, 'h') for pid in tree.nodes}
         initial_descendants = tree.descendants()
+        before_freeze_exit = None
+        if args.mode == 'short-child-before-freeze':
+            before_freeze_exit = next(p for p in initial_descendants - {tree.root['pid']} if not any(n['parentPid'] == p for n in tree.nodes.values()))
+            tree.command(before_freeze_exit, 'q'); tree.wait_exit(before_freeze_exit)
+            initial_descendants.remove(before_freeze_exit)
         scope = 'root' if args.mode == 'root' else 'existing-tree'
         with (out / 'host.stdout.jsonl').open('w', encoding='utf-8') as log, (out / 'host.stderr.log').open('wb') as err:
             driver = subprocess.Popen([str(host), str(tree.root['pid']), scope, str(worker), str(session), args.mode],
@@ -106,28 +130,64 @@ def main():
                 attempted = wait('attempted')
                 exited = attempted['pid']; assert exited == expected_queue[1]
                 tree.command(exited, 'q'); tree.wait_exit(exited); command('continue')
-            wait('prepared')
-            if args.mode == 'prepared-exit':
+            stage = wait(('prepared', 'terminal', 'detached'))
+            if args.mode == 'prepared-exit' and stage['kind'] == 'prepared':
                 exited = next(p for p in expected_queue[1:] if not any(n['parentPid'] == p for n in tree.nodes.values()))
                 tree.command(exited, 'q'); tree.wait_exit(exited)
-            command('record')
-            wait('recording')
-            if late:
+            recording = False
+            if stage['kind'] == 'prepared':
+                command('record')
+                stage = wait(('recording', 'terminal', 'detached'))
+                recording = stage['kind'] == 'recording'
+            if late and recording:
                 result['causalOrder'].append('all applicable initial windows opened after shared record barrier')
             actual = {}
-            for pid in list(tree.nodes):
-                if pid != exited:
+            for pid in list(tree.nodes) if recording else []:
+                if pid not in (exited, before_freeze_exit):
                     actual[pid] = tree.command(pid, 'g 1')
             denied = expected_queue[1] if 'denied' in args.mode else None
-            if args.mode == 'recorded-exit':
+            if args.mode == 'recorded-exit' and recording:
                 exited = next(p for p in expected_queue[1:] if not any(n['parentPid'] == p for n in tree.nodes.values()))
                 wait('event', lambda m: m['pid'] == exited and m['api'] == 'GetLocalTime')
                 tree.command(exited, 'q'); tree.wait_exit(exited)
-            wait('detached', timeout=15)
-            assert driver.wait(timeout=5) == 0
+            if recording: stage = wait(('detached', 'terminal'), timeout=15)
+            host_exit = driver.wait(timeout=5)
             capture = json.loads((session / 'result.json').read_text(encoding='utf-8'))
-            assert capture['driverStatus'] == 'PASS' and capture['cleanup']['cleanupStatus'] == 'complete' and capture['workerExitCode'] == 0
+            if budget:
+                assert host_exit in (0, 1)
+                if capture['driverStatus'] == 'FAIL':
+                    assert capture['driverFailure']['code'] in ('TRACE_TIMEOUT', 'CLEANUP_UNCONFIRMED', 'IPC_ERROR'), 'unexpected driver failure'
+                    assert capture['driverFailure']['message'] == capture['error']
+            else:
+                assert host_exit == 0 and capture['driverStatus'] == 'PASS' and capture['cleanup']['cleanupStatus'] == 'complete' and capture['workerExitCode'] == 0
+            wire = [json.loads(line) for line in (session / 'wire.jsonl').read_text(encoding='utf-8').splitlines()]
+            attempts = capture['acceptedAttemptLedger']
+            sent_attempts = [r['frame']['body']['processId'] for r in wire if r['direction'] == 'worker-host' and r['frame']['opcode'] == 'attachAttemptStarted']
+            assert len(sent_attempts) == len(set(sent_attempts)) and set(sent_attempts) <= set(result['independentAttemptPrefix'])
+            assert set(attempts) <= set(sent_attempts)
+            causes = {}
+            for d in capture['diagnostics']:
+                causes.setdefault(d['processId'], set()).add(d['code'])
+            for r in wire:
+                f = r['frame']
+                if r['direction'] == 'worker-host' and f['opcode'] == 'processStopped':
+                    causes.setdefault(f['body']['processId'], set()).add(f['body']['reasonCode'])
+                if r['direction'] == 'worker-host' and f['opcode'] == 'loss' and (f['body']['lossUnknown'] or f['body']['droppedKnown']):
+                    causes.setdefault(f['body']['processId'], set()).add('PROTOCOL_ERROR')
+            for marker in seen:
+                if marker.get('kind') == 'stopRequested':
+                    reason = {'parent_exit': 'PROCESS_EXITED', 'cancelled': 'TRACE_CANCELLED', 'budget': 'TRACE_BUDGET_EXCEEDED', 'backend_error': 'BACKEND_UNAVAILABLE'}.get(marker['reason'])
+                    if reason: causes.setdefault(None, set()).add(reason)
+            result['partitionOracle'] = validate_partition(capture, result['independentExpectedC'], result['independentAttemptPrefix'], attempts, causes)
+            result['actualAcceptedAttemptLedger'] = attempts
+            result['actualDriverOutcome'] = capture['driverStatus']
+            result['actualDriverFailure'] = capture.get('driverFailure')
+            result['cleanup'] = capture['cleanup']
             targets, excluded = capture['targets'], capture['excluded']
+            for t in targets + excluded:
+                fact = by_pid[t['pid']]
+                assert t['processId'] == fact['id'] and t['processEvidenceId'] == fact['evidenceId']
+                assert t['creationTimeTicks'] == fact['creationTimeTicks'] and t['path'] == fact['path'] and t['runtimeArchitecture'] == fact['runtimeArchitecture']
             identities = [t['processId'] for t in targets + excluded]
             assert len(identities) == len(set(identities)) and set(identities) == set(result['independentExpectedC'])
             target_pids = {t['pid'] for t in targets}; excluded_pids = {t['pid'] for t in excluded}
@@ -135,15 +195,23 @@ def main():
             assert not {tree.holder['pid'], tree.sibling['pid']} & (target_pids | excluded_pids)
             if late:
                 assert late['pid'] not in target_pids | excluded_pids
-            assert [t['pid'] for t in targets] == [p for p in expected_queue if not(args.mode == 'pre-exit' and p == exited)]
-            for t in excluded:
-                expected_reason = 'CHILD_DISAPPEARED' if t['pid'] == exited else 'PROCESS_BUDGET'
-                assert t['reasonCode'] == expected_reason
+            if before_freeze_exit: assert before_freeze_exit not in target_pids | excluded_pids
             selected = [e for e in capture['events'] if e['api'] == 'GetLocalTime' or 'GetLocalTime' in e['apiCandidates']]
             expected_calls = set(expected_queue) - ({denied} if denied else set())
             if args.mode in ('pre-exit', 'attempt-exit', 'prepared-exit'):
                 expected_calls.remove(exited)
-            assert Counter(e['pid'] for e in selected) == Counter({p: 1 for p in expected_calls})
+            if budget:
+                # Calls are independently issued only after the actual initial-window
+                # barrier. A preparation failure cannot invent a call or a window.
+                expected_calls = expected_calls & set(actual)
+                assert set(e['pid'] for e in selected) <= expected_calls
+                assert all(n <= actual[p]['actualCalls'] for p, n in Counter(e['pid'] for e in selected).items())
+                # Missing calls may only remain missing with honest incomplete coverage/loss.
+                for t in targets:
+                    if t['status'] == 'recorded' and t['pid'] in expected_calls:
+                        assert Counter(e['pid'] for e in selected)[t['pid']] == 1
+            else:
+                assert Counter(e['pid'] for e in selected) == Counter({p: 1 for p in expected_calls})
             assert sum(a['count'] for a in capture['aggregates']) == len(capture['events'])
             assert {x for a in capture['aggregates'] for x in a['eventIds']} == {e['eventId'] for e in capture['events']}
             for e in capture['events']:
@@ -155,23 +223,25 @@ def main():
             for b in capture['bindings']:
                 assert b['processId'] in {t['processId'] for t in targets}
                 assert b['processEvidenceId'] == next(t['processEvidenceId'] for t in targets if t['processId'] == b['processId'])
-            for t in targets:
+            for t in targets if not budget else []:
                 if t['pid'] == denied:
                     assert t['status'] == 'failed' and 'ATTACH_DENIED' in t['reasonCodes']
                 elif t['pid'] == exited:
                     assert t['status'] == ('partial' if args.mode == 'recorded-exit' else 'failed') and 'PROCESS_EXITED' in t['reasonCodes']
                 else:
                     assert t['status'] == 'recorded' and not t['reasonCodes']
-            assert capture['traceStatus'] == ('partial' if budget or denied or exited else 'complete')
-            for pid in actual:
-                if pid == exited:
+            if not budget: assert capture['traceStatus'] == ('partial' if denied or exited else 'complete')
+            # Safety/semantics remain mandatory even when no recording was possible.
+            for pid in tree.nodes:
+                if pid in (exited, before_freeze_exit):
                     continue
                 after = tree.command(pid, 'g 1')
-                assert before[pid]['lastError'] == actual[pid]['lastError'] == after['lastError'] == 0x5a123456
-                assert actual[pid]['actualCalls'] == after['actualCalls'] == 1 and actual[pid]['year'] >= 2020 and after['year'] >= 2020
+                assert before[pid]['lastError'] == after['lastError'] == 0x5a123456
+                assert after['actualCalls'] == 1 and after['year'] >= 2020
+                if pid in actual: assert actual[pid]['lastError'] == after['lastError'] and actual[pid]['actualCalls'] == 1 and actual[pid]['year'] >= 2020
                 assert tree.command(pid, 'h')['value'] > heartbeats[pid]['value']
             result.update(status='PASS', selectedEvents=len(selected), rawEvents=len(capture['events']), traceStatus=capture['traceStatus'],
-                          before=before, during=actual, lateChild=late, naturalVictim=exited,
+                          before=before, during=actual, lateChild=late, naturalVictim=exited, beforeFreezeNaturalExit=before_freeze_exit,
                           sourceLevels=['REAL_OS', 'independent owned oracle'] + (['compiled child denial TEST_SEAM'] if denied else []))
     except Exception as error:
         result['error'] = str(error)

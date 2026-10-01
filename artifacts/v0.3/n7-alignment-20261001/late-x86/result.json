@@ -1,0 +1,215 @@
+{
+  "status": "PASS",
+  "mode": "late",
+  "kind": "REAL_OS_WITH_INDEPENDENT_OWNED_TREE_ORACLE",
+  "gateSHA256": "cd512a7d076962471e9d369ecfecce0213db2aed443e433b0c9e18599895a9b2",
+  "hostSHA256": "5add47006713cd26ce3abba3bc69df83cbe0d63aaa15cd7667e5db57018a4f5f",
+  "workerSHA256": "8708bf78e617ca5fc9fef71d6ef2d1b92ce3d916e3a9a08f12ad4f988c160970",
+  "fixtureSHA256": "d42a4aa067ebf9d0bfcb85c34a4b9a73f6f5980128e3eea22e01fca0ceeb4688",
+  "independentExpectedC": [
+    "p:25268:134353287396244543",
+    "p:5792:134353287396646963",
+    "p:8236:134353287396454614"
+  ],
+  "independentAttemptPrefix": [
+    "p:25268:134353287396244543",
+    "p:5792:134353287396646963",
+    "p:8236:134353287396454614"
+  ],
+  "freeze": {
+    "candidateCount": 3,
+    "frozenAt": "2026-10-01T11:45:40.324Z",
+    "kind": "frozen",
+    "observerCycle": 2,
+    "scope": "existing-tree"
+  },
+  "causalOrder": [
+    "host freeze received",
+    "actual new child creation and ready",
+    "record barrier not yet sent",
+    "all applicable initial windows opened after shared record barrier"
+  ],
+  "partitionOracle": {
+    "status": "PASS",
+    "candidateCount": 3,
+    "attemptCount": 3,
+    "targetCount": 3,
+    "excludedCount": 0,
+    "traceStatus": "complete",
+    "cleanupStatus": "complete"
+  },
+  "actualAcceptedAttemptLedger": [
+    "p:25268:134353287396244543",
+    "p:5792:134353287396646963",
+    "p:8236:134353287396454614"
+  ],
+  "actualDriverOutcome": "PASS",
+  "actualDriverFailure": null,
+  "cleanup": {
+    "cleanupStatus": "complete",
+    "reasonCode": "TRACE_CANCELLED"
+  },
+  "selectedEvents": 3,
+  "rawEvents": 3,
+  "traceStatus": "complete",
+  "before": {
+    "18188": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 18188,
+      "tid": 13472,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "24496": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 24496,
+      "tid": 6884,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "25268": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 25268,
+      "tid": 18348,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "5792": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 5792,
+      "tid": 7460,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "8236": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 8236,
+      "tid": 21044,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "25308": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 25308,
+      "tid": 23260,
+      "totalCalls": 1,
+      "year": 2026
+    }
+  },
+  "during": {
+    "18188": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 18188,
+      "tid": 13472,
+      "totalCalls": 2,
+      "year": 2026
+    },
+    "24496": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 24496,
+      "tid": 6884,
+      "totalCalls": 2,
+      "year": 2026
+    },
+    "25268": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 25268,
+      "tid": 18348,
+      "totalCalls": 2,
+      "year": 2026
+    },
+    "5792": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 5792,
+      "tid": 7460,
+      "totalCalls": 2,
+      "year": 2026
+    },
+    "8236": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 8236,
+      "tid": 21044,
+      "totalCalls": 2,
+      "year": 2026
+    },
+    "25308": {
+      "actualCalls": 1,
+      "day": 1,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 25308,
+      "tid": 23260,
+      "totalCalls": 2,
+      "year": 2026
+    }
+  },
+  "lateChild": {
+    "architecture": "x86",
+    "creationTimeTicks": "134353287403364113",
+    "independentOracle": "owned source / current-process Windows identity",
+    "kind": "ready",
+    "parentPid": 25268,
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n7-multiprocess-20260930\\tree-x86\\Release\\trace_tree_fixture.exe",
+    "pid": 25308,
+    "role": "late"
+  },
+  "naturalVictim": null,
+  "beforeFreezeNaturalExit": null,
+  "sourceLevels": [
+    "REAL_OS",
+    "independent owned oracle"
+  ],
+  "allOwnedNaturalExitCodes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

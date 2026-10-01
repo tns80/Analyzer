@@ -6,6 +6,7 @@
 #include "runtime.h"
 #include "trace_initial_barrier.h"
 #include "trace_host_deadlines.h"
+#include "trace_driver_failure.h"
 #include <set>
 using namespace analyzer;
 using namespace analyzer::trace;
@@ -287,4 +288,54 @@ TEST_CASE("N7 real normalized acceptance drives only initial barrier; unavailabl
     // Rejected coverage never reaches barrier bookkeeping; existing facts/epoch persist.
     CHECK(m.bindings().at(initial.bindingId).windows.size()==1);CHECK(clock.durationDue(epoch+milliseconds(5000),5000));
     CHECK(m.bindings().at(missing.bindingId).windows.empty());
+}
+TEST_CASE("N7 failure finalization preserves real cause, accepted facts and frozen partition") {
+    auto r=request();r.scope=Scope::existing_tree;std::vector<TargetIdentity> c;
+    for(unsigned pid=42;pid<60;++pid)c.push_back(identity(pid));
+    r.targets.assign(c.begin(),c.begin()+16);SessionModel m(r,c,FakeBackend{}.describe());
+    bool allFail=false,someFail=false,unattempted=false,unconfirmed=false;
+    SUBCASE("A sixteen success with C18 remains partial due only budget"){}
+    SUBCASE("B failed prefix target with real windows on remaining ready targets"){someFail=true;}
+    SUBCASE("C all attempted failed"){allFail=true;}
+    SUBCASE("D unattempted cancelled queue"){unattempted=true;}
+    SUBCASE("F missing shutdown notice unconfirmed terminal"){unconfirmed=true;}
+    const auto count=unattempted?4u:16u;
+    std::vector<BindingRegistration> bs;std::vector<std::string> ready;
+    for(unsigned i=0;i<count;++i) {
+        REQUIRE_FALSE(m.accept(AttachAttemptStarted{c[i].processId},"actual-attempt"));
+        if(allFail || (someFail && i==1)) {REQUIRE_FALSE(m.accept(TraceFailure{FailureCode::trace_timeout,Stage::attach,c[i].processId,{},{},"actual timeout"},"failure"));continue;}
+        auto b=binding();b.processId=c[i].processId;b.bindingId=bindingId(r.sessionId,b);
+        REQUIRE_FALSE(m.accept(Ready{c[i].processId,true,{b}},"actual-ready"));bs.push_back(b);ready.push_back(c[i].processId);
+    }
+    if(!ready.empty()) {
+        REQUIRE_FALSE(m.startRecording(ready));
+        for(const auto& b:bs)REQUIRE_FALSE(m.accept(opened(b),"actual-open"));
+        // An accepted event is preserved even when cleanup has no close evidence.
+        REQUIRE_FALSE(m.accept(EventBatch{c[0].processId,1,{event(bs[0])}},"first-successful-receive"));
+        if(!unconfirmed)for(const auto& b:bs)closeWindow(m,b,b.processId==c[0].processId?std::optional<std::string>("1"):std::nullopt,b.processId==c[0].processId?std::optional<std::string>("1"):std::nullopt);
+    }
+    if(unattempted)m.requestStop(StopReason::cancelled);
+    else if(unconfirmed){REQUIRE_FALSE(retainDriverFailure(m,"worker response timeout","actual-driver-error"));m.requestStop(StopReason::backend_error);}
+    else m.requestStop(StopReason::duration_elapsed);
+    m.finish(unconfirmed?CleanupStatus::unconfirmed:CleanupStatus::complete);
+    REQUIRE(m.lifecycle()==Lifecycle::closed);CHECK(m.targets().size()==count);CHECK(m.excluded().size()==18-count);
+    CHECK(m.status()==(allFail?SessionStatus::failed:SessionStatus::partial));
+    std::set<std::string> ids;
+    for(const auto& t:m.targets()){CHECK(ids.insert(t.identity.processId).second);CHECK(t.status==(allFail || (someFail && t.identity.pid==43)?TargetStatus::failed:unconfirmed || unattempted?TargetStatus::partial:TargetStatus::recorded));}
+    for(const auto& e:m.excluded()){CHECK(ids.insert(e.identity.processId).second);CHECK(e.reasonCode==(e.identity.pid>=58?FailureCode::process_budget:FailureCode::trace_cancelled));}
+    CHECK(ids.size()==18);CHECK(m.events().size()==(allFail?0:1));
+    if(unconfirmed){CHECK(m.events()[0].receivedAt=="first-successful-receive");CHECK_FALSE(m.bindings().at(bs[0].bindingId).windows[0].activeUntil);CHECK(m.diagnostics()[0].code==FailureCode::trace_timeout);}
+    const auto before=m.targets();m.finish(CleanupStatus::complete);CHECK(m.targets().size()==before.size());
+    CHECK(m.accept(Ready{c[0].processId,true,{}},"late-ready").has_value());
+    CHECK(m.accept(AttachAttemptStarted{c[16].processId},"refill").has_value());CHECK(m.targets().size()==count);
+}
+TEST_CASE("N7 first transport failure cause is not overwritten by stop or cleanup") {
+    auto r=request();r.scope=Scope::existing_tree;r.targets.push_back(identity(43));SessionModel m(r,r.targets,FakeBackend{}.describe());
+    REQUIRE_FALSE(m.accept(AttachAttemptStarted{identity().processId},"attempt"));
+    REQUIRE_FALSE(retainDriverFailure(m,"worker response timeout","timeout"));
+    m.requestStop(StopReason::backend_error);m.finish(CleanupStatus::unconfirmed);
+    REQUIRE(m.excluded().size()==1);CHECK(m.excluded()[0].reasonCode==FailureCode::trace_timeout);
+    CHECK(m.targets()[0].status==TargetStatus::failed);CHECK(m.events().empty());CHECK(m.bindings().empty());
+    CHECK(m.lifecycle()==Lifecycle::closed);CHECK(m.diagnostics()[0].message=="worker response timeout");
+    REQUIRE_FALSE(retainDriverFailure(m,"IPC read closed: late","late"));CHECK(m.diagnostics().size()==1);
 }

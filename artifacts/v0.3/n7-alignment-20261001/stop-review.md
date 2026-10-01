@@ -1,0 +1,33 @@
+# N7 PARTIAL — current mandatory exit/safety verification FAIL
+
+Start checkpoint: 0cef533684ebd68d7ccfb15cdefe56de9f858c43, v0.3-s1.2. Current work follows the user's approved conclusion A and unchanged V03-S1.2 + N5-AMEND-A/B-20260930. N7 NOT COMPLETE; N8+ NOT_STARTED. No additional attach after this failure.
+
+## Implemented and verified
+
+Shared coordinator preserves actual driver error before stop, produces legal terminal results through existing SessionModel::finish, retains accepted attempts/bindings/windows/events and truthful unconfirmed cleanup, and closes only its own worker Job on failure. All initial windows are still required for the actual recording epoch. Original 2s attempt / 10s preparing / absolute stop+3s, prefix16, queues, ACK, pinned native/backend/initialization, safety, schema, contracts, amendment and freeze are unchanged.
+
+Eight independent oracle/controller tests, 22 normalized cases (865 assertions), ten preparation/deadline cases (52 assertions), actual pinned-native no-target GroupEngine/cancellation/ownership/late-ACK proof, twelve affected regression groups, three profile/agent/caller JS suites and fourteen current worker policy/Job cases PASS. Fresh final gate is pre-attach-gate-02.json, 349 inputs. Default worker unchanged hash 8708bf78e617ca5fc9fef71d6ef2d1b92ce3d916e3a9a08f12ad4f988c160970; current shared group host hash 5add47006713cd26ce3abba3bc69df83cbe0d63aaa15cd7667e5db57018a4f5f. Fixed second-child-denial worker is separately built/audited TEST_ONLY. Default has no INTERNAL/probe input.
+
+Fifteen current-binary N7 cells PASS. TR-028 budget-x64, budget-x86, budget-denied-x64-02, budget-denied-x86 PASS under the formal independent-C/partition oracle. Their failed/partial session and unconfirmed cleanup are preserved, not converted to recorded/clean. Both freeze-before short-child cases PASS. Root/tree/late/pre-exit dual-arch cases and denied-x86 PASS. Existing first three captures were also independently rechecked for all final identity fields; their original controller is preserved with exactly matching recorded SHA256.
+
+## Current mandatory failure
+
+attempt-exit-x64 reached actual prepare/recording, two GetLocalTime events, real final sessionStopped(cleanupStatus=unconfirmed, reasonCode=TRACE_CANCELLED), worker OS exit code3. Host saved snapshotIsFinal=true, traceStatus=partial, three attempted targets, no excluded targets. Intentional exited victim PID6428 is failed/PROCESS_EXITED; root20372 and surviving grandchild20936 retain actual windows/events as partial/CLEANUP_UNCONFIRMED. No fabricated window close or successful cleanup.
+
+The current non-budget driver initially rejected cleanup-unconfirmed at its strict success assertion. That alone does not establish a formal TR-026 failure; failure/cleanup matrices belong to N8. HOWEVER, independent natural teardown then failed: grandchild20936 accepted q and wrote an exit reply, but never wrote naturalExit. Tree.wait_exit could not confirm its held-handle OS exit0 within twelve seconds. That is a mandatory target-exit/safety evidence gap, irrespective of the over-strict cleanup assertion, and blocks N7 completion. No future attach follows it.
+
+Subsequent minimum-rights READ_ONLY query could not open PID20936 (error87). This proves neither historical crash nor exit0. Its actual historical OS exit code is UNKNOWN: the controller did not persist GetExitCodeProcess when naturalExit was absent. Do not infer a native/backend root cause. Its original oracle remains unchanged. The controller's finally teardown exception also prevented outer result.json from being written; host/session snapshot, stdout/stderr, wire and independent oracle files are retained. This reporting limitation is recorded, not retrospectively filled with synthetic success.
+
+Remaining exact-identity surviving owned fixtures20372,6968,21460 were naturally shut down by their existing q protocol and fresh held handles confirmed OS exit0. Original victim6428 had already passed its held-handle natural exit oracle. No target was killed, reattached, suspended, given modified ACL/privilege, or placed in the worker Job. See post-failure-identity-query.json and remaining-owned-teardown.json under attempt-exit-x64. They cannot resolve20936's historical exit code.
+
+## Other retained failures and limits
+
+budget-denied-x64 first controller attempt remains FAIL: the arbitrary total15s milestone observer killed its owned host during continuing coverage delivery. Local controller correction keeps a15s silence watchdog, requires new valid strictly increasing worker frames, and does not alter product budgets. Source snapshot for that attempt matches the original gate hash. Fresh gate/focused proof preceded -02. First normalized test expectation error, unconfigured out-of-scope performance invocations, and initial audit's incorrect explicit-link-flag assumption remain in their original logs; none are assigned PASS.
+
+Historical TR-028 original/recovery FAIL x2, actual preparation stalls, consumed sole INTERNAL diagnostic, cleanup ACK-backpressure defect and N5 system-UCRT BLOCKED/historical FAIL remain unchanged. completeTR028RepairCandidate remains NO: aligned TR-028 PASS is not a native-stall or ACK-backpressure fix. N8/TR-035/036/037 full fault/budget validation is NOT_RUN.
+
+## Exact recovery conditions and next actions (not performed)
+
+First preserve this PARTIAL checkpoint and evidence; never label N7 COMPLETE. Resolve the20936 independent exit/safety gap under a new bounded user decision: review existing target oracle/native cleanup timeline and why final naturalExit/OS code were not captured. Distinguish a fixture logging/controller defect from actual target semantic/termination damage; no unsupported repair claim. The controller needs an independently tested failure-persistence path which records both the initial assertion and teardown failure plus held-handle OS observations even if the final oracle marker is absent. Do not rewrite this failed oracle/history.
+
+Also align non-budget closure checks with each formal TR rather than requiring clean cleanup universally; still never waive target safety or invent clean exit. No timeout, queue, ACK or safety relaxation. New attach/retry is stopped at the actual safety evidence failure, not at historical root-cause proof. After this specific stop is explicitly resolved, remaining required cells are attempt-exit-x64 rerun, attempt-exit-x86, prepared-exit-x64/x86, recorded-exit-x64/x86, denied-x64. N7 may complete only when current mandatory scenarios, exit/safety, terminal partition and affected gates all PASS. Do not begin N8 now.

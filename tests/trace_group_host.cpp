@@ -11,6 +11,7 @@ int wmain(int argc,wchar_t** argv) {
     const bool diagnostic=std::wstring(argv[5])==L"diagnostic";
     const char* evidenceKind=diagnostic?"INTERNAL_DIAGNOSTIC_NOT_ACCEPTANCE":"REAL_OS_OWNED_TREE";
     Json record{{"driverStatus","FAIL"},{"kind",evidenceKind}};
+    Json acceptedAttempts=Json::array();
     std::unique_ptr<TraceGroupHost> ownedGroup;
     try {
         const auto scope=std::wstring(argv[2])==L"root"?Scope::root:Scope::existing_tree;
@@ -25,8 +26,9 @@ int wmain(int argc,wchar_t** argv) {
         std::string command;check(bool(std::getline(std::cin,command)) && command=="prepare","owned preparation control");
         ownedGroup=std::make_unique<TraceGroupHost>(frozen,scope,argv[3],evidence);auto& group=*ownedGroup;
         group.hooks.milestone=[&](const char* kind,const Json& body){auto value=body;value["kind"]=kind;std::cout<<value.dump()<<std::endl;};
-        if(std::wstring(argv[5])==L"attempt-exit")group.hooks.afterAttemptBeforeAck=[&](const TargetIdentity& target) {
-            if(target.processId==frozen.attemptQueue.at(1).processId) {
+        group.hooks.afterAttemptBeforeAck=[&](const TargetIdentity& target) {
+            acceptedAttempts.push_back(target.processId);
+            if(std::wstring(argv[5])==L"attempt-exit" && target.processId==frozen.attemptQueue.at(1).processId) {
                 std::cout<<Json{{"kind","attempted"},{"pid",target.pid}}.dump()<<std::endl;
                 check(bool(std::getline(std::cin,command)) && command=="continue","owned attempt control");
             }
@@ -42,9 +44,13 @@ int wmain(int argc,wchar_t** argv) {
         // Snapshot facts are preserved independently; no trace facts added to this old report.
         std::ifstream savedObservation(evidence/"observer.json");
         check(observation.report==Json::parse(savedObservation),"Observer facts mutated");
+        record["acceptedAttemptLedger"]=acceptedAttempts;
         save(evidence/"result.json",record);std::cout<<Json{{"kind","detached"},{"driverStatus",diagnostic?"NOT_RUN":"PASS"}}.dump()<<std::endl;return 0;
     }catch(const std::exception& e){
         if(ownedGroup)try{record=ownedGroup->failureResult(e.what());record["kind"]=evidenceKind;}catch(const std::exception& snapshot){record["snapshotError"]=snapshot.what();}
         if(diagnostic){record["acceptanceStatus"]="NOT_RUN";record["diagnosticDriverOutcome"]="failed";}
-        record["error"]=e.what();save(evidence/"result.json",record);std::cerr<<e.what()<<std::endl;return 1;}
+        record["acceptedAttemptLedger"]=acceptedAttempts;
+        record["error"]=e.what();save(evidence/"result.json",record);
+        std::cout<<Json{{"kind","terminal"},{"snapshotIsFinal",record.value("snapshotIsFinal",false)}}.dump()<<std::endl;
+        std::cerr<<e.what()<<std::endl;return 1;}
 }

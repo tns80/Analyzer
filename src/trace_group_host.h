@@ -5,6 +5,7 @@
 #include "trace_worker_client.h"
 #include "trace_aggregate.h"
 #include "trace_initial_barrier.h"
+#include "trace_driver_failure.h"
 #include <memory>
 
 namespace analyzer::trace {
@@ -52,12 +53,17 @@ public:
         while(!closed_ && settled_.size()<request_.targets.size())step();
     }
     void record() {
-        if(closed_ || ready_.empty())return;
+        if(closed_)return;
+        if(ready_.empty()){stop(StopReason::backend_error);return;}
         workerclient::accepted(model_->startRecording({ready_.begin(),ready_.end()}));
         recorded_=true;worker_->send("start",{{"phase","record"}});
     }
     void stop(StopReason reason) {
-        if(stopping_ || closed_)return;stopping_=true;worker_->deadlines.stopRequested(workerclient::Clock::now());model_->requestStop(reason);worker_->send("stop");
+        if(stopping_ || closed_)return;stopping_=true;worker_->deadlines.stopRequested(workerclient::Clock::now());model_->requestStop(reason);
+#ifdef ANALYZER_TESTING
+        if(hooks.milestone)hooks.milestone("stopRequested",{{"reason",reason==StopReason::duration_elapsed?"duration_elapsed":reason==StopReason::parent_exit?"parent_exit":reason==StopReason::cancelled?"cancelled":reason==StopReason::budget?"budget":"backend_error"}});
+#endif
+        worker_->send("stop");
     }
     void run(){while(!closed_)step();}
     void step() {
@@ -65,8 +71,8 @@ public:
         const auto frame=worker_->receive(stopping_?3000:10000);const auto op=frame.at("opcode").get<std::string>();
         const auto& body=frame.at("body");const auto received=now();
         if(op=="sessionStopped") {
-            const auto cleanup=body.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed;
-            accepted(model_->accept(SessionStopped{cleanup,body.at("reasonCode").get<std::string>()},received));
+            // Retain the actual notice; finalize once the owned worker exit is
+            // checked within the same cleanup deadline by result().
             closed_=true;cleanup_=body;return;
         }
         const auto id=body.at("processId").get<std::string>();const auto& target=targetFor(id);
@@ -137,16 +143,27 @@ public:
             {"processEvidenceId",t.processEvidenceId},{"runtimeArchitecture",t.runtimeArchitecture==Architecture::x64?"x64":"x86"}};
     }
     Json failureResult(const std::string& error) {
-        // Preserve facts before Job destruction. A missing shutdown notice remains
-        // unconfirmed even when the actual worker exit code is available.
+        // Preserve the first actual driver cause before stop/cleanup classification.
+        workerclient::accepted(retainDriverFailure(*model_,error,now()));
         std::optional<std::string> cleanupError;
         if(!closed_ && WaitForSingleObject(worker_->process.h,0)==WAIT_TIMEOUT) {
             try{if(!stopping_)stop(StopReason::backend_error);run();}
             catch(const std::exception& e){cleanupError=e.what();}
         }
+        const auto beforeJobClose=worker_->exitObservation();
+        if(model_->lifecycle()!=Lifecycle::closed) {
+            // No fabricated sessionStopped or coverage close. finish retains open
+            // windows as incomplete and produces the existing legal final partition.
+            model_->finish(CleanupStatus::unconfirmed);closed_=true;
+            cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
+        }
+        // Only the exact owned worker is contained here; targets never join this Job.
+        // Close on failed cleanup, including a real unconfirmed shutdown notice.
+        if(cleanup_.at("cleanupStatus")!="complete")worker_->job=Handle();
         auto out=result(false);out["driverStatus"]="FAIL";out["error"]=error;
         if(cleanupError)out["cleanupDriverError"]=*cleanupError;
         out["driverFailure"]={{"code",workerclient::driverFailureCode(error)},{"message",error}};
+        out["workerObservationBeforeJobClose"]=beforeJobClose;
         out["workerObservation"]=worker_->exitObservation();return out;
     }
     Json result(bool requireComplete=true) {
@@ -158,7 +175,8 @@ public:
         }
         DWORD exit=STILL_ACTIVE;check(GetExitCodeProcess(worker_->process.h,&exit),"worker exit query");
         if(!closed_)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
-        Json out{{"driverStatus","PASS"},{"snapshotIsFinal",requireComplete},{"workerPid",workerPid()},{"workerExitCode",exit},{"cleanup",cleanup_},
+        if(model_->lifecycle()!=Lifecycle::closed && closed_)model_->finish(cleanup_.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed);
+        Json out{{"driverStatus","PASS"},{"snapshotIsFinal",model_->lifecycle()==Lifecycle::closed},{"workerPid",workerPid()},{"workerExitCode",exit},{"cleanup",cleanup_},
                  {"traceStatus",model_->status()==SessionStatus::complete?"complete":model_->status()==SessionStatus::partial?"partial":"failed"},
                  {"sessionId",request_.sessionId},{"targets",Json::array()},{"excluded",Json::array()},{"events",Json::array()},
                  {"bindings",Json::array()},{"diagnostics",Json::array()},{"survival",Json::array()}};
