@@ -8,6 +8,7 @@ namespace {
 constexpr const char* marker="N8_TEST_ONLY_FIXED_CONTROLLER";
 class ControlInput {
     HANDLE pipe_=GetStdHandle(STD_INPUT_HANDLE);std::string buffer_;
+    bool eof_=false;
 public:
     std::optional<std::string> poll() {
         if(const auto newline=buffer_.find('\n');newline!=std::string::npos) {
@@ -16,7 +17,7 @@ public:
         }
         DWORD available=0;
         if(!PeekNamedPipe(pipe_,nullptr,0,nullptr,&available,nullptr)) {
-            check(GetLastError()==ERROR_BROKEN_PIPE,"owned controller pipe query");return {};
+            check(GetLastError()==ERROR_BROKEN_PIPE,"owned controller pipe query");eof_=true;return {};
         }
         if(!available)return {};
         check(available<=64 && buffer_.size()+available<=64,"owned control bound");
@@ -25,10 +26,18 @@ public:
     }
     std::string wait() {
         const auto deadline=Clock::now()+std::chrono::seconds(10);
-        while(Clock::now()<deadline){if(auto value=poll())return *value;Sleep(1);}
+        while(Clock::now()<deadline){if(auto value=poll())return *value;check(!eof_,"owned TEST_ONLY controller command missing: input closed");Sleep(1);}
         throw std::runtime_error("owned TEST_ONLY controller command missing");
     }
 };
+// TEST_ONLY control adapter. The shared coordinator already issued stop and
+// owns its absolute deadline; run() must keep receiving/ACKing pending closure.
+template<class Wait,class Record,class Run>
+void drivePrepared(Lifecycle phase,bool closed,Wait wait,Record record,Run run) {
+    if(closed || phase==Lifecycle::closed)return;
+    if(phase==Lifecycle::stopping){run();return;}
+    check(wait()=="record","fixed record control");record();run();
+}
 bool known(const std::wstring& name) {
     return name==L"cancel-preparing" || name==L"cancel-recording" || name==L"small-max-events" || name==L"backend-missing";
 }
@@ -50,7 +59,38 @@ int selfTest() {
         write(std::string(65,'x'));bool rejected=false;try{control.poll();}catch(const std::exception&){rejected=true;}check(rejected,"bounded real-pipe control");
     }catch(...){SetStdHandle(STD_INPUT_HANDLE,original);CloseHandle(input);CloseHandle(output);throw;}
     SetStdHandle(STD_INPUT_HANDLE,original);CloseHandle(input);CloseHandle(output);
-    std::cout<<Json{{"status","PASS"},{"kind",marker},{"targetAttach","NOT_RUN"},{"limitsUnchanged",true}}.dump()<<std::endl;return 0;
+    unsigned waits=0,records=0,runs=0;
+    auto wait=[&]{++waits;throw std::runtime_error("old required record absent");return std::string();};
+    auto record=[&]{++records;};auto run=[&]{++runs;};
+    bool oldFailed=false;try{check(wait()=="record","fixed record control");record();run();}catch(const std::exception&){oldFailed=true;}
+    check(oldFailed && records==0 && runs==0,"old stopping path must fail without record");
+    waits=0;drivePrepared(Lifecycle::stopping,false,wait,record,run);
+    check(waits==0 && records==0 && runs==1,"stopping prepared drains without waiting/record");
+    drivePrepared(Lifecycle::closed,true,wait,record,run);
+    check(waits==0 && records==0 && runs==1,"closed/no-prepared path cannot revive");
+    unsigned normalWaits=0,normalRecords=0,normalRuns=0;
+    drivePrepared(Lifecycle::attaching,false,[&]{++normalWaits;return std::string("record");},[&]{++normalRecords;},[&]{++normalRuns;});
+    check(normalWaits==1 && normalRecords==1 && normalRuns==1,"normal/child-only settlement keeps record protocol");
+    SessionRequest request;request.sessionId="trace:12345678-1234-1234-1234-123456789abc";request.nonce=std::string(32,'a');
+    request.targets={{"p:42:123",42,"123","C:\\fixture.exe",Architecture::x64,"r:"+std::string(64,'b')}};request.rootProcessId=request.targets[0].processId;
+    SessionModel model(request,request.targets,{});model.requestStop(StopReason::parent_exit);
+    model.finish(CleanupStatus::unconfirmed);
+    check(model.lifecycle()==Lifecycle::closed && model.status()==SessionStatus::failed && model.excluded().at(0).reasonCode==FailureCode::process_exited,"unconfirmed terminal retains root PROCESS_EXITED");
+    check(model.events().empty() && model.bindings().empty(),"no fabricated facts for stopping proof");
+    HANDLE missingInput=nullptr,missingOutput=nullptr;check(CreatePipe(&missingInput,&missingOutput,nullptr,0),"missing control proof pipe");
+    bool missing=false;
+    try {
+        check(SetStdHandle(STD_INPUT_HANDLE,missingInput),"missing control stdin");ControlInput missingControl;
+        CloseHandle(missingOutput);missingOutput=nullptr;
+        try{drivePrepared(Lifecycle::attaching,false,[&]{return missingControl.wait();},record,run);}catch(const std::exception& e){missing=std::string(e.what()).find("command missing: input closed")!=std::string::npos;}
+        const auto beforeRuns=runs,beforeRecords=records;
+        drivePrepared(Lifecycle::stopping,false,[&]{return missingControl.wait();},record,run);
+        check(missing && runs==beforeRuns+1 && records==beforeRecords,"same actual closed control pipe: old wait FAIL/new stopping drain PASS");
+    }catch(...){SetStdHandle(STD_INPUT_HANDLE,original);CloseHandle(missingInput);if(missingOutput)CloseHandle(missingOutput);throw;}
+    SetStdHandle(STD_INPUT_HANDLE,original);CloseHandle(missingInput);if(missingOutput)CloseHandle(missingOutput);
+    check(missing,"required normal command missing must report directly");
+    std::cout<<Json{{"status","PASS"},{"kind",marker},{"targetAttach","NOT_RUN"},{"limitsUnchanged",true},
+        {"preparationHandshake",{{"oldStopping","FAIL_EXPECTED"},{"newStopping","PASS"},{"noRecordAfterStop",true},{"closedNonRevival",true},{"unconfirmedTerminal",true},{"rootReasonPreserved",true},{"requiredCommandFailure",true},{"normalRecordProtocolUnchanged",true}}}}.dump()<<std::endl;return 0;
 }
 }
 int wmain(int argc,wchar_t** argv) {
@@ -91,7 +131,7 @@ int wmain(int argc,wchar_t** argv) {
         group->prepare();
         if(!group->closed()) {
             std::cout<<Json{{"kind","prepared"},{"workerPid",group->workerPid()}}.dump()<<std::endl;
-            check(controls.wait()=="record","fixed record control");group->record();group->run();
+            drivePrepared(group->model().lifecycle(),group->closed(),[&]{return controls.wait();},[&]{group->record();},[&]{group->run();});
         }
         record=group->result();record["kind"]=marker;record["case"]=utf8(mode);
         save(evidence/"result.json",record);std::cout<<Json{{"kind","detached"}}.dump()<<std::endl;return 0;

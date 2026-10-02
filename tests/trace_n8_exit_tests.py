@@ -15,7 +15,7 @@ def main():
     def add(path):result['inputs'].append({'path':str(path.resolve()),'sha256':sha(path)})
     try:
         tests=Path(__file__).resolve().parent
-        for name in ('trace_n8_exit_real.py','trace_n8_exit_tests.py','trace_tree_oracle.py','trace_teardown_evidence.py','trace_n8_oracle_io.py','trace_tree_fixture.cpp'):
+        for name in ('trace_n8_exit_real.py','trace_n8_exit_tests.py','trace_n8_stop_handshake.py','trace_tree_oracle.py','trace_teardown_evidence.py','trace_n8_oracle_io.py','trace_tree_fixture.cpp'):
             path=tests/name; add(path)
             if path.suffix=='.py': compile(path.read_text(encoding='utf-8-sig'),str(path),'exec')
         for arch in ('x64','x86'):

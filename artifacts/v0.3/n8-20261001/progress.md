@@ -155,3 +155,7 @@ Fresh complete gate02 PASS513 / gate03 PASS521 with authorized fixed TEST_ONLY c
 ## Small-max recovered; TR031 mandatory STOP (2026-10-02)
 
 Resume: small-max-recovery-01/stop-review.md and recovery-state.json. Two real maxEvents4 scenes PASS (independent28calls, retained4, honestloss/cleanup/heldexit0), oldFAIL immutable. Focused10/tree3PASS; COMPLETE gates04/05 PASS586/635. Six new component scenesPASS. TR031 root-before-prepare FAIL on prepared-versus-detached TEST_ONLY handshake; command missing/worker4/unconfirmed and five heldexit0 saved. STOP subsequent attach. N8 NOT_COMPLETE; N9 NOT_STARTED; product/native/spec/fixtureABI unchanged.
+
+## TR031 TEST_ONLY stopping recovery PASS (2026-10-02)
+
+Current resume: tr031-handshake-recovery-01/recovery-review.md, acceptance-mapping.json and recovery-state.json. Controller03/minimal stopping pump adapter; no record after root stop. A-H focused8PASS; adjacent7PASS; freshCOMPLETE gate06/07 PASS642/665. Actual TR031 matrix10/10PASS across x64/x86: root-before/recording, child-before/recording/prepared exits; all worker0/cleanupconfirmed/50heldexit0. CTest wire-output collision archived both versions and11known historicalpaths byte-repaired; record retained, gate07 binds actual evidence. N8 stillPARTIAL pending full remainingTR closure; N9 NOT_STARTED; historicalFAILs/UNKNOWN/legacyUCRT untouched.

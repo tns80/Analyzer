@@ -1,0 +1,699 @@
+{
+  "kind": "N8_TR031_REAL_OS_INDEPENDENT_OWNED_ORACLE",
+  "status": "PASS",
+  "case": "child-prepared-exit",
+  "architecture": "x86",
+  "gateSHA256": "88f40084a6f374dcb9884807da1eb877b1e1f0a434e8fa0d76f17cf8fb3907b6",
+  "controllerSHA256": "e738c98f3339eb90c30c88a2dd538a3bc96ed0faed2c3fb4bec1c5b7ce77e0f4",
+  "workerSHA256": "016b33f1e65f4e7a06586cc3f0d6e171f850e32096b78307d20468e544fa6602",
+  "fixtureSHA256": "d42a4aa067ebf9d0bfcb85c34a4b9a73f6f5980128e3eea22e01fca0ceeb4688",
+  "controllerCase": "cancel-recording; no cancel command sent",
+  "commands": [
+    {
+      "command": "prepare",
+      "sent": true,
+      "atNs": 183681549728800
+    },
+    {
+      "command": "record",
+      "sent": true,
+      "atNs": 183683236013400
+    }
+  ],
+  "independentExpectedIdentities": [
+    {
+      "architecture": "x86",
+      "creationTimeTicks": "134354123695180131",
+      "independentOracle": "owned source / current-process Windows identity",
+      "kind": "ready",
+      "parentPid": 22220,
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_fixture.exe",
+      "pid": 2456,
+      "role": "root-child"
+    },
+    {
+      "architecture": "x86",
+      "creationTimeTicks": "134354123694786217",
+      "independentOracle": "owned source / current-process Windows identity",
+      "kind": "ready",
+      "parentPid": 19364,
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+      "pid": 22220,
+      "role": "root"
+    },
+    {
+      "architecture": "x86",
+      "creationTimeTicks": "134354123695423133",
+      "independentOracle": "owned source / current-process Windows identity",
+      "kind": "ready",
+      "parentPid": 2456,
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+      "pid": 24912,
+      "role": "root-child-child"
+    }
+  ],
+  "victim": {
+    "architecture": "x86",
+    "creationTimeTicks": "134354123695423133",
+    "independentOracle": "owned source / current-process Windows identity",
+    "kind": "ready",
+    "parentPid": 2456,
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+    "pid": 24912,
+    "role": "root-child-child"
+  },
+  "before": {
+    "19364": {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 19364,
+      "tid": 20692,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "11900": {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 11900,
+      "tid": 17672,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "22220": {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 22220,
+      "tid": 16328,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "2456": {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 2456,
+      "tid": 18592,
+      "totalCalls": 1,
+      "year": 2026
+    },
+    "24912": {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 24912,
+      "tid": 20644,
+      "totalCalls": 1,
+      "year": 2026
+    }
+  },
+  "naturalExitCommandReply": {
+    "exitCode": 0,
+    "kind": "exit",
+    "pid": 24912
+  },
+  "victimHeldExit": {
+    "identity": {
+      "architecture": "x86",
+      "creationTimeTicks": "134354123695423133",
+      "independentOracle": "owned source / current-process Windows identity",
+      "kind": "ready",
+      "parentPid": 2456,
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+      "pid": 24912,
+      "role": "root-child-child"
+    },
+    "heldHandleIdentityVerified": true,
+    "handleProvenance": "opened once at fixture ready, retained throughout attach/teardown; never PID-reopened",
+    "qAttempts": [
+      {
+        "requestedAt": 1790938771.9808996,
+        "sent": true,
+        "bytesWritten": 2,
+        "result": {
+          "exitCode": 0,
+          "kind": "exit",
+          "pid": 24912
+        },
+        "error": null,
+        "writeSucceeded": true,
+        "writeWin32Error": null
+      }
+    ],
+    "observations": [
+      {
+        "waitResult": 258,
+        "waitError": null,
+        "exitQuerySucceeded": true,
+        "exitCode": 259,
+        "exitQueryError": null,
+        "elapsedSeconds": 2.1999876480549574e-06
+      },
+      {
+        "waitResult": 0,
+        "waitError": null,
+        "exitQuerySucceeded": true,
+        "exitCode": 0,
+        "exitQueryError": null,
+        "elapsedSeconds": 0.026468299998668954
+      },
+      {
+        "waitResult": 0,
+        "waitError": null,
+        "exitQuerySucceeded": true,
+        "exitCode": 0,
+        "exitQueryError": null,
+        "elapsedSeconds": 6.62701460000244
+      }
+    ],
+    "finalOwnedTargetState": "EXIT_ZERO",
+    "observationStartedMonotonic": 183683.208411,
+    "observationWindowSeconds": 12,
+    "naturalExitMarker": {
+      "actualCalls": 1,
+      "exitCode": 0,
+      "kind": "naturalExit",
+      "pid": 24912
+    },
+    "markerPresent": true,
+    "fixtureExitLogReply": {
+      "exitCode": 0,
+      "kind": "exit",
+      "pid": 24912
+    },
+    "firstFinalState": "EXIT_ZERO",
+    "timedOut": false
+  },
+  "duringCalls": [
+    {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 2456,
+      "tid": 18592,
+      "totalCalls": 2,
+      "year": 2026
+    },
+    {
+      "actualCalls": 1,
+      "day": 2,
+      "kind": "call",
+      "lastError": 1511142486,
+      "month": 10,
+      "pid": 22220,
+      "tid": 16328,
+      "totalCalls": 2,
+      "year": 2026
+    }
+  ],
+  "snapshotPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\tr031-child-prepared-exit-x86-01\\session\\result.json",
+  "independentCallsDuringWindow": {
+    "2456": 1,
+    "22220": 1
+  },
+  "retainedEvents": 2,
+  "actualAttemptLedger": [
+    "p:22220:134354123694786217",
+    "p:2456:134354123695180131",
+    "p:24912:134354123695423133"
+  ],
+  "cleanup": {
+    "cleanupStatus": "complete",
+    "reasonCode": "TRACE_CANCELLED"
+  },
+  "traceStatus": "partial",
+  "survivorBusiness": [
+    {
+      "pid": 19364,
+      "call": {
+        "actualCalls": 1,
+        "day": 2,
+        "kind": "call",
+        "lastError": 1511142486,
+        "month": 10,
+        "pid": 19364,
+        "tid": 20692,
+        "totalCalls": 2,
+        "year": 2026
+      },
+      "heartbeat": {
+        "kind": "heartbeat",
+        "pid": 19364,
+        "totalCalls": 2,
+        "value": 580
+      }
+    },
+    {
+      "pid": 11900,
+      "call": {
+        "actualCalls": 1,
+        "day": 2,
+        "kind": "call",
+        "lastError": 1511142486,
+        "month": 10,
+        "pid": 11900,
+        "tid": 17672,
+        "totalCalls": 2,
+        "year": 2026
+      },
+      "heartbeat": {
+        "kind": "heartbeat",
+        "pid": 11900,
+        "totalCalls": 2,
+        "value": 581
+      }
+    },
+    {
+      "pid": 22220,
+      "call": {
+        "actualCalls": 1,
+        "day": 2,
+        "kind": "call",
+        "lastError": 1511142486,
+        "month": 10,
+        "pid": 22220,
+        "tid": 16328,
+        "totalCalls": 3,
+        "year": 2026
+      },
+      "heartbeat": {
+        "kind": "heartbeat",
+        "pid": 22220,
+        "totalCalls": 3,
+        "value": 581
+      }
+    },
+    {
+      "pid": 2456,
+      "call": {
+        "actualCalls": 1,
+        "day": 2,
+        "kind": "call",
+        "lastError": 1511142486,
+        "month": 10,
+        "pid": 2456,
+        "tid": 18592,
+        "totalCalls": 3,
+        "year": 2026
+      },
+      "heartbeat": {
+        "kind": "heartbeat",
+        "pid": 2456,
+        "totalCalls": 3,
+        "value": 582
+      }
+    }
+  ],
+  "primary": {
+    "status": "PASS"
+  },
+  "controllerOSExit": {
+    "pid": 23920,
+    "handleProvenance": "original Popen handle; never PID reopened",
+    "waitResult": 0,
+    "waitError": null,
+    "exitQuerySucceeded": true,
+    "exitCode": 0,
+    "exitQueryError": null,
+    "creationTimeTicks": "134354123697089100",
+    "creationQueryError": null,
+    "state": "EXIT_ZERO"
+  },
+  "readers": {
+    "readers": {
+      "stdout": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 7,
+        "eofAtNs": 183689717957500,
+        "readerEndedAtNs": 183689717964000,
+        "joinObservedAtNs": 183689833515300,
+        "logClosedAtNs": 183689833705300
+      },
+      "stderr": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 0,
+        "eofAtNs": 183689718020200,
+        "readerEndedAtNs": 183689718022100,
+        "joinObservedAtNs": 183689833724200,
+        "logClosedAtNs": 183689833842700
+      }
+    },
+    "status": "PASS"
+  },
+  "teardown": {
+    "status": "PASS",
+    "failures": [],
+    "commandErrors": [],
+    "targets": [
+      {
+        "identity": {
+          "architecture": "x86",
+          "creationTimeTicks": "134354123694098732",
+          "independentOracle": "owned source / current-process Windows identity",
+          "kind": "ready",
+          "parentPid": 4376,
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_fixture.exe",
+          "pid": 19364,
+          "role": "holder"
+        },
+        "heldHandleIdentityVerified": true,
+        "handleProvenance": "opened once at fixture ready, retained throughout attach/teardown; never PID-reopened",
+        "qAttempts": [
+          {
+            "requestedAt": 1790938778.6999457,
+            "sent": true,
+            "bytesWritten": 2,
+            "result": {
+              "exitCode": 0,
+              "kind": "exit",
+              "pid": 19364
+            },
+            "error": null,
+            "writeSucceeded": true,
+            "writeWin32Error": null
+          }
+        ],
+        "observations": [
+          {
+            "waitResult": 258,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 259,
+            "exitQueryError": null,
+            "elapsedSeconds": 1.2999807950109243e-06
+          },
+          {
+            "waitResult": 0,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 0,
+            "exitQueryError": null,
+            "elapsedSeconds": 0.028623399994103238
+          }
+        ],
+        "finalOwnedTargetState": "EXIT_ZERO",
+        "observationStartedMonotonic": 183689.9268991,
+        "observationWindowSeconds": 12,
+        "naturalExitMarker": {
+          "actualCalls": 2,
+          "exitCode": 0,
+          "kind": "naturalExit",
+          "pid": 19364
+        },
+        "markerPresent": true,
+        "fixtureExitLogReply": {
+          "exitCode": 0,
+          "kind": "exit",
+          "pid": 19364
+        },
+        "firstFinalState": "EXIT_ZERO",
+        "timedOut": false
+      },
+      {
+        "identity": {
+          "architecture": "x86",
+          "creationTimeTicks": "134354123694889832",
+          "independentOracle": "owned source / current-process Windows identity",
+          "kind": "ready",
+          "parentPid": 19364,
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+          "pid": 11900,
+          "role": "sibling"
+        },
+        "heldHandleIdentityVerified": true,
+        "handleProvenance": "opened once at fixture ready, retained throughout attach/teardown; never PID-reopened",
+        "qAttempts": [
+          {
+            "requestedAt": 1790938778.6111133,
+            "sent": true,
+            "bytesWritten": 2,
+            "result": {
+              "exitCode": 0,
+              "kind": "exit",
+              "pid": 11900
+            },
+            "error": null,
+            "writeSucceeded": true,
+            "writeWin32Error": null
+          }
+        ],
+        "observations": [
+          {
+            "waitResult": 258,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 259,
+            "exitQueryError": null,
+            "elapsedSeconds": 9.999785106629133e-07
+          },
+          {
+            "waitResult": 0,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 0,
+            "exitQueryError": null,
+            "elapsedSeconds": 0.025949999981094152
+          }
+        ],
+        "finalOwnedTargetState": "EXIT_ZERO",
+        "observationStartedMonotonic": 183689.8379072,
+        "observationWindowSeconds": 12,
+        "naturalExitMarker": {
+          "actualCalls": 2,
+          "exitCode": 0,
+          "kind": "naturalExit",
+          "pid": 11900
+        },
+        "markerPresent": true,
+        "fixtureExitLogReply": {
+          "exitCode": 0,
+          "kind": "exit",
+          "pid": 11900
+        },
+        "firstFinalState": "EXIT_ZERO",
+        "timedOut": false
+      },
+      {
+        "identity": {
+          "architecture": "x86",
+          "creationTimeTicks": "134354123694786217",
+          "independentOracle": "owned source / current-process Windows identity",
+          "kind": "ready",
+          "parentPid": 19364,
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+          "pid": 22220,
+          "role": "root"
+        },
+        "heldHandleIdentityVerified": true,
+        "handleProvenance": "opened once at fixture ready, retained throughout attach/teardown; never PID-reopened",
+        "qAttempts": [
+          {
+            "requestedAt": 1790938778.6690335,
+            "sent": true,
+            "bytesWritten": 2,
+            "result": {
+              "exitCode": 0,
+              "kind": "exit",
+              "pid": 22220
+            },
+            "error": null,
+            "writeSucceeded": true,
+            "writeWin32Error": null
+          }
+        ],
+        "observations": [
+          {
+            "waitResult": 258,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 259,
+            "exitQueryError": null,
+            "elapsedSeconds": 1.300009898841381e-06
+          },
+          {
+            "waitResult": 0,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 0,
+            "exitQueryError": null,
+            "elapsedSeconds": 0.02778740000212565
+          }
+        ],
+        "finalOwnedTargetState": "EXIT_ZERO",
+        "observationStartedMonotonic": 183689.8961703,
+        "observationWindowSeconds": 12,
+        "naturalExitMarker": {
+          "actualCalls": 3,
+          "exitCode": 0,
+          "kind": "naturalExit",
+          "pid": 22220
+        },
+        "markerPresent": true,
+        "fixtureExitLogReply": {
+          "exitCode": 0,
+          "kind": "exit",
+          "pid": 22220
+        },
+        "firstFinalState": "EXIT_ZERO",
+        "timedOut": false
+      },
+      {
+        "identity": {
+          "architecture": "x86",
+          "creationTimeTicks": "134354123695180131",
+          "independentOracle": "owned source / current-process Windows identity",
+          "kind": "ready",
+          "parentPid": 22220,
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_fixture.exe",
+          "pid": 2456,
+          "role": "root-child"
+        },
+        "heldHandleIdentityVerified": true,
+        "handleProvenance": "opened once at fixture ready, retained throughout attach/teardown; never PID-reopened",
+        "qAttempts": [
+          {
+            "requestedAt": 1790938778.6398382,
+            "sent": true,
+            "bytesWritten": 2,
+            "result": {
+              "exitCode": 0,
+              "kind": "exit",
+              "pid": 2456
+            },
+            "error": null,
+            "writeSucceeded": true,
+            "writeWin32Error": null
+          }
+        ],
+        "observations": [
+          {
+            "waitResult": 258,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 259,
+            "exitQueryError": null,
+            "elapsedSeconds": 1.5999830793589354e-06
+          },
+          {
+            "waitResult": 0,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 0,
+            "exitQueryError": null,
+            "elapsedSeconds": 0.02608829998644069
+          }
+        ],
+        "finalOwnedTargetState": "EXIT_ZERO",
+        "observationStartedMonotonic": 183689.8668173,
+        "observationWindowSeconds": 12,
+        "naturalExitMarker": {
+          "actualCalls": 3,
+          "exitCode": 0,
+          "kind": "naturalExit",
+          "pid": 2456
+        },
+        "markerPresent": true,
+        "fixtureExitLogReply": {
+          "exitCode": 0,
+          "kind": "exit",
+          "pid": 2456
+        },
+        "firstFinalState": "EXIT_ZERO",
+        "timedOut": false
+      },
+      {
+        "identity": {
+          "architecture": "x86",
+          "creationTimeTicks": "134354123695423133",
+          "independentOracle": "owned source / current-process Windows identity",
+          "kind": "ready",
+          "parentPid": 2456,
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-07-assets\\tree-x86\\Release\\trace_tree_child.exe",
+          "pid": 24912,
+          "role": "root-child-child"
+        },
+        "heldHandleIdentityVerified": true,
+        "handleProvenance": "opened once at fixture ready, retained throughout attach/teardown; never PID-reopened",
+        "qAttempts": [
+          {
+            "requestedAt": 1790938771.9808996,
+            "sent": true,
+            "bytesWritten": 2,
+            "result": {
+              "exitCode": 0,
+              "kind": "exit",
+              "pid": 24912
+            },
+            "error": null,
+            "writeSucceeded": true,
+            "writeWin32Error": null
+          }
+        ],
+        "observations": [
+          {
+            "waitResult": 258,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 259,
+            "exitQueryError": null,
+            "elapsedSeconds": 2.1999876480549574e-06
+          },
+          {
+            "waitResult": 0,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 0,
+            "exitQueryError": null,
+            "elapsedSeconds": 0.026468299998668954
+          },
+          {
+            "waitResult": 0,
+            "waitError": null,
+            "exitQuerySucceeded": true,
+            "exitCode": 0,
+            "exitQueryError": null,
+            "elapsedSeconds": 6.62701460000244
+          }
+        ],
+        "finalOwnedTargetState": "EXIT_ZERO",
+        "observationStartedMonotonic": 183683.208411,
+        "observationWindowSeconds": 12,
+        "naturalExitMarker": {
+          "actualCalls": 1,
+          "exitCode": 0,
+          "kind": "naturalExit",
+          "pid": 24912
+        },
+        "markerPresent": true,
+        "fixtureExitLogReply": {
+          "exitCode": 0,
+          "kind": "exit",
+          "pid": 24912
+        },
+        "firstFinalState": "EXIT_ZERO",
+        "timedOut": false
+      }
+    ],
+    "targetKill": false
+  }
+}

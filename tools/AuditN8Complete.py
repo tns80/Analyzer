@@ -159,6 +159,7 @@ parser.add_argument('--self-check', action='store_true')
 parser.add_argument('--controller-manifest', type=Path)
 parser.add_argument('--controller-oracle-proof', type=Path)
 parser.add_argument('--exit-oracle-proof', type=Path)
+parser.add_argument('--stop-handshake-proof', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 out = args.evidence.resolve()
@@ -300,6 +301,19 @@ try:
         for path in args.controller_oracle_proof.parent.rglob('*'):
             if path.is_file(): add(path)
         gate['testOnlyControllerOracleProof'] = {'path': str(args.controller_oracle_proof.resolve()), 'sha256': sha(args.controller_oracle_proof)}
+        assert args.stop_handshake_proof, 'current stopping controller requires handshake proof'
+        handshake = read(args.stop_handshake_proof)
+        assert handshake['kind'] == 'N8_TEST_ONLY_STOP_HANDSHAKE_FOCUSED' and handshake['status'] == 'PASS'
+        assert handshake['targetAttach'] == 'NOT_RUN' and len(handshake['cases']) == 8
+        assert all(case['status'] == 'PASS' for case in handshake['cases'])
+        shared = handshake['sharedControllerProof']['preparationHandshake']
+        assert shared['oldStopping'] == 'FAIL_EXPECTED' and shared['newStopping'] == 'PASS'
+        assert shared['noRecordAfterStop'] and shared['requiredCommandFailure'] and shared['rootReasonPreserved'] and shared['normalRecordProtocolUnchanged']
+        assert any(Path(item['path']).resolve() == controller_binary.resolve() and item['sha256'] == controller['binary']['sha256'] for item in handshake['inputs'])
+        for item in handshake['inputs']: add(item['path'], item['sha256'])
+        for path in args.stop_handshake_proof.parent.rglob('*'):
+            if path.is_file(): add(path)
+        gate['testOnlyStopHandshakeProof'] = {'path': str(args.stop_handshake_proof.resolve()), 'sha256': sha(args.stop_handshake_proof)}
     # Reuse unchanged dual-architecture fixture binary provenance, never unknown artifacts.
     tree_gate_path = root / 'artifacts/v0.3/n7-exit-evidence-20261001/pre-attach-gate.json'
     tree_gate = read(tree_gate_path); assert tree_gate['status'] == 'PASS'; add(tree_gate_path)

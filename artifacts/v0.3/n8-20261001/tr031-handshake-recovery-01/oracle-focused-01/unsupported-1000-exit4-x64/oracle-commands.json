@@ -1,0 +1,102 @@
+{
+  "commands": [
+    {
+      "ordinal": 1,
+      "command": "call GetLocalTime 1000 1 null",
+      "sent": true,
+      "requestedAtNs": 182725837208700,
+      "replies": [
+        {
+          "kind": "error",
+          "message": "bad oracle command"
+        }
+      ],
+      "sentAtNs": 182725837765900,
+      "replyAtNs": 182725838932200
+    },
+    {
+      "ordinal": 2,
+      "command": "q",
+      "sent": false,
+      "requestedAtNs": 182725839542700,
+      "replies": [
+        {
+          "kind": "EOF"
+        }
+      ],
+      "error": {
+        "type": "OSError",
+        "message": "[Errno 22] Invalid argument",
+        "win32Error": null
+      }
+    }
+  ],
+  "unprompted": [
+    {
+      "apiSetAlreadyLoadedMapping": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "creationTimeTicks": "134354114145988281",
+      "kind": "ready",
+      "pid": 17340,
+      "pointerWidth": 8,
+      "time32Width": 4,
+      "time64Width": 8,
+      "ucrtInitiallyLoaded": false,
+      "win32Exports": [
+        {
+          "address": "0x00007ffa3c881750",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetTimeZoneInformation"
+        },
+        {
+          "address": "0x00007ffa3c8837f0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetDynamicTimeZoneInformation"
+        },
+        {
+          "address": "0x00007ffa3c89b440",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetTimeZoneInformationForYear"
+        },
+        {
+          "address": "0x00007ffa3c876fe0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetLocalTime"
+        },
+        {
+          "address": "0x00007ffa3c87ed40",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "SystemTimeToTzSpecificLocalTime"
+        },
+        {
+          "address": "0x00007ffa3b3fcea0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "symbol": "SystemTimeToTzSpecificLocalTimeEx"
+        },
+        {
+          "address": "0x00007ffa3c882bf0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "TzSpecificLocalTimeToSystemTime"
+        },
+        {
+          "address": "0x00007ffa3b4eb100",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "symbol": "TzSpecificLocalTimeToSystemTimeEx"
+        },
+        {
+          "address": "0x00007ffa3c897120",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "FileTimeToLocalFileTime"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "aggregates": [],
+  "bindings": [],
+  "case": "cancel-recording",
+  "cleanup": {
+    "cleanupStatus": "complete",
+    "reasonCode": "BACKEND_UNAVAILABLE"
+  },
+  "diagnostics": [
+    {
+      "code": "TRACE_CANCELLED",
+      "message": "Stopped before remaining frozen attempt",
+      "processId": "p:16220:134354116144191775"
+    },
+    {
+      "code": "TRACE_CANCELLED",
+      "message": "Stopped before remaining frozen attempt",
+      "processId": "p:12276:134354116144754762"
+    },
+    {
+      "code": "TRACE_CANCELLED",
+      "message": "Stopped before remaining frozen attempt",
+      "processId": "p:16180:134354116144516673"
+    }
+  ],
+  "driverStatus": "PASS",
+  "events": [],
+  "excluded": [
+    {
+      "creationTimeTicks": "134354116144191775",
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-06-assets\\tree-x64\\Release\\trace_tree_child.exe",
+      "pid": 16220,
+      "processEvidenceId": "r:cc804c65213ab4185d95c4c6cf78ff846a70ef0340c94547c8238a73cde12bc7",
+      "processId": "p:16220:134354116144191775",
+      "reasonCode": "PROCESS_EXITED",
+      "runtimeArchitecture": "x64"
+    },
+    {
+      "creationTimeTicks": "134354116144754762",
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-06-assets\\tree-x64\\Release\\trace_tree_child.exe",
+      "pid": 12276,
+      "processEvidenceId": "r:f54b150877773451cb7d33a95e4d8400368a4548989c9302f2210b4d314b9f28",
+      "processId": "p:12276:134354116144754762",
+      "reasonCode": "PROCESS_EXITED",
+      "runtimeArchitecture": "x64"
+    },
+    {
+      "creationTimeTicks": "134354116144516673",
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-06-assets\\tree-x64\\Release\\trace_tree_fixture.exe",
+      "pid": 16180,
+      "processEvidenceId": "r:5fd8b8e9883a860a94755c3956bc61f854bb5dcd102e1337458c75b34e445392",
+      "processId": "p:16180:134354116144516673",
+      "reasonCode": "PROCESS_EXITED",
+      "runtimeArchitecture": "x64"
+    }
+  ],
+  "kind": "N8_TEST_ONLY_FIXED_CONTROLLER",
+  "losses": [],
+  "sessionId": "trace:0d5cf57d-ec2b-9ffe-9e1c-a34e9ffa7b04",
+  "snapshotIsFinal": true,
+  "survival": [
+    {
+      "alive": true,
+      "pid": 12276,
+      "processId": "p:12276:134354116144754762"
+    },
+    {
+      "alive": true,
+      "pid": 16180,
+      "processId": "p:16180:134354116144516673"
+    },
+    {
+      "alive": false,
+      "pid": 16220,
+      "processId": "p:16220:134354116144191775"
+    }
+  ],
+  "targets": [],
+  "traceStatus": "failed",
+  "workerExitCode": 0,
+  "workerPid": 24796
+}
