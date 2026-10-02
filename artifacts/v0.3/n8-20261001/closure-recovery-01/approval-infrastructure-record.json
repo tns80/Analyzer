@@ -1,0 +1,19 @@
+{
+  "kind": "APPROVAL_INFRA_HISTORY",
+  "status": "COMMAND_NOT_EXECUTED",
+  "reason": "APPROVAL_INFRA_FAILURE",
+  "commands": [
+    "AuditN8Closure.py closure-audit-02",
+    "AuditN8Complete.py complete-gate-08"
+  ],
+  "classification": "stream/transport failure before command execution; not audit/test/gate/product FAIL",
+  "laterDiskVerifiedRuns": {
+    "closure-audit-02": "PASS source685 inputs",
+    "stage-audit-11": "PASS373 inputs",
+    "complete-gate-08": "PASS COMPLETE672 inputs"
+  },
+  "rejectedCompletionTool": {
+    "status": "NOT_APPLIED",
+    "reason": "blanket PARTIAL->PASS/N8 COMPLETE with unproven producer/report integration rejected; later actual producer proof separately built, whole TR still requires explicit criterion review"
+  }
+}

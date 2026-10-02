@@ -1,3 +1,7 @@
+# Current N8 closure PARTIAL —2026-10-02
+
+Recovery base145fee8. Final5/2665 and affected30/2092 PASS; closure audit03/687, stage audit12/373, fresh COMPLETE gate09/672 PASS. No new target attach or product/native/default/probe/controller/fixture changes. Whole states remain4PASS/7PARTIAL; N8 NOT_COMPLETE, N9+ NOT_STARTED. Automatic review rejected un-applied uniform completion patch; evidence-only current-closure-map-02 preserves prior whole states and gaps. Next exact action: explicit clause review on TR029/030/033/035/036/037/047 against actual producer/focused evidence. See closure-recovery-02/recovery-state.json and recovery-review.md. Approval stream failures are NOT_EXECUTED/INFRA, not project FAIL; history unchanged.
+
 # V03-N8 implementation progress
 
 Current override (2026-10-02): recovery from1f43f90, user revoked historical
