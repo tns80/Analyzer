@@ -1,0 +1,99 @@
+{
+  "kind": "N8_GATE_ISOLATION_FOCUSED",
+  "status": "PASS",
+  "targetAttach": "NOT_RUN",
+  "auditSHA256": "b21ba08ec10b1972f353bada3446d606a11a34ff5567bc462d3a26bc23acff50",
+  "cases": [
+    {
+      "case": "OLD_actual_probe_predicate",
+      "status": "PASS",
+      "oldAdmission": "FAIL_EXPECTED"
+    },
+    {
+      "case": "NEW_actual_default19",
+      "status": "PASS",
+      "proof": {
+        "variant": "TZ_CORE_1",
+        "profileEntries": 19,
+        "compiledScriptSHA256": "0632360da10406dc613afa5ae509fff6dbd11ef5d926122092f7e310599d8ebb",
+        "embeddedHeaderSHA256": "878c5e91bc86cde77a074f813c6a81e0624545711c1894be0124b0d3cf9a33c4",
+        "descriptorSHA256": null,
+        "binarySHA256": "016b33f1e65f4e7a06586cc3f0d6e171f850e32096b78307d20468e544fa6602",
+        "exactEmbeddedScriptInBinary": true
+      }
+    },
+    {
+      "case": "NEW_actual_probe20",
+      "status": "PASS",
+      "proof": {
+        "variant": "N5_TEST_ONLY_LIFECYCLE",
+        "profileEntries": 20,
+        "compiledScriptSHA256": "413e19b62a8deef18cc6b762f8bbaf62527f86c8a827afa3c5a142c834c05a1e",
+        "embeddedHeaderSHA256": "41add311b7a2c2db9203b852cf0586ceabb5fa98555751882838c9ef7e4f2f56",
+        "descriptorSHA256": "24c1b6849a7bf06204c3d23b7b9aaee9bf7761cc6e9f93c199223d84156a734d",
+        "binarySHA256": "e72df853e924b9dc96d909e612f65fb5c5da728b8e400c6b0e18cb4a9c6685ca",
+        "exactEmbeddedScriptInBinary": true
+      }
+    },
+    {
+      "case": "default_probe_input_leak",
+      "status": "PASS",
+      "rejected": "probe input leaked into default"
+    },
+    {
+      "case": "missing_probe_descriptor",
+      "status": "PASS",
+      "rejected": "missing recorded input C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_lifecycle_profile.js"
+    },
+    {
+      "case": "wrong_descriptor_hash",
+      "status": "PASS",
+      "rejected": "input hash mismatch C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_lifecycle_profile.js"
+    },
+    {
+      "case": "wrong_profile_hash",
+      "status": "PASS",
+      "rejected": "input hash mismatch C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_timezone_profile.js"
+    },
+    {
+      "case": "missing_embedded_input",
+      "status": "PASS",
+      "rejected": "missing recorded input C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\probe-worker-08\\trace_agent_embedded.h"
+    },
+    {
+      "case": "probe_wrong_variant_rehashed",
+      "status": "PASS",
+      "rejected": "embedded actual agent variant mismatch"
+    },
+    {
+      "case": "default_test_variant_rehashed",
+      "status": "PASS",
+      "rejected": "embedded actual agent variant mismatch"
+    },
+    {
+      "case": "embedded_source_rehashed",
+      "status": "PASS",
+      "rejected": "embedded source mismatch"
+    },
+    {
+      "case": "embedded_script_hash_rehashed",
+      "status": "PASS",
+      "rejected": "embedded script hash mismatch"
+    },
+    {
+      "case": "wrong_binary_hash",
+      "status": "PASS",
+      "rejected": "binary hash mismatch"
+    },
+    {
+      "case": "unexpected_native_macro",
+      "status": "PASS",
+      "rejected": "unexpected native variant macro"
+    },
+    {
+      "case": "duplicate_input",
+      "status": "PASS",
+      "rejected": "duplicate build input"
+    }
+  ]
+}

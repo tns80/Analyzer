@@ -10,14 +10,163 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+
+def verify_agent_isolation(manifest, probe, project, read_bytes=None):
+    """Verify the actual fixed builder recipe and its recorded binary inputs."""
+    read_bytes = read_bytes or (lambda path: Path(path).read_bytes())
+    digest = lambda data: hashlib.sha256(data).hexdigest()
+    # Match the builder's read_text universal-newline semantics; every SHA
+    # remains over the original bytes, including the generated CRLF header.
+    text = lambda data: data.decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+    assert manifest['exitCode'] == 0
+    assert manifest['nativeVariant'] == 'DEFAULT_OR_EXISTING_FIXED_TEST_VARIANT'
+    inputs = {str(Path(item['path']).resolve()): item for item in manifest['inputs']}
+    assert len(inputs) == len(manifest['inputs']), 'duplicate build input'
+    def recorded(path):
+        path = Path(path).resolve()
+        assert str(path) in inputs, 'missing recorded input ' + str(path)
+        data = read_bytes(path)
+        assert digest(data) == inputs[str(path)]['sha256'], 'input hash mismatch ' + str(path)
+        return data
+    binary = Path(manifest['binary']['path']).resolve()
+    profile_path = project / 'src/trace_timezone_profile.js'
+    descriptor_path = project / 'tests/trace_lifecycle_profile.js'
+    profile = text(recorded(profile_path))
+    agent = text(recorded(project / 'src/trace_agent_bringup.js'))
+    recorded(project / 'tools/BuildFridaWorker.py')
+    pins = json.loads(recorded(project / 'third_party/frida-policy/build-toolchain.json').decode('utf-8-sig'))
+    compiler = Path(pins['MsvcDirectory']) / 'bin/Hostx64/x64/cl.exe'
+    assert Path(manifest['command'][0]).resolve() == compiler.resolve()
+    recorded(compiler)
+    analyzer_defines = [flag for flag in manifest['command'] if flag.startswith('/DANALYZER_')]
+    assert analyzer_defines == ['/DANALYZER_N3B_BRINGUP'], 'unexpected native variant macro'
+    assert '/I' + str(binary.parent) in manifest['command'], 'embedded include directory'
+    assert '/Fe:' + str(binary) in manifest['command'], 'recorded link output'
+    approved_path = project / 'artifacts/v0.3/n5-amend-ab-final-20260930/pre-attach-gate.json'
+    approved = json.loads(read_bytes(approved_path).decode('utf-8-sig'))
+    assert approved['status'] == 'PASS'
+    approved_descriptor = next(item for item in approved['inputs']
+                               if Path(item['path']).resolve() == descriptor_path.resolve())
+    if probe:
+        descriptor = recorded(descriptor_path)
+        assert digest(descriptor) == approved_descriptor['sha256'], 'unapproved descriptor'
+        expected = text(descriptor) + '\n' + profile + '\n' + agent
+    else:
+        assert str(descriptor_path.resolve()) not in inputs, 'probe input leaked into default'
+        expected = profile + '\n' + agent
+    script = recorded(binary.parent / 'trace_agent_compiled.js')
+    assert script.decode('utf-8') == expected, 'fixed script recipe mismatch'
+    header_bytes = recorded(binary.parent / 'trace_agent_embedded.h')
+    header = text(header_bytes)
+    chunks = re.findall(r'R"AGENT\((.*?)\)AGENT"', header, re.S)
+    assert chunks and ''.join(chunks) == expected, 'embedded source mismatch'
+    hashes = re.findall(r'inline constexpr const char\* fixedAgentHash = "([0-9a-f]{64})";', header)
+    variants = re.findall(r'inline constexpr const char\* fixedAgentVariant = "([^"]+)";', header)
+    variant = 'N5_TEST_ONLY_LIFECYCLE' if probe else 'TZ_CORE_1'
+    assert hashes == [digest(script)], 'embedded script hash mismatch'
+    assert variants == [variant], 'embedded actual agent variant mismatch'
+    data = read_bytes(binary)
+    assert digest(data) == manifest['binary']['sha256'], 'binary hash mismatch'
+    assert script in data and variant.encode('utf-8') in data, 'binary not bound to fixed embedded bytes'
+    # Evaluate only locked metadata/resolver source, never the agent bootstrap.
+    # Missing modules keep entries separate: this checks profile19/20, not hooks.
+    node = Path('C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe')
+    javascript = r"""
+const fs=require('node:fs'),vm=require('node:vm');
+const c=vm.createContext({});
+const profile=fs.readFileSync(process.argv[1],'utf8');
+const descriptor=process.argv[2]==='-'?'':fs.readFileSync(process.argv[2],'utf8')+'\n';
+vm.runInContext(descriptor+profile+'\nthis.items=resolveTimezoneProfile({module:()=>null});this.frozen=Object.isFrozen(timezoneProfile)&&timezoneProfile.every(Object.isFrozen);',c);
+console.log(JSON.stringify({items:c.items,frozen:c.frozen}));
+"""
+    value = json.loads(subprocess.check_output([str(node), '-e', javascript, str(profile_path),
+                                               str(descriptor_path) if probe else '-'], cwd=project))
+    expected_apis = ['GetTimeZoneInformation', 'GetDynamicTimeZoneInformation', 'GetTimeZoneInformationForYear',
+                     'GetLocalTime', 'SystemTimeToTzSpecificLocalTime', 'SystemTimeToTzSpecificLocalTimeEx',
+                     'TzSpecificLocalTimeToSystemTime', 'TzSpecificLocalTimeToSystemTimeEx', 'FileTimeToLocalFileTime',
+                     '_localtime32', '_localtime32_s', '_localtime64', '_localtime64_s', '_mktime32', '_mktime64',
+                     '_tzset', '_get_timezone', '_get_daylight', '_get_dstbias']
+    assert value['frozen'] and [item['api'] for item in value['items']] == expected_apis + (['AnalyzerN5LifecycleProbe'] if probe else [])
+    if probe:
+        item = value['items'][-1]
+        assert item['apiModule'] == 'analyzer-n5-lifecycle-probe.dll' and item['apiCandidates'] == ['AnalyzerN5LifecycleProbe']
+    return {'variant': variant, 'profileEntries': len(value['items']),
+            'compiledScriptSHA256': digest(script), 'embeddedHeaderSHA256': digest(header_bytes),
+            'descriptorSHA256': approved_descriptor['sha256'] if probe else None,
+            'binarySHA256': manifest['binary']['sha256'], 'exactEmbeddedScriptInBinary': True}
+
+
+def isolation_self_check(project, evidence):
+    """Actual manifests plus in-memory negatives; never mutate native assets."""
+    evidence.mkdir(parents=True, exist_ok=False)
+    source = project / 'artifacts/v0.3/n8-20261001'
+    manifests = [json.loads((source / name / 'worker-build.json').read_text())
+                 for name in ['worker-default-08', 'probe-worker-08']]
+    facts = {'kind': 'N8_GATE_ISOLATION_FOCUSED', 'status': 'FAIL', 'targetAttach': 'NOT_RUN',
+             'auditSHA256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), 'cases': []}
+    cache = {}
+    def data(path):
+        path = str(Path(path).resolve())
+        if path not in cache: cache[path] = Path(path).read_bytes()
+        return cache[path]
+    def check(name, original, probe, mutation=None):
+        m = json.loads(json.dumps(original)); overrides = {}
+        if mutation: mutation(m, overrides)
+        try:
+            proof = verify_agent_isolation(m, probe, project, lambda p: overrides.get(str(Path(p).resolve()), data(p)))
+            assert mutation is None, 'negative admitted: ' + name
+            facts['cases'].append({'case': name, 'status': 'PASS', 'proof': proof})
+        except (AssertionError, StopIteration) as error:
+            if not mutation: raise
+            assert not str(error).startswith('negative admitted:'), str(error)
+            facts['cases'].append({'case': name, 'status': 'PASS', 'rejected': str(error)})
+    def alter_header(m, overrides, transform):
+        path = Path(m['binary']['path']).parent / 'trace_agent_embedded.h'
+        changed = transform(data(path)); overrides[str(path.resolve())] = changed
+        next(item for item in m['inputs'] if Path(item['path']).resolve() == path.resolve())['sha256'] = hashlib.sha256(changed).hexdigest()
+    try:
+        old_rejects = '/DANALYZER_TRACE_LIFECYCLE_FIXTURE' not in manifests[1]['command']
+        assert old_rejects
+        facts['cases'].append({'case': 'OLD_actual_probe_predicate', 'status': 'PASS', 'oldAdmission': 'FAIL_EXPECTED'})
+        check('NEW_actual_default19', manifests[0], False)
+        check('NEW_actual_probe20', manifests[1], True)
+        descriptor = project / 'tests/trace_lifecycle_profile.js'
+        descriptor_entry = next(item for item in manifests[1]['inputs'] if Path(item['path']).resolve() == descriptor.resolve())
+        check('default_probe_input_leak', manifests[0], False, lambda m, o: m['inputs'].append(dict(descriptor_entry)))
+        check('missing_probe_descriptor', manifests[1], True, lambda m, o: m.update(inputs=[item for item in m['inputs'] if Path(item['path']).resolve() != descriptor.resolve()]))
+        check('wrong_descriptor_hash', manifests[1], True, lambda m, o: next(item for item in m['inputs'] if Path(item['path']).resolve() == descriptor.resolve()).update(sha256='0'*64))
+        check('wrong_profile_hash', manifests[0], False, lambda m, o: next(item for item in m['inputs'] if Path(item['path']).name == 'trace_timezone_profile.js').update(sha256='0'*64))
+        check('missing_embedded_input', manifests[1], True, lambda m, o: m.update(inputs=[item for item in m['inputs'] if Path(item['path']).name != 'trace_agent_embedded.h']))
+        check('probe_wrong_variant_rehashed', manifests[1], True, lambda m, o: alter_header(m, o, lambda b: b.replace(b'fixedAgentVariant = "N5_TEST_ONLY_LIFECYCLE"', b'fixedAgentVariant = "TZ_CORE_1"')))
+        check('default_test_variant_rehashed', manifests[0], False, lambda m, o: alter_header(m, o, lambda b: b.replace(b'fixedAgentVariant = "TZ_CORE_1"', b'fixedAgentVariant = "N5_TEST_ONLY_LIFECYCLE"')))
+        check('embedded_source_rehashed', manifests[1], True, lambda m, o: alter_header(m, o, lambda b: b.replace(b'api: \'AnalyzerN5LifecycleProbe\'', b'api: \'OtherProbe\'')))
+        check('embedded_script_hash_rehashed', manifests[1], True, lambda m, o: alter_header(m, o, lambda b: re.sub(rb'fixedAgentHash = "[0-9a-f]{64}"', b'fixedAgentHash = "' + b'0'*64 + b'"', b)))
+        check('wrong_binary_hash', manifests[1], True, lambda m, o: m['binary'].update(sha256='0'*64))
+        check('unexpected_native_macro', manifests[0], False, lambda m, o: m['command'].insert(1, '/DANALYZER_TRACE_LIFECYCLE_FIXTURE'))
+        check('duplicate_input', manifests[0], False, lambda m, o: m['inputs'].append(dict(m['inputs'][0])))
+        facts['status'] = 'PASS'
+    finally:
+        (evidence / 'result.json').write_text(json.dumps(facts, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({'status': facts['status'], 'cases': len(facts['cases']), 'targetAttach': 'NOT_RUN'}))
+
+
 parser = argparse.ArgumentParser()
 parser.add_argument('evidence', type=Path)
 parser.add_argument('--regression', default='09')
+parser.add_argument('--stage-run', default='stage-audit-05')
+parser.add_argument('--run', default='complete-gate-02')
+parser.add_argument('--self-check', action='store_true')
+parser.add_argument('--controller-manifest', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 out = args.evidence.resolve()
-audit = out / 'complete-audit-01'; audit.mkdir(exist_ok=False)
-layout = root / 'build/v0.3/n8-20261001/real-assets-01'; layout.mkdir(exist_ok=False)
+if args.self_check:
+    isolation_self_check(root, out)
+    raise SystemExit(0)
+assert Path(args.run).name == args.run and args.run not in ['.', '..']
+run_directory = out / args.run; run_directory.mkdir(exist_ok=False)
+audit = run_directory / 'audit'; audit.mkdir(exist_ok=False)
+layout = root / 'build/v0.3/n8-20261001' / (args.run + '-assets'); layout.mkdir(exist_ok=False)
 records = {}
 gate = {'kind': 'N8_CURRENT_COMPLETE_PRE_ATTACH_GATE', 'status': 'FAIL',
         'completeness': 'INCOMPLETE', 'realAttach': 'NOT_RUN', 'N8': 'NOT_COMPLETE',
@@ -43,11 +192,16 @@ def copy_locked(source, target, expected):
 
 
 try:
-    stage_path = out / 'stage-audit-04/result.json'; stage = read(stage_path)
+    # A new source-bound stage audit rebinds this tool's changed hash. Older
+    # FAIL and scoped PASS records remain immutable at their original paths.
+    stage_path = out / args.stage_run / 'result.json'; stage = read(stage_path)
     assert stage['status'] == 'PASS' and stage['regressionGroups'] == 14
     assert stage['reusedNativeRecords'] == 172 and stage['nativeNoTarget'] == 'PASS'
     for item in stage['inputs']: add(item['path'], item['sha256'])
     add(stage_path)
+    historical_gate = out / 'pre-attach-gate.json'
+    add(historical_gate, '6205da42f1f352db6ecd286ade370e8dfba379952ec229e0d8bdb8862db3ee3a')
+    assert read(historical_gate)['status'] == 'FAIL' and read(historical_gate)['completeness'] == 'INCOMPLETE'
     for relative in ['src/runtime.cpp', 'tests/runtime_tests.cpp', 'REPORT_CONTRACT.md',
                      'V0.3_REPORT_CONTRACT_PROPOSAL.md']:
         original = subprocess.check_output(['git', 'show', '1f43f90:' + relative], cwd=root)
@@ -97,7 +251,8 @@ try:
         assert script.read_text() == expected
         assert '/DANALYZER_N7_INTERNAL_PROGRESS' not in manifest['command']
         assert '/DANALYZER_N8_RAW_PIPE_PROOF' not in manifest['command']
-        assert ('/DANALYZER_TRACE_LIFECYCLE_FIXTURE' in manifest['command']) == (destination == 'probe-worker')
+        isolation = verify_agent_isolation(manifest, destination == 'probe-worker', root)
+        gate.setdefault('agentIsolationProofs', {})[destination] = isolation
         for marker in [b'RAW_NOT_NORMALIZED', b'unitNativeClosed', b'INTERNAL_DIAGNOSTIC_NOT_ACCEPTANCE',
                        'n7-internal-'.encode('utf-16-le'), b'RUNTIME_DIAGNOSTIC_START', b'N7_TEST_ONLY_CHILD_DENIAL']:
             assert marker not in binary.read_bytes()
@@ -115,6 +270,21 @@ try:
     for item in host['inputs'] + [host['binary']]: add(item['path'], item['sha256'])
     add(host_path); binaries.append(Path(host['binary']['path']))
     copy_locked(host['binary']['path'], layout / 'host-03/trace-bringup-host.exe', host['binary']['sha256'])
+    if args.controller_manifest:
+        controller = read(args.controller_manifest)
+        assert controller['kind'] == 'N8_FIXED_TEST_ONLY_HOST_BUILD' and controller['exitCode'] == controller['focusedExitCode'] == 0
+        assert not controller['nativeModified'] and not controller['productModified']
+        default_worker = read(out / 'worker-default-08/worker-build.json')
+        assert controller['defaultWorkerSHA256'] == default_worker['binary']['sha256']
+        for item in controller['inputs'] + [controller['binary']]: add(item['path'], item['sha256'])
+        add(args.controller_manifest)
+        assert '/DANALYZER_TESTING' in controller['command']
+        assert '/DANALYZER_TRACE_EXPECTED_WORKER_HASH="' + controller['defaultWorkerSHA256'] + '"' in controller['command']
+        controller_binary = Path(controller['binary']['path'])
+        assert b'N8_TEST_ONLY_FIXED_CONTROLLER' in controller_binary.read_bytes()
+        assert all(b'N8_TEST_ONLY_FIXED_CONTROLLER' not in binary.read_bytes() for binary in binaries)
+        binaries.append(controller_binary)
+        gate['testOnlyController'] = controller['binary']
     # Reuse unchanged dual-architecture fixture binary provenance, never unknown artifacts.
     previous_path = root / 'artifacts/v0.3/n5-amend-ab-final-20260930/pre-attach-gate.json'
     previous = read(previous_path); assert previous['status'] == 'PASS'; add(previous_path)
@@ -179,5 +349,5 @@ try:
                 permittedNextAction='small owned x64 smoke, then x86 only if x64 PASS; mandatory failure STOP')
 finally:
     gate['inputs'] = list(records.values())
-    (out / 'pre-attach-gate.json').write_text(json.dumps(gate, indent=2) + '\n', encoding='utf-8')
+    (run_directory / 'pre-attach-gate.json').write_text(json.dumps(gate, indent=2) + '\n', encoding='utf-8')
 print(json.dumps({'status': gate['status'], 'completeness': gate['completeness'], 'inputs': len(records), 'realAttach': 'NOT_RUN'}))

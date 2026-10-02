@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "kind": "REAL_OS_OWN_FIXTURE_INITIAL_DACL_DENIAL",
+  "authorization": "User explicitly approved new fixture initial query/synchronize DACL on 2026-09-29",
+  "fixtureSha256": "de05713598bba086d12ab3c03d518488e5a1ccfce3f14ae261f57ef12764bd21",
+  "workerSha256": "016b33f1e65f4e7a06586cc3f0d6e171f850e32096b78307d20468e544fa6602",
+  "hostSha256": "24e9a6e4e3a30fe240194a8dd0db8a4a8e078abe696d3c58caec49a71aeebe51",
+  "gateSha256": "5b68f4589f28e87ec3cf1787f8191a2a079db4535db437e2f6887573143846ba",
+  "ready": {
+    "architecture": "x64",
+    "callerModules": {
+      "caller_a.dll": {
+        "base": "0x00007ffa1c400000",
+        "size": 28672
+      },
+      "caller_b.dll": {
+        "base": "0x00007ffa1c310000",
+        "size": 28672
+      },
+      "trace_caller.dll": {
+        "base": "0x00007ffa1ca70000",
+        "size": 28672
+      },
+      "trace_fixture.exe": {
+        "base": "0x00007ff7ea770000",
+        "size": 106496
+      }
+    },
+    "creationTimeTicks": "134354009017189266",
+    "kind": "ready",
+    "oracle": "owned-source GetLocalTime once per GO",
+    "parentPid": 23104,
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\fixtures-x64\\Release\\trace_fixture.exe",
+    "pid": 20952
+  },
+  "daclBefore": "D:P(A;;0x101000;;;S-1-5-21-181295007-229612456-1889951365-1001)",
+  "initialSddl": "D:P(A;;0x00101000;;;S-1-5-21-181295007-229612456-1889951365-1001)",
+  "accessProbe": {
+    "querySynchronize": "PASS",
+    "backendRightsMask": 1146,
+    "nativeError": 5
+  },
+  "heartbeatBefore": {
+    "kind": "heartbeat",
+    "totalCalls": 0,
+    "value": 1
+  },
+  "functionBefore": {
+    "api": "GetLocalTime",
+    "day": 2,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 10,
+    "pid": 20952,
+    "tid": 21092,
+    "totalCalls": 1,
+    "year": 2026
+  },
+  "hostExitCode": 1,
+  "backendError": {
+    "code": "ATTACH_DENIED",
+    "message": "Unable to access process with pid 20952",
+    "processId": "p:20952:134354009017189266",
+    "stage": "attach"
+  },
+  "daclAfter": "D:P(A;;0x101000;;;S-1-5-21-181295007-229612456-1889951365-1001)",
+  "heartbeatAfter": {
+    "kind": "heartbeat",
+    "totalCalls": 1,
+    "value": 83
+  },
+  "functionAfter": {
+    "api": "GetLocalTime",
+    "day": 2,
+    "expectedCount": 1,
+    "kind": "call",
+    "month": 10,
+    "pid": 20952,
+    "tid": 21092,
+    "totalCalls": 2,
+    "year": 2026
+  },
+  "targetExitCode": 0,
+  "finalTargetExitCode": 0
+}

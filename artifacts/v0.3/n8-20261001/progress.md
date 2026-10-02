@@ -147,3 +147,7 @@ replays PASS without rewriting the old FAIL. Root cause resolved NO.
 Only diagnostic tools and two mechanical test names changed; runtime.cpp and
 strict runtime_tests.cpp unchanged. Mechanical syntax2checks PASS; final native/
 pump/full gate NOT_RUN as closure. No target attach/smoke, no N9.
+
+## Gate isolation recovery and new mandatory STOP (2026-10-02)
+
+Fresh complete gate02 PASS513 / gate03 PASS521 with authorized fixed TEST_ONLY controller. Isolation15focused twice PASS; stage05/06 PASS357/360. Thirteen new REAL_OS/smoke subscenes PASS, TR037 small-max-x64 FAIL: controller requested1000 versus fixture allowed1/5/7, rejected before invokes; held PID16208 exit4, no natural marker. Secondary stdout closed-file error preserved. Worker actual cleanup complete/exit0 with zeroevents. No product/native changes; all history preserved. STOP, N8 NOT_COMPLETE/N9 NOT_STARTED. See gate-isolation-recovery-02/stop-review.md and recovery-state.json. No further attach after this FAIL.
