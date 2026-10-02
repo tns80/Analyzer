@@ -122,3 +122,17 @@ failed Observer JSON was not persisted. Native-focused08/host08 compile FAIL;
 the explicit local errors are in [stop-review-02.md](stop-review-02.md).
 No target attach occurred. Complete gate, smoke and whole mandatory N8 matrix
 NOT_RUN. N8 NOT COMPLETE; N9+ NOT_STARTED. Further validation/attach stopped.
+
+## Runtime diagnostic recovery after51db703
+
+User authorized minimal persistence, exact original binary isolated replay and
+order/concurrency diagnosis. [Current review](runtime-diagnosis/review.md).
+Same-binary hidden5plus30overlap failures and distinct diagnostic JSON prove a
+real conhost child invalidates single-process test assumptions. Detached old
+binary5PASS / diagnostic2PASS establishes that independent harness mechanism.
+Original unexpected partial still has no reproduced diagnostic/nativeError;
+two original isolated CTest runs and two complete order/helper diagnostic
+replays PASS without rewriting the old FAIL. Root cause resolved NO.
+Only diagnostic tools and two mechanical test names changed; runtime.cpp and
+strict runtime_tests.cpp unchanged. Mechanical syntax2checks PASS; final native/
+pump/full gate NOT_RUN as closure. No target attach/smoke, no N9.

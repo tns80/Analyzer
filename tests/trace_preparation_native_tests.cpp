@@ -56,13 +56,13 @@ int main() {
         require(attempts==16 && stops==1,"full fixed prefix must settle with one global close");
         group.acknowledged("attachAttemptStarted",Json::object(),"test:0");require(group.closed(),"late ACK revived closed engine");
         std::deque<std::pair<std::string,Json>> cancelledNotices;
-        GroupEngine cancelled(std::string(32,'b'),[&](const char* op,Json body){cancelledNotices.emplace_back(op,std::move(body));});
-        cancelled.prepare(input(4));require(cancelledNotices.size()==4,"cancel test slots changed");cancelled.stop();
-        for(unsigned i=0;i<4;++i)cancelled.acknowledged("attachAttemptStarted",Json::object(),"test:"+std::to_string(i));
+        GroupEngine cancelledGroup(std::string(32,'b'),[&](const char* op,Json body){cancelledNotices.emplace_back(op,std::move(body));});
+        cancelledGroup.prepare(input(4));require(cancelledNotices.size()==4,"cancel test slots changed");cancelledGroup.stop();
+        for(unsigned i=0;i<4;++i)cancelledGroup.acknowledged("attachAttemptStarted",Json::object(),"test:"+std::to_string(i));
         const auto cancelledDeadline=std::chrono::steady_clock::now()+std::chrono::seconds(1);
-        while(!cancelled.closed()) {
+        while(!cancelledGroup.closed()) {
             require(std::chrono::steady_clock::now()<cancelledDeadline,"cancelled owner cleanup did not settle");
-            cancelled.advancePreparation();cancelled.poll();std::this_thread::yield();
+            cancelledGroup.advancePreparation();cancelledGroup.poll();std::this_thread::yield();
         }
         require(cancelledNotices.size()==5 && cancelledNotices.back().first=="sessionStopped","late control ACK revived native prepare/callback");
         std::cout<<"TEST_SEAM actual GroupEngine: prefix16, initial slots4, skip-before-attach, async cleanup, late ACK, owner-only emit PASS\n";

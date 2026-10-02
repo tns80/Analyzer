@@ -128,7 +128,7 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                     if(b.api=="GetLocalTime"){result["binding"]=recorded;}
                 }
                 accepted(model.accept(Ready{target.processId,true,initial},received));
-                initialBarrier.ready(target.processId,std::move(resolved));
+                initialBarrier.initialAccepted(target.processId,resolved);
                 worker.ack({{"bindings",acknowledgments}});
                 accepted(model.startRecording({target.processId}));worker.send("start",{{"phase","record"}});
             } else if(opcode=="bindingRegistered") {
@@ -146,7 +146,7 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                 accepted(model.accept(coverage,received));worker.ack();
                 if (!coverage.window.activeUntil) {
                     const auto& registered=model.bindings().at(coverage.bindingId).registration;
-                    initialBarrier.coverage(target.processId,coverage.bindingId,true);
+                    initialBarrier.windowAccepted(target.processId,coverage.bindingId,true);
                     if(!started && initialBarrier.complete({target.processId})){started=true;worker.deadlines.barrierEstablished(Clock::now());std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;}
                     if(timezoneMode)std::cout<<Json{{"kind","binding_active"},{"bindingId",coverage.bindingId},{"apiCandidates",registered.apiCandidates},{"generation",registered.generation}}.dump()<<std::endl;
                 }

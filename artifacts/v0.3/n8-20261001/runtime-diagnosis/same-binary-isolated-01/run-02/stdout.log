@@ -1,0 +1,30 @@
+[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(11):
+TEST CASE:  RT-003 RT-013 RT-022 RT-023 real own process identity and snapshots
+
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(13): FATAL ERROR: REQUIRE( r["runtimeObservation"]["processes"].size()==1 ) is NOT correct!
+  values: REQUIRE( 2 == 1 )
+
+===============================================================================
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(23):
+TEST CASE:  RT-014 RT-015 module retries and failures preserve process facts
+
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(24): ERROR: CHECK( r.report["runtimeObservation"]["modules"].empty() ) is NOT correct!
+  values: CHECK( false )
+
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(27): ERROR: CHECK( next.report["runtimeObservation"]["modules"].size()==1 ) is NOT correct!
+  values: CHECK( 2 == 1 )
+
+===============================================================================
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(32):
+TEST CASE:  RT-024 RT-031 repeated observations bounded and handle stable
+
+C:\Users\a6044\Documents\ChatGPT\Analyzer-Handoff\tests\runtime_tests.cpp(34): ERROR: CHECK( capped.report["runtimeObservation"]["modules"].size()==1 ) is NOT correct!
+  values: CHECK( 2 == 1 )
+
+===============================================================================
+[doctest] test cases:  12 |   9 passed | 3 failed | 0 skipped
+[doctest] assertions: 134 | 130 passed | 4 failed |
+[doctest] Status: FAILURE!

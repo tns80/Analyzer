@@ -1,0 +1,97 @@
+{
+  "kind": "TEST_ONLY_RUNTIME_DIAGNOSTIC_BUILD",
+  "exitCode": 0,
+  "command": [
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "/nologo",
+    "/std:c++20",
+    "/O2",
+    "/MD",
+    "/EHsc",
+    "/utf-8",
+    "/W4",
+    "/permissive-",
+    "/Zc:__cplusplus",
+    "/DNDEBUG",
+    "/DUNICODE",
+    "/D_UNICODE",
+    "/DNOMINMAX",
+    "/DWIN32_LEAN_AND_MEAN",
+    "/DANALYZER_TESTING",
+    "/DANALYZER_SOURCE_DIR=L\"C:/Users/a6044/Documents/ChatGPT/Analyzer-Handoff\"",
+    "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+    "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests",
+    "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\runtime_unit_diagnostic_main.cpp",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\runtime-diagnostic-01\\runtime_diagnostic_impl.cpp",
+    "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\runtime-diagnostic-01\\runtime-unit-diagnostic.exe",
+    "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\runtime-diagnostic-01\\",
+    "/link",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\analyzer\\Release\\analyzer_test_core.lib",
+    "bcrypt.lib",
+    "version.lib",
+    "psapi.lib",
+    "/DYNAMICBASE",
+    "/NXCOMPAT"
+  ],
+  "runtimeSourceUnchanged": true,
+  "instrumentation": "five actual Win32 calls forwarded once with exact GetLastError restoration; retry-entry note; result persistence; source/test assertions unchanged",
+  "inputs": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\runtime.cpp",
+      "sha256": "1b367d31351d01f7a76d055f44602964ab47393b93fec823a8f5fe666c4f97b5"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\runtime-diagnostic-01\\runtime_diagnostic_impl.cpp",
+      "sha256": "eb7963084bf16dad8eb0e84a7402b459ca409fa8c88d01e215a9483f83468aff"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\runtime_tests.cpp",
+      "sha256": "42c933eab04438287aba4d8caf31a6f93db4530d1d5c4a49bf53fe581b4aeab3"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\runtime_unit_diagnostics.h",
+      "sha256": "a353d99cb1e5145a78349df3361ccb0b57330ea2db5632ba76ebad9fa72bf2fe"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\runtime_unit_diagnostic_main.cpp",
+      "sha256": "2e33b55a9dec943933f9ff8add2b358b2585f10da5ae2ef654f6443e334931b2"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3-n5-20260930\\analyzer\\Release\\analyzer_test_core.lib",
+      "sha256": "c065c7be05c83795a46ee737cbfdb916d2c7baaae58f0ac621a9110fd41294c5"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\worker-default-07\\worker-build.json",
+      "sha256": "8dfad15dbce6fbcbb8ba130e0244428bf0cd3d97b1f84ff24d2f5862112fdec3"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\BuildRuntimeDiagnostics.py",
+      "sha256": "f21e058bbd304624a852ffe1a139f60e95e80c1740c45c557b015e47cd2cc477"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\runtime.h",
+      "sha256": "2b658991b5198d9a66b5dcb7cbdee03dc1ee8d16e8377652d6d0a72415859a94"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\process_identity.h",
+      "sha256": "1f6162ea412222e5a63b985ed39f2610faa42be89c0d6ef1b7e8cfecc6c848c3"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party\\doctest\\doctest.h",
+      "sha256": "94029a7d32da24a56249658147dbd2b33ff0b9ed665295cbbaf19aafff5b0ced"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party\\nlohmann\\json.hpp",
+      "sha256": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619"
+    }
+  ],
+  "binary": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\runtime-diagnostic-01\\runtime-unit-diagnostic.exe",
+    "sha256": "8894c91a5e7d75ef64d2bbbec7f922e53abe633549ce1b97a9658a4844e70b32"
+  }
+}
