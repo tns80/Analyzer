@@ -1,0 +1,30 @@
+{
+  "kind": "N9_APPROVED_CONTRACT_TEST_DESIGN",
+  "evidenceLevel": "TEST_SEAM_DESIGN_NOT_EXECUTED",
+  "productValidatorStatus": "NOT_RUN",
+  "schemaVersion": 1,
+  "schemaRevision": 4,
+  "note": "Fixture windows and oracle contexts are test data, not collected runtime facts or public Report fields. Real closing-fact checks reuse SessionModel; shape alone cannot authenticate timestamps.",
+  "windowCases": [
+    {"id":"A","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"2026-10-03T00:00:01.000Z","sequenceFirst":null,"sequenceLast":null,"complete":true},"actualClosingFact":"2026-10-03T00:00:01.000Z","expected":"ACCEPT"},
+    {"id":"B","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":null,"sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"cleanupStatus":"complete","expected":"ACCEPT","note":"Unknown coverage end does not falsify actual cleanup complete."},
+    {"id":"C","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":null,"sequenceFirst":null,"sequenceLast":null,"complete":true},"actualClosingFact":null,"expected":"REJECT"},
+    {"id":"D","window":{"activeFrom":"2026-10-03T00:00:00.000Z","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"expected":"REJECT"},
+    {"id":"E","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"2026-10-03T00:00:01.000Z","sequenceFirst":"1","sequenceLast":"7","complete":false},"actualClosingFact":"2026-10-03T00:00:01.000Z","expected":"ACCEPT","note":"Known real closing fact with gap/loss/incomplete coverage is allowed."},
+    {"id":"EMPTY","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"expected":"REJECT"},
+    {"id":"UNKNOWN_TEXT","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"unknown","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"expected":"REJECT"},
+    {"id":"INVALID_CALENDAR","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"2026-02-30T00:00:01.000Z","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"expected":"REJECT"},
+    {"id":"NON_UTC","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"2026-10-03T08:00:01.000+08:00","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"expected":"REJECT"},
+    {"id":"SYNTHETIC_FINALIZATION","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"2026-10-03T00:00:02.000Z","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":null,"candidateTimestampSource":"finalization","expected":"REJECT","note":"Format is valid; producer/model closing-fact mismatch must reject it."},
+    {"id":"REAL_END_CLEANUP_UNCONFIRMED","window":{"activeFrom":"2026-10-03T00:00:00.000Z","activeUntil":"2026-10-03T00:00:01.000Z","sequenceFirst":null,"sequenceLast":null,"complete":false},"actualClosingFact":"2026-10-03T00:00:01.000Z","cleanupStatus":"unconfirmed","expected":"ACCEPT","note":"Real end does not invent cleanup complete."}
+  ],
+  "zeroEntryFindingCases": [
+    {"id":"COMPLETE_ZERO","windowCase":"A","cleanupStatus":"complete","retainedEntries":0,"droppedKnown":0,"lossUnknown":false,"allowNotObservedInWindow":true},
+    {"id":"UNKNOWN_END_ZERO","windowCase":"B","cleanupStatus":"complete","retainedEntries":0,"droppedKnown":0,"lossUnknown":false,"allowNotObservedInWindow":false},
+    {"id":"KNOWN_INCOMPLETE_END_ZERO","windowCase":"REAL_END_CLEANUP_UNCONFIRMED","cleanupStatus":"complete","retainedEntries":0,"droppedKnown":0,"lossUnknown":false,"allowNotObservedInWindow":false},
+    {"id":"UNCLEAN_ZERO","windowCase":"A","cleanupStatus":"unconfirmed","retainedEntries":0,"droppedKnown":0,"lossUnknown":false,"allowNotObservedInWindow":false},
+    {"id":"LOSS_ZERO","windowCase":"A","cleanupStatus":"complete","retainedEntries":0,"droppedKnown":1,"lossUnknown":false,"allowNotObservedInWindow":false},
+    {"id":"UNKNOWN_LOSS_ZERO","windowCase":"A","cleanupStatus":"complete","retainedEntries":0,"droppedKnown":0,"lossUnknown":true,"allowNotObservedInWindow":false}
+  ],
+  "forbiddenUnknownEndFallbackSources": ["stop_command","stopRequested","finalization","session.completedAt","recordingEndedAt","json_export_write","current_system_time"]
+}

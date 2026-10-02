@@ -1,0 +1,55 @@
+{
+  "kind": "N9_ACTIVEUNTIL_REVISION4_CLARIFICATION_APPROVAL",
+  "source": "current human user message 2026-10-03",
+  "branch": "v0.3-s1.2",
+  "base": "512dea5fd98d1c7a2b2d6c2c42dfd701f04016f7",
+  "N8": "COMPLETE_SEALED",
+  "originalProposedDiff": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-contract-review-20261002\\proposed.diff",
+    "sha256": "eff7008250031d1a771c5518ade7a36ee2cfe295d3e66eed1b3d34b2f5856612"
+  },
+  "approvedDiffApplied": true,
+  "userApproval": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-activeuntil-clarification-20261003\\user-approval.md",
+    "sha256": "f242e9ae839480d5abbd621aaec9cc62e858df255375b56b3782432cbe2d1289"
+  },
+  "fullInterpretation": [
+    "activeUntil REQUIRED UTC|null",
+    "null implies complete=false",
+    "complete=true requires actual legal UTC close",
+    "complete=false does NOT imply null; realUTC+false accepted",
+    "cleanup and coverage independent in both directions",
+    "no synthetic fallback timestamps",
+    "incomplete/unknown-end prevents complete promotion and not_observed_in_window",
+    "TR039 A-E and format/provenance negatives, TR038 complete/cleanup/loss requirements"
+  ],
+  "schemaVersion": 1,
+  "schemaRevision": 4,
+  "revision5": false,
+  "N8Amendment": false,
+  "publicNewFields": false,
+  "backendNativeChanged": false,
+  "modelEventRegistrationChanged": false,
+  "thresholdChanged": false,
+  "productN9Tests": "NOT_RUN",
+  "approvalInfraAttempt": {
+    "status": "COMMAND_NOT_EXECUTED",
+    "reason": "APPROVAL_INFRA_FAILURE",
+    "action": "first approved git apply attempt",
+    "laterRetry": "exact diff actually applied successfully"
+  },
+  "documentHashes": {
+    "REPORT_CONTRACT.md": {
+      "before": "1c710af6f177639e69115397954c91dee75d6a99599781c001631d7371f8a4f7",
+      "after": "a0c4498b3c6577ac787fe361c7a21b98d5a7d4eeb7c3c20d30fe3a06556b1a95"
+    },
+    "V0.3_REPORT_CONTRACT_PROPOSAL.md": {
+      "before": "64f97b273008108296eb89230c995cf617b36f64f0f9e8015f5dfae6b43ef87d",
+      "after": "f8ca65147225ce5eeba67aac640a9b5a9118e3427a79623476e14408bd3490a5"
+    },
+    "V0.3_ACCEPTANCE_TESTS.md": {
+      "before": "255c7f8be55fe6e9bbfcb553078cac304b8c314a8c5a303cdbd3e3090e8e1370",
+      "after": "a22378d5781c04d7be1ff6a0b1de37bb7ae23da10ba839b70b95d40e16f1d1db"
+    }
+  }
+}

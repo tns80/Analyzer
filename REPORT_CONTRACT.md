@@ -331,4 +331,6 @@ V0.1 revision 2 部分继续定义原静态字段。新增完整契约见 V0.2_I
 
 schemaVersion=1；仅 trace 输出 schemaRevision=4；analyze/observe 继续 revision3；revision2 baseline loader 保持原要求。ITraceBackend 的 bindingRegistered 是内部通知，公共 JSON 仍使用 trace.bindings: ApiBinding[]。动态与初始 binding 同契约，注册先于引用、各 generation 保留；receivedAt 由 host 首次成功接纳 eventId 时固定。
 
+2026-10-03 用户批准revision4实现前的activeUntil最小契约澄清：ApiBinding.windows[].activeUntil字段仍REQUIRED，类型UTC|null。null必有window.complete=false；complete=true必有真实合法UTC closing fact；UTC+complete=false同样合法，不建立反向约束。cleanup.status与coverage关闭独立，不互相猜测或补造；未知end不得以stop/stopRequested/finalization/session.completedAt/recordingEndedAt/export/write/当前系统时间替代。任一适用窗口未知关闭或不完整不得提升binding/target/session完整状态或生成not_observed_in_window。详细格式/真实性与TR-038/039反例依规范性类型表§5/§9。版本、TraceEvent/registration稳定字段和其他范围不变；这不是revision5或N8 amendment，N8封存成绩及历史证据不改。
+
 本节的批准不等于产品完成。N2 只建立规范化接缝，当前 CLI 尚不提供 trace，版本/能力元数据仍真实保持 0.2.0/apiTrace=false。revision4 serializer/validator、CLI 和对应完整验收按 V03-N9 实施；实际结果见 V0.3_IMPLEMENTATION_STATUS.md。旧 static/runtime 字段、规则与历史样本不因本节而改写。

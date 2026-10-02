@@ -1,0 +1,77 @@
+diff --git a/REPORT_CONTRACT.md b/REPORT_CONTRACT.md
+index 0a84ac6..72f8b50 100644
+--- a/REPORT_CONTRACT.md
++++ b/REPORT_CONTRACT.md
+@@ -331,4 +331,6 @@ V0.1 revision 2 部分继续定义原静态字段。新增完整契约见 V0.2_I
+ 
+ schemaVersion=1；仅 trace 输出 schemaRevision=4；analyze/observe 继续 revision3；revision2 baseline loader 保持原要求。ITraceBackend 的 bindingRegistered 是内部通知，公共 JSON 仍使用 trace.bindings: ApiBinding[]。动态与初始 binding 同契约，注册先于引用、各 generation 保留；receivedAt 由 host 首次成功接纳 eventId 时固定。
+ 
+-本节的批准不等于产品完成。N2 只建立规范化接缝，当前 CLI 尚不提供 trace，版本/能力元数据仍真实保持 0.2.0/apiTrace=false。revision4 serializer/validator、CLI 和对应完整验收按 V03-N9 实施；实际结果见 V0.3_IMPLEMENTATION_STATUS.md。旧 static/runtime 字段、规则与历史样本不因本节而改写。
+\ No newline at end of file
++2026-10-03 用户批准revision4实现前的activeUntil最小契约澄清：ApiBinding.windows[].activeUntil字段仍REQUIRED，类型UTC|null。null必有window.complete=false；complete=true必有真实合法UTC closing fact；UTC+complete=false同样合法，不建立反向约束。cleanup.status与coverage关闭独立，不互相猜测或补造；未知end不得以stop/stopRequested/finalization/session.completedAt/recordingEndedAt/export/write/当前系统时间替代。任一适用窗口未知关闭或不完整不得提升binding/target/session完整状态或生成not_observed_in_window。详细格式/真实性与TR-038/039反例依规范性类型表§5/§9。版本、TraceEvent/registration稳定字段和其他范围不变；这不是revision5或N8 amendment，N8封存成绩及历史证据不改。
++
++本节的批准不等于产品完成。N2 只建立规范化接缝，当前 CLI 尚不提供 trace，版本/能力元数据仍真实保持 0.2.0/apiTrace=false。revision4 serializer/validator、CLI 和对应完整验收按 V03-N9 实施；实际结果见 V0.3_IMPLEMENTATION_STATUS.md。旧 static/runtime 字段、规则与历史样本不因本节而改写。
+diff --git a/V0.3_ACCEPTANCE_TESTS.md b/V0.3_ACCEPTANCE_TESTS.md
+index 4efeea2..56175a9 100644
+--- a/V0.3_ACCEPTANCE_TESTS.md
++++ b/V0.3_ACCEPTANCE_TESTS.md
+@@ -92,8 +92,8 @@ fault seam只在测试backend/test build；不增加用户可用失败/任意脚
+ | TR-035 | V03-N8 | wire/private transport层：script error、畸形/越长frame、nonce错、duplicate/backward/gap batchSequence、pipe断；batchSequence从1严格逐一递增，重复帧不是正常retry（本版无可靠重传）。非法协议为PROTOCOL_ERROR并终止backend会话，pipe断为IPC_ERROR；缺口/无法界定损失报告lossUnknown与已证下界，保留旧facts，无Frida消息泄漏。不得套用TR-017 normalized event幂等把duplicate wire frame判通过 |
+ | TR-036 | V03-N8 | attach超时、用户取消、清理逾期：2s/10s/3s预算、cleanup unconfirmed，不误报正常complete；自己worker可收尾，目标继续；未尝试队列全部excluded，已尝试未recording为failed，已recording提前停止为partial |
+ | TR-037 | V03-N8,N10 | 高频真实GetLocalTime+小max-events；满队列、raw字节、host内存、binding/map上限seam：停止新采集、known/unknown loss诚实，无无限缓存/静默丢失 |
+-| TR-038 | V03-N9 | 全部适用窗口完整且清理确认、零API调用：target recorded；Finding not_observed_in_window，仅窗口语义，无负Evidence；partial/failed/unavailable零记录不得写此状态或NONE |
+-| TR-039 | V03-N9,N12 | revision4全字段/enum/ID hash/cross-ref/coverage/count测试；normalized validator核对event/coverage→本session/process已注册且generation一致的binding，拒绝未注册/先引用/终结generation的新事件；report validator核对最终ApiBinding/windows及event引用、动态generation保留和无悬空引用，不透传notice。验证receivedAt仅首次成功接纳时由host赋值、同immutable事件重复保持首次值且不增计数、其他immutable字段冲突为PROTOCOL_ERROR；最终JSON重复ID仍拒绝。拒绝跨PID/session/arch错配、float ticks、registry_read、selected、targets/excluded重叠或对独立expected C的漏项、excluded上的binding/event及非法目标状态；合法零事件recorded必须接受 |
++| TR-038 | V03-N9 | 全部适用窗口完整且清理确认、原无损等条件成立且零API调用：target recorded；Finding not_observed_in_window，仅窗口语义，无负Evidence。任一applicable window.complete=false或activeUntil=null均不得生成该Finding；partial/failed/unavailable零记录不得写此状态或NONE |
++| TR-039 | V03-N9,N12 | revision4全字段/enum/ID hash/cross-ref/coverage/count测试；normalized validator核对event/coverage→本session/process已注册且generation一致的binding，拒绝未注册/先引用/终结generation的新事件；report validator核对最终ApiBinding/windows及event引用、动态generation保留和无悬空引用，不透传notice。验证receivedAt仅首次成功接纳时由host赋值、同immutable事件重复保持首次值且不增计数、其他immutable字段冲突为PROTOCOL_ERROR；最终JSON重复ID仍拒绝。拒绝跨PID/session/arch错配、float ticks、registry_read、selected、targets/excluded重叠或对独立expected C的漏项、excluded上的binding/event及非法目标状态；合法零事件recorded必须接受；activeUntil字段REQUIRED、类型UTC|null，按§3.2的A–E及格式/真实性反例验证：null+true与缺key拒绝，真实UTC+false合法，cleanup与coverage关闭独立 |
+ | TR-040 | V03-N9,N12 | source union隔离；raw↔aggregate↔t Evidence闭环；旧s/r字段不重算不覆盖；无module→API自动推断 |
+ | TR-041 | V03-N9,N12 | analyze/observe保持revision3及原退出/输出；trace能力true不伪造执行；backend worker不被旧模式启动；baseline revision3/4仍拒绝 |
+ | TR-042 | V03-N9 | CLI默认/范围/互斥/重复/禁止flags、UTF8单JSON、stderr ready/诊断、输出拒绝覆盖、输入/签名路径保护；exit0/2/3/4/5/6/8按场景精确验证 |
+@@ -125,6 +125,24 @@ fault seam只在测试backend/test build；不增加用户可用失败/任意脚
+ 
+ A 继续配对未插桩/插桩业务返回、输出与 LastError/errno；产品不新增这些 payload。B 独立记录自己的名字/模块/hash，不生成 timezone finding；默认产品无测试描述和入口，隔离构建共享性及 binary/policy/pre-attach gate 必须实际通过。原 N4 normalized、N8完整hook/failure matrix、N10/N12全量门槛不被局部 N5成绩代替；将来验收按明确批准的补充依据记录 coverage gap。新A/B场景当前全部 NOT_RUN，细节见 [局部提案](artifacts/v0.3/n5-local-requirement-review-20260930/proposal.md)。
+ 
++### 3.2 N9 activeUntil最小契约澄清（2026-10-03 已批准）
++
++用户已批准实施前澄清现有revision4字段，原proposed.diff SHA256=eff7008250031d1a771c5518ade7a36ee2cfe295d3e66eed1b3d34b2f5856612。schemaVersion=1/schemaRevision=4不变；不是revision5或N8 amendment，不重开N8。正式类型表§5与本文TR-038/039同步；批准记录见artifacts/v0.3/n9-activeuntil-clarification-20261003/approval.json。
++
++ApiBinding.windows[].activeUntil仍REQUIRED，允许合法UTC或null。null必有complete=false；complete=true必有实际可靠closing fact。不得建立反向约束：真实UTC+complete=false（gap/loss/提前停止）合法。cleanup.status独立保留事实，cleanup complete不推出非null关闭，null关闭不推出cleanup unconfirmed。禁止以stop command、stopRequested、finalization、session.completedAt、recordingEndedAt、JSON export/write或当前系统时间补造未知end。
++
++| TR-039 case | 输入窗口 | 独立预期 |
++|---|---|---|
++| A | 真实合法UTC activeUntil + complete=true | ACCEPT |
++| B | activeUntil=null + complete=false | ACCEPT |
++| C | activeUntil=null + complete=true | REJECT |
++| D | activeUntil key缺失 | REJECT |
++| E | 真实合法UTC activeUntil + complete=false | ACCEPT；无反向约束 |
++
++同时拒绝空字符串、"unknown"、非法RFC3339/UTC字符串和synthetic/finalization end。JSON格式检查不单独证明时间来源；N9 producer/validator使用现有SessionModel关闭事实及独立oracle做造假反例，不新增公开payload或第二套模型。TR-038只在全部applicable windows完整且end来自真实关闭、cleanup confirmed并满足原无损/零入口等条件时允许not_observed_in_window；任一incomplete/null end或cleanup unconfirmed均不得生成该Finding，无负Evidence。
++
++A–E、cleanup独立性、格式/来源及Finding用例设计见tests/data/trace_window_contract_cases.json；实际N9 validator/serializer/CLI验收仍NOT_RUN，设计/文档一致性PASS不能当作TR-038/039产品PASS。TraceEvent、BindingRegistration稳定字段、backend/native semantics、N8 evidence/status、N5补充与冻结阈值不改。
++
+ ## 4. 真实软件验收流程
+ 
+ WinRAR、QuarkCloudDrive、BaiduNetdisk均为mandatory执行，不能用V0.2历史报告替代当次trace。产品不保证三者固定次数/同API命中。
+diff --git a/V0.3_REPORT_CONTRACT_PROPOSAL.md b/V0.3_REPORT_CONTRACT_PROPOSAL.md
+index b382a0d..b16c884 100644
+--- a/V0.3_REPORT_CONTRACT_PROPOSAL.md
++++ b/V0.3_REPORT_CONTRACT_PROPOSAL.md
+@@ -114,7 +114,10 @@ apiModule是逻辑声明库；多个candidate跨逻辑库无法归一时null，
+ resolution=export_address/forwarder_resolved/resolved_address_chain_unknown/unresolved。
+ forwarderChain为{module,symbol,forwarderTarget}[]，只保存直接读出的导出forwarder字符串，非猜测跳转。
+ status=active_window/partial/unavailable/failed；最终active_window表示有完整已关闭窗口，不代表仍在运行。缺失模块unavailable；装hook失败failed；有窗口但空档/提前停止partial。
+-windows为{activeFrom:UTC,activeUntil:UTC,sequenceFirst:Sequence或null,sequenceLast:Sequence或null,complete:boolean}[]。窗口允许不同进程不同，晚加载前时段不属于完整覆盖；没有接纳事件时两个sequence都null。
++windows为{activeFrom:UTC,activeUntil:UTC或null,sequenceFirst:Sequence或null,sequenceLast:Sequence或null,complete:boolean}[]。所有窗口字段包括activeUntil仍为REQUIRED；窗口允许不同进程不同，晚加载前时段不属于完整覆盖；没有接纳事件时两个sequence都null。
++2026-10-03 用户已批准revision4实现前的activeUntil最小契约澄清：activeUntil=null仅表示没有取得可靠coverage close fact，必有window.complete=false；window.complete=true必须有实际取得的合法RFC3339/UTC closing fact。没有反向约束：complete=false不要求activeUntil=null，已知真实关闭时间但因gap/loss/提前停止而覆盖不完整时允许UTC+false。
++不得以stop command、stopRequested、finalization、session.completedAt、recordingEndedAt、JSON export/write或当前系统时间补造未知关闭时间。cleanup.status与coverage close独立：cleanup complete不推出非null end，null end也不推出cleanup unconfirmed，各自依据真实事实。任一适用窗口activeUntil=null或complete=false时，不得将对应binding作为完整覆盖成功，也不得将target/session提升到完整成功或生成not_observed_in_window；继续服从既有状态合并规则。
++JSON validator必须拒绝缺少activeUntil key、空字符串、"unknown"、非法RFC3339/UTC字符串及不来自真实coverage close fact的synthetic/finalization时间。来源真实性由现有SessionModel关闭事实及独立oracle/producer接缝核验，不能仅凭最终JSON格式证明，也不能仅因两个真实时间值碰巧相同而猜造假。本澄清不改schemaVersion=1/schemaRevision=4、TraceEvent、BindingRegistration稳定字段、backend/native、N8成绩、N5补充或冻结阈值。批准及原proposed.diff/hash见artifacts/v0.3/n9-activeuntil-clarification-20261003/approval.json。
+ 
+ ### 5.1 初始/动态 binding 的同一最终契约
+ 
+@@ -207,6 +210,7 @@ LimitationScope={code,scope}，scope=static/runtime/trace/report；同code可多
+ ## 9. 实现时必须有的机器验证
+ 
+ - 版本分派、required字段/类型/enum/字符串长度/预算、source union、禁止Frida raw keys。
++- TR-039 activeUntil REQUIRED及UTC|null：A真实合法UTC+complete=true接受；B null+false接受；C null+true拒绝；D缺key拒绝；E真实合法UTC+false接受。格式合法不能替代真实closing fact；synthetic时间反例同时校验现有model/producer事实来源。TR-038任一适用窗口不完整/未知关闭不得not_observed_in_window，只有所有适用窗口complete、cleanup confirmed且满足原无损/零入口等条件才允许。
+ - selection.targets/excluded 分区、16次身份尝试上限、reason/status与窗口一致；拒绝 selected、重叠、漏归类、excluded上的binding/event；零事件recorded合法。
+ - unique IDs与hash重算；每event跨session/process/binding/creation/arch一致；t Evidence↔aggregate↔raw闭环；Observer原r ID与RuntimeEvent不变。
+ - 初始/动态 registration 使用同一规则；每个 event.bindingId / normalized coverage.bindingId 引用本 session、本 process、已注册且 generation 一致的 binding。接纳顺序和 unload 后拒绝由 normalized validator 与独立测试输入/注册记录验证；最终 report validator 检查 ApiBinding/windows/event 引用及各 generation 保留、无悬空引用。公共 JSON 不透传注册日志，也不声称仅凭最终数组能证明历史接纳顺序。
