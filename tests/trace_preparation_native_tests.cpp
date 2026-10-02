@@ -51,6 +51,21 @@ int main() {
         // Production constructs the native cancellable only after LocalBackend
         // frida_init. Honour that same pinned initialization in this own-process test.
         frida_init();
+        auto* cancelledError=g_error_new_literal(G_IO_ERROR,G_IO_ERROR_CANCELLED,"unit cancellation");
+        auto* timedError=g_error_new_literal(FRIDA_ERROR,FRIDA_ERROR_TIMED_OUT,"unit native timeout");
+        auto* scriptError=g_error_new_literal(FRIDA_ERROR,FRIDA_ERROR_INVALID_ARGUMENT,"unit script creation error");
+        require(std::string(preparationFailureCode(cancelledError,"SCRIPT_ERROR"))=="TRACE_TIMEOUT","create/load cancellation misclassified");
+        require(std::string(preparationFailureCode(cancelledError,"SCRIPT_ERROR",true))=="TRACE_CANCELLED","actual stop cancellation misclassified");
+        require(std::string(preparationFailureCode(timedError,"SCRIPT_ERROR"))=="TRACE_TIMEOUT","native timeout misclassified");
+        require(std::string(preparationFailureCode(scriptError,"SCRIPT_ERROR"))=="SCRIPT_ERROR","actual script failure lost");
+        require(std::string(preparationFailureCode(nullptr,"BACKEND_UNAVAILABLE"))=="BACKEND_UNAVAILABLE","absent native error fabricated");
+        std::atomic<unsigned> timeoutFirst=0,stopFirst=0;
+        freezePreparationCancellation(timeoutFirst,1);freezePreparationCancellation(timeoutFirst,2);
+        freezePreparationCancellation(stopFirst,2);freezePreparationCancellation(stopFirst,1);
+        require(timeoutFirst.load()==1 && stopFirst.load()==2,"first cancellation cause refreshed");
+        g_clear_error(&cancelledError);g_clear_error(&timedError);g_clear_error(&scriptError);
+        std::cout<<"N8 TEST_SEAM actual pinned GError cancellation/timeout classification PASS\n";
+
         auto* cancel=g_cancellable_new();
         const auto started=std::chrono::steady_clock::now();
         boundedCallWithCancel(20,cancel,[](GCancellable* value){while(!g_cancellable_is_cancelled(value))std::this_thread::yield();return 0;});

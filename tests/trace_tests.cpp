@@ -339,3 +339,108 @@ TEST_CASE("N7 first transport failure cause is not overwritten by stop or cleanu
     CHECK(m.lifecycle()==Lifecycle::closed);CHECK(m.diagnostics()[0].message=="worker response timeout");
     REQUIRE_FALSE(retainDriverFailure(m,"IPC read closed: late","late"));CHECK(m.diagnostics().size()==1);
 }
+TEST_CASE("N8 TR-035 actual transport failure preserves prefix and nullable unknown loss") {
+    auto m=model();prepare(m);REQUIRE_FALSE(m.accept(opened(),"open"));
+    REQUIRE_FALSE(m.accept(EventBatch{identity().processId,1,{event()}},"first-receipt"));
+    REQUIRE_FALSE(m.accept(Loss{identity().processId,2,false,1,{FailureCode::trace_budget_exceeded}},"known-prefix"));
+    std::string cause="IPC read closed: actual held-worker observation";
+    SUBCASE("protocol"){cause="PROTOCOL_ERROR: invalid UTF8/JSON";}
+    REQUIRE_FALSE(retainDriverFailure(m,cause,"failure-time"));
+    REQUIRE(m.losses().size()==2);CHECK(m.losses()[0].droppedKnown==2);
+    CHECK_FALSE(m.losses()[1].droppedKnown);CHECK(m.losses()[1].lossUnknown);
+    CHECK(m.events().size()==1);CHECK(m.events()[0].receivedAt=="first-receipt");
+    m.requestStop(StopReason::backend_error);m.finish(CleanupStatus::unconfirmed);
+    CHECK(m.status()==SessionStatus::partial);CHECK(m.lifecycle()==Lifecycle::closed);
+    CHECK(m.targets()[0].status==TargetStatus::partial);
+    CHECK(m.diagnostics()[0].message==cause);
+}
+TEST_CASE("N8 transport error before recording never invents loss or windows") {
+    auto m=model();REQUIRE_FALSE(retainDriverFailure(m,"PROTOCOL_ERROR: frame length","failure"));
+    CHECK(m.losses().empty());CHECK(m.bindings().empty());CHECK(m.events().empty());
+    m.requestStop(StopReason::backend_error);m.finish(CleanupStatus::unconfirmed);
+    CHECK(m.status()==SessionStatus::failed);
+}
+TEST_CASE("N8 gap after start authorization before first window has unknown loss without fake coverage") {
+    auto m=model();prepare(m);
+    REQUIRE_FALSE(retainDriverFailure(m,"PROTOCOL_ERROR: invalid envelope/sequence","failure"));
+    REQUIRE(m.losses().size()==1);CHECK_FALSE(m.losses()[0].droppedKnown);CHECK(m.losses()[0].lossUnknown);
+    CHECK(m.bindings().at(binding().bindingId).windows.empty());CHECK(m.events().empty());
+}
+TEST_CASE("N8 TR-037 raw count/UTF8 cap preserves prefix and counts proved refusal") {
+    auto r=request();r.limits.maxEvents=1;SessionModel m(r,r.targets,FakeBackend{}.describe());
+    prepare(m);REQUIRE_FALSE(m.accept(opened(),"open"));
+    REQUIRE_FALSE(m.accept(EventBatch{identity().processId,1,{event()}},"first"));
+    const auto error=m.accept(EventBatch{identity().processId,2,{event(binding(),2)}},"later");
+    REQUIRE(error);CHECK(error->code==FailureCode::trace_budget_exceeded);CHECK(m.events().size()==1);
+    REQUIRE(m.losses().size()==1);CHECK(m.losses()[0].droppedKnown==1);CHECK(m.losses()[0].lossUnknown);
+    CHECK(m.events()[0].receivedAt=="first");CHECK(m.lifecycle()==Lifecycle::stopping);
+    CHECK_FALSE(m.accept(EventBatch{identity().processId,3,{event()}},"duplicate"));CHECK(m.events().size()==1);
+    auto oversized=model();prepare(oversized);REQUIRE_FALSE(oversized.accept(opened(),"open"));
+    auto e=event();e.callerModulePath=std::string(16384,'x');
+    const auto bytesError=oversized.accept(EventBatch{e.processId,1,{e}},"host");
+    REQUIRE(bytesError);CHECK(bytesError->code==FailureCode::trace_budget_exceeded);CHECK(oversized.events().empty());
+    auto invalid=model();prepare(invalid);REQUIRE_FALSE(invalid.accept(opened(),"open"));
+    e=event();e.callerModulePath=std::string(1,static_cast<char>(static_cast<unsigned char>(255)));
+    const auto utf8Error=invalid.accept(EventBatch{e.processId,1,{e}},"host");
+    REQUIRE(utf8Error);CHECK(utf8Error->code==FailureCode::protocol_error);CHECK(invalid.events().empty());
+}
+TEST_CASE("N8 TR-034 scoped hook failure leaves other bindings usable without fake windows") {
+    auto a=binding(),b=binding(0,"GetTimeZoneInformation");auto m=model();prepare(m,{a,b});
+    InitialCoverageBarrier barrier;barrier.initialAccepted(a.processId,{a.bindingId,b.bindingId});
+    REQUIRE_FALSE(m.accept(TraceFailure{FailureCode::hook_install_failed,Stage::hook,a.processId,a.bindingId,{},"actual failed listener"},"failure"));
+    barrier.bindingFailed(a.processId,a.bindingId);CHECK_FALSE(barrier.complete({a.processId}));
+    CHECK(m.bindings().at(a.bindingId).windows.empty());CHECK(m.bindings().at(a.bindingId).status==BindingStatus::failed);
+    REQUIRE_FALSE(m.accept(opened(b),"real-window"));barrier.windowAccepted(b.processId,b.bindingId,true);
+    CHECK(barrier.complete({b.processId}));REQUIRE_FALSE(m.accept(EventBatch{b.processId,1,{event(b)}},"real-event"));
+    CHECK(m.accept(EventBatch{a.processId,2,{event(a,2)}},"failed-binding-event").has_value());
+    closeWindow(m,b,"1","1");m.requestStop(StopReason::duration_elapsed);m.finish(CleanupStatus::complete);
+    CHECK(m.status()==SessionStatus::partial);CHECK(m.targets()[0].status==TargetStatus::partial);CHECK(m.events().size()==1);
+    auto all=model();prepare(all,{a,b});
+    for(const auto& failed:{a,b})REQUIRE_FALSE(all.accept(TraceFailure{FailureCode::hook_install_failed,Stage::hook,failed.processId,failed.bindingId,{},"actual all hook failure"},"failure"));
+    all.requestStop(StopReason::backend_error);all.finish(CleanupStatus::complete);
+    CHECK(all.status()==SessionStatus::failed);CHECK(all.events().empty());
+    for(const auto& [id,state]:all.bindings()){CHECK(state.windows.empty());CHECK(state.status==BindingStatus::failed);}
+}
+TEST_CASE("N8 TR-033 unsupported architecture model rejects trace without guessing or attempts") {
+    auto r=request();r.targets[0].runtimeArchitecture=Architecture::unsupported;
+    const auto prior=r.targets;SessionModel m(r,prior,FakeBackend{}.describe());
+    REQUIRE_FALSE(m.accept(TraceFailure{FailureCode::architecture_unsupported,Stage::prepare,r.rootProcessId,{},{},"unsupported model input"},"preflight"));
+    m.requestStop(StopReason::backend_error);m.finish(CleanupStatus::complete);
+    CHECK(m.targets().empty());REQUIRE(m.excluded().size()==1);
+    CHECK(m.excluded()[0].identity==prior[0]);CHECK(m.excluded()[0].reasonCode==FailureCode::architecture_unsupported);
+    CHECK(m.events().empty());CHECK(m.bindings().empty());CHECK(m.status()==SessionStatus::failed);
+}
+TEST_CASE("N8 TR-037 binding64 cap includes prior generations, exact duplicate costs nothing") {
+    auto m=model();prepare(m);std::vector<BindingRegistration> registered{binding()};
+    for(unsigned i=1;i<64;++i) {
+        auto b=binding(0,"fixed-model-case-"+std::to_string(i));
+        REQUIRE_FALSE(m.accept(BindingRegistered{b.processId,b},"registration"));registered.push_back(b);
+    }
+    REQUIRE(m.bindings().size()==64);const auto before=m.normalizedBufferBytes();
+    REQUIRE_FALSE(m.accept(BindingRegistered{registered.back().processId,registered.back()},"duplicate"));
+    CHECK(m.normalizedBufferBytes()==before);
+    auto denied=binding(0,"model-case-65");const auto error=m.accept(BindingRegistered{denied.processId,denied},"over-limit");
+    REQUIRE(error);CHECK(error->code==FailureCode::trace_budget_exceeded);CHECK(m.bindings().size()==64);
+    CHECK(m.lifecycle()==Lifecycle::stopping);CHECK(m.events().empty());
+}
+TEST_CASE("N8 TR-037 normalized owned-buffer upper charge rejects before32MiB and preserves earlier bindings") {
+    auto r=request();r.scope=Scope::existing_tree;r.targets.clear();
+    for(unsigned i=0;i<16;++i)r.targets.push_back(identity(42+i));r.rootProcessId=r.targets[0].processId;
+    SessionModel m(r,r.targets,FakeBackend{}.describe());std::vector<std::string> ready;
+    for(const auto& t:r.targets){REQUIRE_FALSE(m.accept(AttachAttemptStarted{t.processId},"attempt"));REQUIRE_FALSE(m.accept(Ready{t.processId,true,{}},"ready"));ready.push_back(t.processId);}
+    REQUIRE_FALSE(m.startRecording(ready));bool stopped=false;
+    for(const auto& t:r.targets) {
+        for(unsigned i=0;i<64;++i) {
+            auto b=binding(0,"model-memory-"+std::to_string(i));b.processId=t.processId;
+            b.exportModulePath=std::string(8192,'x');b.implementationModulePath=std::string(8192,'y');
+            for(unsigned hop=0;hop<8;++hop)b.forwarderChain.push_back({std::string(512,'m'),std::string(512,'s'),std::string(512,'f')});
+            b.bindingId=bindingId(r.sessionId,b);
+            const auto error=m.accept(BindingRegistered{t.processId,b},"registration");
+            if(error){CHECK(error->code==FailureCode::trace_budget_exceeded);stopped=true;break;}
+            CHECK(m.normalizedBufferBytes()<32*1024*1024);
+        }
+        if(stopped)break;
+    }
+    CHECK(stopped);CHECK_FALSE(m.bindings().empty());CHECK(m.normalizedBufferBytes()<32*1024*1024);
+    CHECK(m.events().empty());CHECK(m.lifecycle()==Lifecycle::stopping);
+}

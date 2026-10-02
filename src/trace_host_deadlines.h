@@ -23,6 +23,8 @@ inline const char* driverFailureCode(const std::string& error) {
     if(error.starts_with("CLEANUP_UNCONFIRMED:") || error=="worker cleanup exit timeout" || error=="cleanup unconfirmed")return "CLEANUP_UNCONFIRMED";
     if(error.starts_with("IPC read closed:") || error=="IPC write" || error=="IPC read")return "IPC_ERROR";
     if(error.starts_with("PROTOCOL_ERROR"))return "PROTOCOL_ERROR";
+    if(error.starts_with("TRACE_BUDGET_EXCEEDED"))return "TRACE_BUDGET_EXCEEDED";
+    if(error.starts_with("BACKEND_POLICY_REJECTED"))return "BACKEND_POLICY_REJECTED";
     return "BACKEND_UNAVAILABLE"; // Unknown driver error retains its exact text.
 }
 }

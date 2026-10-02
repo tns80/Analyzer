@@ -69,7 +69,7 @@ def main():
                str(root / "src/trace_worker.cpp"), "/Fe:" + str(binary), "/Fo:" + str(output / "trace_worker.obj"),
                "/link", "/LIBPATH:" + str(devkit), "/DYNAMICBASE", "/NXCOMPAT",
                "/MAP:" + str(output / "analyzer-trace-worker.map")]
-    inputs = [root / "src/trace_worker.cpp", Path(__file__), compiler, json_header,
+    inputs = [root / "src/trace_worker.cpp", root / "src/trace_wire.h", Path(__file__), compiler, json_header,
               devkit / "frida-core.h", devkit / "frida-core.lib", build / "frida-env.dat"]
     if args.bringup_output:
         agent = root / "src/trace_agent_bringup.js"

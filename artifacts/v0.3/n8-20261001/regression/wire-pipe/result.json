@@ -1,0 +1,133 @@
+{
+  "cases": [
+    {
+      "acceptedFrames": 1,
+      "case": "malformed",
+      "error": "PROTOCOL_ERROR: invalid UTF8/JSON",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 24752
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "utf8",
+      "error": "PROTOCOL_ERROR: invalid UTF8/JSON",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 22244
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "duplicate-key",
+      "error": "PROTOCOL_ERROR: duplicate object key",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 23632
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "overlong",
+      "error": "PROTOCOL_ERROR: worker frame length",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 2892
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "nonce",
+      "error": "PROTOCOL_ERROR: invalid envelope/sequence",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 3080
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "duplicate",
+      "error": "PROTOCOL_ERROR: invalid envelope/sequence",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 24432
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "backward",
+      "error": "PROTOCOL_ERROR: invalid envelope/sequence",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 18448
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "gap",
+      "error": "PROTOCOL_ERROR: invalid envelope/sequence",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 21620
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "body-type",
+      "error": "PROTOCOL_ERROR: invalid envelope/sequence",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 16904
+      },
+      "status": "PASS"
+    },
+    {
+      "acceptedFrames": 1,
+      "case": "pipe-break",
+      "error": "IPC read closed: {\"exitCode\":0,\"exitCodeQueryError\":null,\"pipeError\":109,\"processSignaled\":true,\"workerPid\":2572}",
+      "exit": {
+        "exitCode": 0,
+        "exitCodeQueryError": null,
+        "processSignaled": true,
+        "workerPid": 2572
+      },
+      "status": "PASS"
+    }
+  ],
+  "fixedAssetGuards": {
+    "cases": 9,
+    "kind": "TEST_SEAM_HASH_AND_DESCRIPTOR_ONLY",
+    "nativeBackend": "NOT_RUN",
+    "status": "PASS"
+  },
+  "kind": "TEST_SEAM_REAL_PRIVATE_PIPE_NO_TARGET",
+  "status": "PASS",
+  "targetAttach": "NOT_RUN"
+}

@@ -1,4 +1,5 @@
 #include "trace_model.h"
+#include "trace_raw_bytes.h"
 #include <algorithm>
 #include <charconv>
 #include <limits>
@@ -20,6 +21,42 @@ bool sameLogicalBinding(const BindingRegistration& a,const BindingRegistration& 
     return a.processId==b.processId && a.api==b.api && a.apiCandidates==b.apiCandidates &&
         a.apiModule==b.apiModule;
 }
+// Conservative owned-buffer accounting on the pinned MSVC ABI. Inline storage
+// is charged by sizeof(container element); non-SSO storage includes allocation
+// slack. Tree nodes receive128bytes in addition to their value. This is an
+// upper accounting charge, not a claim to measure total process Private Bytes.
+std::size_t heap(const std::string& s){return s.capacity()>15?s.capacity()+1+64:0;}
+std::size_t heap(const std::optional<std::string>& s){return s?heap(*s):0;}
+std::size_t heap(const std::vector<std::string>& xs){std::size_t n=xs.capacity()*sizeof(std::string)+(xs.capacity()?64:0);for(const auto& s:xs)n+=heap(s);return n;}
+std::size_t heap(const TargetIdentity& t){return heap(t.processId)+heap(t.creationTimeTicks)+heap(t.path)+heap(t.processEvidenceId);}
+std::size_t heap(const BindingRegistration& b){
+    std::size_t n=heap(b.bindingId)+heap(b.processId)+heap(b.processEvidenceId)+heap(b.api)+heap(b.apiCandidates)+heap(b.apiModule)+
+        heap(b.exportModule)+heap(b.exportModulePath)+heap(b.implementationModule)+heap(b.implementationModulePath)+heap(b.address)+
+        b.forwarderChain.capacity()*sizeof(Forwarder)+(b.forwarderChain.capacity()?64:0);
+    for(const auto& f:b.forwarderChain)n+=heap(f.module)+heap(f.symbol)+heap(f.forwarderTarget);return n;
+}
+std::size_t heap(const EventEntry& e){return heap(e.eventId)+heap(e.sessionId)+heap(e.observedAt)+heap(e.sequence)+heap(e.processId)+heap(e.creationTimeTicks)+
+    heap(e.processPath)+heap(e.processEvidenceId)+heap(e.bindingId)+heap(e.api)+heap(e.apiCandidates)+heap(e.apiModule)+heap(e.implementationModule)+
+    heap(e.implementationModulePath)+heap(e.callerAddress)+heap(e.callerModule)+heap(e.callerModulePath)+heap(e.callerRva)+heap(e.callerReason)+
+    heap(e.provenance.backendDescriptorId)+heap(e.provenance.agentBuildHash)+heap(e.provenance.traceSpecVersion)+heap(e.provenance.processEvidenceId)+heap(e.provenance.bindingId);}
+}
+std::size_t SessionModel::normalizedBufferBytes()const {
+    std::size_t n=sizeof(*this)+heap(order_)+heap(request_.sessionId)+heap(request_.nonce)+heap(request_.rootProcessId)+
+        request_.targets.capacity()*sizeof(TargetIdentity)+heap(descriptor_.name)+heap(descriptor_.version)+heap(descriptor_.buildId)+
+        heap(descriptor_.policyId)+heap(descriptor_.hostArchitecture)+heap(descriptor_.agentBuildHash)+heap(descriptor_.features)+
+        events_.capacity()*sizeof(TraceEvent)+diagnostics_.capacity()*sizeof(TraceFailure)+losses_.capacity()*sizeof(Loss);
+    for(const auto& t:request_.targets)n+=heap(t);
+    for(const auto& row:targets_)n+=sizeof(row)+128+heap(row.first)+heap(row.second.identity)+row.second.reasons.capacity()*sizeof(FailureCode);
+    for(const auto& row:bindings_) {
+        n+=sizeof(row)+128+heap(row.first)+heap(row.second.registration)+row.second.windows.capacity()*sizeof(CoverageWindow);
+        for(const auto& w:row.second.windows)n+=heap(w.activeFrom)+heap(w.activeUntil)+heap(w.sequenceFirst)+heap(w.sequenceLast);
+    }
+    for(const auto& e:events_)n+=heap(e.entry)+heap(e.receivedAt);
+    for(const auto& row:eventIndex_)n+=sizeof(row)+128+heap(row.first);
+    for(const auto& row:lastSequence_)n+=sizeof(row)+128+heap(row.first);
+    for(const auto& d:diagnostics_)n+=heap(d.processId)+heap(d.bindingId)+heap(d.message);
+    for(const auto& l:losses_)n+=heap(l.processId)+l.reasonCodes.capacity()*sizeof(FailureCode);
+    return n;
 }
 SessionModel::SessionModel(SessionRequest request,std::vector<TargetIdentity> candidates,BackendDescriptor descriptor)
     :request_(std::move(request)),descriptor_(std::move(descriptor)) {
@@ -73,6 +110,12 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
         if (existing->second.registration==b) return {};
         return reject("Binding ID reused with different registration",b.processId,b.bindingId);
     }
+    const auto count=std::count_if(bindings_.begin(),bindings_.end(),[&](const auto& row){return row.second.registration.processId==b.processId;});
+    const auto buffered=normalizedBufferBytes();constexpr std::size_t normalizedLimit=32*1024*1024-32*1024;
+    if(count>=64 || buffered>=normalizedLimit || sizeof(BindingState)+sizeof(std::string)+heap(b)+heap(b.bindingId)+256>normalizedLimit-buffered) {
+        TraceFailure failure{FailureCode::trace_budget_exceeded,Stage::collect,b.processId,{},{},"Binding/normalized owned-buffer limit reached"};
+        diagnostics_.push_back(failure);mark(b.processId,failure.code);requestStop(StopReason::budget);return failure;
+    }
     std::optional<std::uint64_t> previous;
     for (const auto& [id,old]:bindings_) if (sameLogicalBinding(old.registration,b)) {
         if (!old.terminal) return reject("Reload before prior generation closed",b.processId,b.bindingId);
@@ -107,11 +150,18 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
             if (n.cleanupStatus==CleanupStatus::not_run) return reject("Stop has no cleanup result");
             finish(n.cleanupStatus); return {};
         } else if constexpr (std::is_same_v<T,TraceFailure>) {
+            const bool bindingFailure=n.bindingId && (n.code==FailureCode::api_unavailable || n.code==FailureCode::hook_install_failed);
+            if(bindingFailure) {
+                const auto b=bindings_.find(*n.bindingId);
+                if(!n.processId || b==bindings_.end() || b->second.registration.processId!=*n.processId)
+                    return reject("Binding failure outside accepted registration",n.processId,n.bindingId);
+                b->second.status=BindingStatus::failed;b->second.terminal=true;b->second.recording=false;
+            }
             if (n.processId) {
                 auto it=targets_.find(*n.processId);
                 if (it==targets_.end()) return reject("Error outside frozen candidates",n.processId);
                 if (n.code==FailureCode::attach_denied && !it->second.attempted) return reject("ATTACH_DENIED before attach attempt",n.processId);
-                mark(*n.processId,n.code); it->second.stopped=true;
+                mark(*n.processId,n.code); if(!bindingFailure)it->second.stopped=true;
             } else for (const auto& id:order_) if (!targets_.at(id).stopped) mark(id,n.code);
             diagnostics_.push_back(n); incomplete_=true; return {};
         } else {
@@ -198,11 +248,22 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                         (!address(e.callerAddress) || !address(e.callerRva) || !e.callerModule || !e.callerModulePath || !e.callerGeneration || e.callerReason.has_value()) :
                         (e.callerModule || e.callerModulePath || e.callerRva || e.callerGeneration || !e.callerReason || (e.callerAddress && !address(e.callerAddress))))
                         return reject("Invalid caller normalization",n.processId,e.bindingId);
-                    if (events_.size()>=request_.limits.maxEvents) {
-                        TraceFailure failure{FailureCode::trace_budget_exceeded,Stage::collect,n.processId,e.bindingId,{},"Raw event limit reached"};
+                    std::size_t rawBytes=0;
+                    try{rawBytes=rawEventValue({e,receivedAt}).dump().size();}
+                    catch(const nlohmann::json::exception&){return reject("Invalid UTF8 raw event",n.processId,e.bindingId);}
+                    const auto charge=rawBytes+(events_.empty()?0u:1u);
+                    const auto growth=events_.size()==events_.capacity()?(std::max)(std::size_t(1),events_.capacity())*sizeof(TraceEvent)+64:0;
+                    const auto owned=heap(e)+heap(receivedAt)+heap(e.eventId)+sizeof(std::pair<const std::string,std::size_t>)+256+growth;
+                    const auto buffered=normalizedBufferBytes();constexpr std::size_t normalizedLimit=32*1024*1024-32*1024;
+                    if (events_.size()>=request_.limits.maxEvents || rawBytes>16*1024 || charge>16*1024*1024-rawBytes_ ||
+                        buffered>=normalizedLimit || owned>normalizedLimit-buffered) {
+                        TraceFailure failure{FailureCode::trace_budget_exceeded,Stage::collect,n.processId,e.bindingId,{},"Raw event count/UTF8 byte limit reached"};
+                        // This validated record was refused; additional records
+                        // outside the retained prefix are not presumed exact.
+                        losses_.push_back(Loss{n.processId,1,true,0,{failure.code}});
                         diagnostics_.push_back(failure); mark(n.processId,failure.code); requestStop(StopReason::budget); return failure;
                     }
-                    eventIndex_.emplace(e.eventId,events_.size()); events_.push_back({e,receivedAt}); lastSequence_[n.processId]=sequence;
+                    eventIndex_.emplace(e.eventId,events_.size()); events_.push_back({e,receivedAt});rawBytes_+=charge; lastSequence_[n.processId]=sequence;
                 }
                 return {};
             } else if constexpr (std::is_same_v<T,Loss>) {

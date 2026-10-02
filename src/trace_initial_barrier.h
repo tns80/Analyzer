@@ -12,6 +12,10 @@ public:
         const auto it=expected_.find(process);
         if(opening && it!=expected_.end() && it->second.contains(binding))opened_[process].insert(binding);
     }
+    void bindingFailed(const std::string& process,const std::string& binding) {
+        if(expected_.contains(process))expected_.at(process).erase(binding);
+        if(opened_.contains(process))opened_.at(process).erase(binding);
+    }
     bool complete(const std::set<std::string>& eligible)const {
         if(eligible.empty())return false;
         bool hasActualWindow=false;

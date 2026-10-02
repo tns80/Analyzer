@@ -38,6 +38,78 @@ let readyResolved = false;
 let tokenSequence = 0;
 const bindingStates = new Map();
 const bindingGenerations = new Map();
+// Fixed raw transport queue. Hook callbacks never wait for transport/host ACK.
+// Credits are returned only after the corresponding host eventBatch is admitted
+// or counted as loss. This does not change the private pipe's one-frame ACK.
+const eventQueue = [];
+const eventFlights = [];
+// Deferred lifecycle facts remain in the existing <=64 binding states. There
+// is no second serialized/unbounded control queue alongside the raw queue.
+let deferredStopReason = null;
+let queuedEventBytes = 0;
+let budgetFailure = null;
+let closing = false;
+let stopEpoch = null;
+const utf8Bytes = value => unescape(encodeURIComponent(JSON.stringify(value))).length;
+function exhaustBudget(reason) { if(budgetFailure===null){budgetFailure=reason;if(stopEpoch===null)stopEpoch=new Date().toISOString();}active=false; }
+function enqueueEvent(entry) {
+    const bytes=utf8Bytes(entry);
+    const flightCount=eventFlights.reduce((n,f)=>n+f.count,0);
+    if(bytes>16384 || sent>=20000 || eventQueue.length+flightCount>=256 || bytes>512*1024-queuedEventBytes) {
+        ++dropped;exhaustBudget('TRACE_BUDGET_EXCEEDED');return false;
+    }
+    eventQueue.push({entry,bytes});queuedEventBytes+=bytes;++sent;return true;
+}
+function orderedControl(notice) {
+    if(!eventQueue.length && !eventFlights.length){send(admittedRanges(notice));return;}
+    if(notice.kind==='closed') {
+        deferredStopReason=notice.reason;
+        for(const window of notice.windows) {
+            const state=Array.from(bindingStates.values()).find(s=>s.bindingId===window.bindingId);
+            if(state)state.closedForStop=true;
+        }
+        return;
+    }
+    const state=notice.token?bindingStates.get(notice.token):Array.from(bindingStates.values()).find(s=>s.bindingId===notice.window.bindingId);
+    if(!state)throw new Error('PROTOCOL_ERROR');
+    if(notice.kind==='coverage')state.pendingClose=true;
+    else if(notice.kind==='bindingRegistered')state.pendingRegistration=true;
+    else if(notice.kind==='bindingExpired')state.pendingExpired=true;
+    else throw new Error('PROTOCOL_ERROR');
+}
+function admittedRanges(notice) {
+    const windows=notice.windows || (notice.window?[notice.window]:[]);
+    for(const window of windows)if(window.activeUntil!==null) {
+        const state=Array.from(bindingStates.values()).find(s=>s.bindingId===window.bindingId);
+        if(state){window.sequenceFirst=state.first;window.sequenceLast=state.last;}
+    }
+    return notice;
+}
+function flushEvents() {
+    while(eventFlights.length<2 && eventQueue.length) {
+        const items=[];let bytes=0;
+        while(eventQueue.length && bytes+eventQueue[0].bytes<=60*1024) {
+            const item=eventQueue.shift();items.push(item);bytes+=item.bytes;
+        }
+        const lastSequence=items[items.length-1].entry.sequence;
+        eventFlights.push({lastSequence,count:items.length,bytes,records:items.map(i=>({bindingId:i.entry.bindingId,sequence:i.entry.sequence}))});
+        send({kind:'entries',entries:items.map(i=>i.entry),lastSequence});
+    }
+    if(!eventQueue.length && !eventFlights.length) {
+        for(const state of bindingStates.values())if(state.pendingClose){state.pendingClose=false;send({kind:'coverage',window:windowNotice(state,true)});}
+        for(const state of bindingStates.values())if(state.pendingExpired){state.pendingExpired=false;send({kind:'bindingExpired',token:state.token});}
+        for(const state of bindingStates.values())if(state.pendingRegistration){state.pendingRegistration=false;send({kind:'bindingRegistered',token:state.token,binding:state.binding});}
+        if(deferredStopReason!==null) {
+            const reason=budgetFailure===null?deferredStopReason:budgetFailure;deferredStopReason=null;
+            const windows=Array.from(bindingStates.values()).filter(s=>s.closedForStop).map(s=>{
+                const window=windowNotice(s,true);
+                if(reason!=='requested' || budgetFailure!==null){window.complete=false;window.status='partial';}
+                return window;
+            });
+            send({kind:'closed',windows,droppedKnown:dropped,internalSuppressed:suppressed,reason});
+        }
+    }
+}
 function logicalKey(b) { return JSON.stringify([b.api, b.apiCandidates, b.apiModule]); }
 // The pinned module observer enumerates initial modules under the registry lock,
 // then serializes add/remove callbacks through the same JS scope as onEnter.
@@ -49,7 +121,7 @@ const moduleObserver = Process.attachModuleObserver({
         try {
             const key = module.path.toLowerCase();
             if (modules.size >= 4096 || (!generations.has(key) && generations.size >= 4096)) {
-                moduleMapReliable = false;return;
+                moduleMapReliable = false;exhaustBudget('TRACE_BUDGET_EXCEEDED');return;
             }
             const generation = generations.has(key) ? generations.get(key) + 1 : 0;
             generations.set(key, generation);
@@ -138,7 +210,7 @@ function describeBinding(b) {
     const key=logicalKey(b), generation=bindingGenerations.has(key)?bindingGenerations.get(key)+1:0;
     bindingGenerations.set(key,generation);b.generation=generation;
     const state={token:'registration:'+ ++tokenSequence,binding:b,key,bindingId:null,listener:null,
-        from:null,first:null,last:null,terminal:b.resolution==='unresolved',late:active};
+        from:null,until:null,first:null,last:null,terminal:b.resolution==='unresolved',late:active};
     bindingStates.set(state.token,state);return state;
 }
 function considerBindings() {
@@ -146,19 +218,20 @@ function considerBindings() {
         if(b.resolution==='unresolved')continue;
         const key=logicalKey(b);
         if(Array.from(bindingStates.values()).some(s=>s.key===key && !s.terminal))continue;
-        if(bindingStates.size>=64)throw new Error('TRACE_BUDGET_EXCEEDED');
+        if(bindingStates.size>=64){exhaustBudget('TRACE_BUDGET_EXCEEDED');return;}
         const state=describeBinding(b);
-        send({kind:'bindingRegistered',token:state.token,binding:b});
+        orderedControl({kind:'bindingRegistered',token:state.token,binding:b});
     }
 }
 function windowNotice(state,closed) {
     return {token:state.token,bindingId:state.bindingId,generation:state.binding.generation,
-        activeFrom:state.from,activeUntil:closed?new Date().toISOString():null,
+        activeFrom:state.from,activeUntil:closed?state.until:null,
         sequenceFirst:closed?state.first:null,sequenceLast:closed?state.last:null,complete:closed,
         status:state.late?'partial':'active_window'};
 }
 function closeBinding(state) {
     if(state.terminal)return null;
+    state.until=stopEpoch || new Date().toISOString();
     state.terminal=true;
     if(state.listener!==null){state.listener.detach();state.listener=null;}
     return state.from===null?null:windowNotice(state,true);
@@ -168,8 +241,8 @@ function closeModuleBindings(module) {
         const path=state.binding.implementationModulePath;
         if(path===null || path.toLowerCase()!==module.path.toLowerCase())continue;
         const window=closeBinding(state);
-        if(window)send({kind:'coverage',window});
-        else if(!state.bindingId)send({kind:'bindingExpired',token:state.token});
+        if(window)orderedControl({kind:'coverage',window});
+        else if(!state.bindingId)orderedControl({kind:'bindingExpired',token:state.token});
     }
 }
 function install(state) {
@@ -188,13 +261,11 @@ function install(state) {
                 const caller=callerAt(this.returnAddress);
                 if(caller.callerModule==='frida-agent.dll'){++suppressed;return;}
                 seq=seq.add(1);
-                if(sent>=20000){++dropped;return;}
                 const sequence=seq.toString();
                 const entry={kind:'entry',bindingId:state.bindingId,observedAt:new Date().toISOString(),sequence,
                     pid:Process.id,tid,timezoneContext:timezoneContext(state.binding,args),...caller};
-                if(JSON.stringify(entry).length>16384){++dropped;return;}
-                send(entry);++sent;if(state.first===null)state.first=sequence;state.last=sequence;
-            } catch(_){++dropped;}
+                enqueueEvent(entry);
+            } catch(_){++dropped;exhaustBudget('TRACE_BUDGET_EXCEEDED');}
             finally {busy.delete(tid);this.lastError=savedError;}
         }
     });
@@ -204,43 +275,71 @@ function install(state) {
     if(active)state.from=new Date().toISOString();
 }
 function stop(reason) {
+    if(closing)return;closing=true;
+    if(budgetFailure!==null)reason=budgetFailure;
+    if(stopEpoch===null)stopEpoch=new Date().toISOString();
     active=false;const windows=[];
-    for(const state of bindingStates.values()){const window=closeBinding(state);if(window)windows.push(window);}
+    for(const state of bindingStates.values()){
+        const window=closeBinding(state);
+        if(window){if(reason!=='requested' || budgetFailure!==null){window.complete=false;window.status='partial';}windows.push(window);}
+    }
     Interceptor.flush();
-    send({kind:'closed',windows,droppedKnown:dropped,internalSuppressed:suppressed,reason});
+    orderedControl({kind:'closed',windows,droppedKnown:dropped,internalSuppressed:suppressed,reason});
+    flushEvents();
 }
 
 function control(message) {
-    if (message.type === 'lease') {
+    if(message.type==='eventsAccepted') {
+        if(!eventFlights.length || eventFlights[0].lastSequence!==message.lastSequence)throw new Error('PROTOCOL_ERROR');
+        let previous=-1;
+        for(const admitted of message.accepted) {
+            const index=eventFlights[0].records.findIndex(r=>r.bindingId===admitted.bindingId && r.sequence===admitted.sequence);
+            if(index<=previous)throw new Error('PROTOCOL_ERROR');previous=index;
+            const state=Array.from(bindingStates.values()).find(s=>s.bindingId===admitted.bindingId);
+            if(!state)throw new Error('PROTOCOL_ERROR');
+            if(state.first===null)state.first=admitted.sequence;state.last=admitted.sequence;
+        }
+        if(message.accepted.length<eventFlights[0].records.length)exhaustBudget('TRACE_BUDGET_EXCEEDED');
+        queuedEventBytes-=eventFlights.shift().bytes;flushEvents();
+    } else if (message.type === 'lease') {
         lastLease = Date.now();
     } else if (message.type === 'resolve') {
         // Reached only after worker compared self-handshake with Observer values.
         if(readyResolved)throw new Error('PROTOCOL_ERROR');
         const bindings=resolveTimezoneProfile(resolverEnvironment).map(b=>{const state=describeBinding(b);return {token:state.token,binding:b};});
+        if(budgetFailure!==null){send({kind:'budgetExceeded',reason:budgetFailure});recv(control);return;}
         readyResolved=true;send({kind:'bindings',bindings});
     } else if (message.type === 'record') {
         // Host registration ACK and start barrier precede this control message.
         if(!readyResolved || active)throw new Error('PROTOCOL_ERROR');
         for(const accepted of message.bindings){const state=bindingStates.get(accepted.token);if(!state)throw new Error('PROTOCOL_ERROR');state.bindingId=accepted.bindingId;}
-        for(const state of bindingStates.values())install(state);
-        active=true;const initialFrom=new Date().toISOString();
+        for(const state of bindingStates.values()) {
+            try{install(state);}catch(_){closeBinding(state);send({kind:'hookFailure',bindingId:state.bindingId});}
+        }
+        active=Array.from(bindingStates.values()).some(s=>s.listener!==null);const initialFrom=new Date().toISOString();
         for(const state of bindingStates.values())if(state.listener!==null)state.from=initialFrom;
         lastLease=Date.now();
         send({kind:'recording',windows:Array.from(bindingStates.values()).filter(s=>s.from!==null).map(s=>windowNotice(s,false))});
+        if(!active){stop('HOOK_INSTALL_FAILED');recv(control);return;}
         considerBindings(); // Also catches a module loaded during the preparation barrier.
     } else if(message.type==='bindingAccepted') {
         const state=bindingStates.get(message.token);
         if(!active || !state || state.terminal)throw new Error('HOOK_INSTALL_FAILED');
-        state.bindingId=message.bindingId;install(state);send({kind:'coverage',window:windowNotice(state,false)});
+        state.bindingId=message.bindingId;
+        try{install(state);send({kind:'coverage',window:windowNotice(state,false)});}
+        catch(_){closeBinding(state);send({kind:'hookFailure',bindingId:state.bindingId});}
     } else if (message.type === 'stop') {
         stop('requested');
-        return;
     } else {
         throw new Error('PROTOCOL_ERROR');
     }
     recv(control);
 }
 recv(control);
+setInterval(() => {
+    if(budgetFailure!==null && !closing)stop('TRACE_BUDGET_EXCEEDED');
+    flushEvents();
+},50);
 setInterval(() => {
     if (active && Date.now() - lastLease >= 2000) stop('lease_expired');
 }, 500);

@@ -33,7 +33,7 @@ public:
         advancePreparation();
     }
     void acknowledged(const std::string& opcode,const Json& body,const std::string& processId) {
-        if(opcode!="attachAttemptStarted" && opcode!="ready" && opcode!="bindingRegistered")return;
+        if(opcode!="attachAttemptStarted" && opcode!="ready" && opcode!="bindingRegistered" && opcode!="eventBatch")return;
         auto& target=find(processId);
         if((opcode=="attachAttemptStarted" || opcode=="ready") && body.contains("skipReason")) {
             const auto reason=body.at("skipReason").get<std::string>();

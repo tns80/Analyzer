@@ -86,6 +86,7 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
         if(workerOnly) {
             worker.ack();worker.send("stop");frame=worker.receive(3000);
             check(frame.at("opcode")=="sessionStopped" && frame.at("body").at("cleanupStatus")=="complete","no-target worker cleanup");
+            worker.ack();
             check(WaitForSingleObject(worker.process.h,3000)==WAIT_OBJECT_0,"no-target worker exit");
             DWORD code=1;check(GetExitCodeProcess(worker.process.h,&code) && code==0,"no-target worker exit status");
             result["resourceStages"]["afterWorkerStopBeforeDestruction"]=resources(GetCurrentProcess());
@@ -159,7 +160,9 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                     const auto e=normalizeEntry(raw,request,target,binding,descriptor);
                     batch.events.push_back(e);
                 }
-                accepted(model.accept(batch,received));worker.ack();
+                accepted(model.accept(batch,received));Json admitted=Json::array();
+                for(const auto& e:batch.events)admitted.push_back({{"bindingId",e.bindingId},{"sequence",e.sequence}});
+                worker.ack({{"accepted",admitted}});
                 events=Json::array();
                 for (const auto& event:model.events()) {
                     const auto& e=event.entry;
@@ -181,14 +184,16 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                     (e.entry.callerModule==(probeMode?"trace_lifecycle_fixture.exe":"trace_timezone_fixture.exe") && std::find(e.entry.apiCandidates.begin(),e.entry.apiCandidates.end(),timezoneApi)!=e.entry.apiCandidates.end()))++selectedEvents;
                 if (!requestedStop && expectedEvents && selectedEvents>=expectedEvents) { requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop"); }
             } else if (opcode=="loss") {
-                accepted(model.accept(Loss{body.at("processId").get<std::string>(),body.at("droppedKnown").get<std::uint64_t>(),body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),{}},received));
+                const auto pid=body.at("processId").get<std::string>();std::vector<FailureCode> reasons;
+                if(body.contains("reasonCodes"))for(const auto& code:body.at("reasonCodes"))reasons.push_back(failure({{"code",code},{"stage","collect"},{"processId",pid},{"message","actual loss reason"}}).code);
+                accepted(model.accept(Loss{pid,body.at("droppedKnown").is_null()?std::optional<std::uint64_t>{}:std::optional(body.at("droppedKnown").get<std::uint64_t>()),body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),reasons},received));
                 result["loss"]=body;worker.ack();
             } else if (opcode=="error") {
                 accepted(model.accept(failure(body),received));result["backendError"]=body;worker.ack();
             } else if (opcode=="sessionStopped") {
                 const auto cleanup=body.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed;
                 accepted(model.accept(SessionStopped{cleanup,body.at("reasonCode").get<std::string>()},received));
-                result["cleanup"]=body;stopped=true;
+                worker.ack();result["cleanup"]=body;stopped=true;
             } else throw std::runtime_error("unknown normalized notice");
         }
         check(WaitForSingleObject(worker.process.h,3000)==WAIT_OBJECT_0,"worker exit timeout");

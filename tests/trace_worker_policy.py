@@ -139,7 +139,7 @@ def run(binary, case, bringup=False):
             return {"protocolVersion": 1, "sessionId": session, "nonce": nonce,
                     "batchSequence": seq, "opcode": opcode, "body": body or {}}
         first = frame("describe", 1)
-        expected = 4
+        expected = 6
         if case == "wrong-nonce":
             first["nonce"] = "0" * 32
         if case == "first-sequence-gap":
@@ -163,12 +163,14 @@ def run(binary, case, bringup=False):
                     response = receive(parent_in)
                     if response["opcode"] != "sessionStopped":
                         raise RuntimeError("missing cleanup notice")
+                    if bringup:
+                        send(parent_out, frame("ack", 4, {"sequence": response["batchSequence"]}))
                     expected = 0
                 else:
                     send(parent_out, frame("start", 3))
                     if bringup:
                         # No target identity is supplied: reject before Frida initialization.
-                        expected = 4
+                        expected = 6
                         response = None
                     else:
                         response = receive(parent_in)

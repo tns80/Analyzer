@@ -10,11 +10,13 @@
 #include <charconv>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
+#include "trace_wire.h"
 
 namespace {
 using Json = nlohmann::json;
@@ -41,16 +43,7 @@ Json readFrame(HANDLE input) {
     if (size == 0 || size > maxFrame) throw std::runtime_error("PROTOCOL_ERROR");
     std::string bytes(size, '\0');
     if (!transfer(input, bytes.data(), size, false)) throw std::runtime_error("IPC_ERROR");
-    // Reject duplicate object keys rather than accepting a last-key-wins envelope.
-    std::vector<std::set<std::string>> keys;
-    const auto callback = [&keys](int, Json::parse_event_t event, Json& value) {
-        if (event == Json::parse_event_t::object_start) keys.emplace_back();
-        if (event == Json::parse_event_t::key && !keys.back().insert(value.get<std::string>()).second)
-            throw std::runtime_error("PROTOCOL_ERROR");
-        if (event == Json::parse_event_t::object_end) keys.pop_back();
-        return true;
-    };
-    return Json::parse(bytes, callback);
+    return analyzer::trace::wire::decode(bytes);
 }
 
 bool writeFrame(HANDLE output, const Json& value) {
@@ -97,6 +90,8 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
     bool described = false;
     auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
     bool recording = false, stopping = false, failed = false;
+    bool preparationAccepted = false;
+    std::optional<int> terminalExit;
     Engine engine(nonce, [&](const char* opcode, Json body) {
         const auto bytes=body.dump().size();
         if (queue.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
@@ -118,12 +113,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             const Json frame = readFrame(input);
             BOOL inJob = FALSE;
             if (!IsProcessInJob(GetCurrentProcess(), nullptr, &inJob) || !inJob) return 2;
-            if (!frame.is_object() || frame.size() != 6 || !frame.at("protocolVersion").is_number_unsigned() ||
-                frame.at("protocolVersion") != 1 || frame.at("sessionId") != session || frame.at("nonce") != nonce ||
-                !frame.at("batchSequence").is_number_unsigned() ||
-                incoming == std::numeric_limits<std::uint64_t>::max() ||
-                frame.at("batchSequence").get<std::uint64_t>() != incoming + 1 || !frame.at("body").is_object())
-                throw std::runtime_error("PROTOCOL_ERROR");
+            analyzer::trace::wire::envelope(frame,session,nonce,incoming);
             ++incoming;
             lastHost = Clock::now();
             const auto opcode = frame.at("opcode").get<std::string>();
@@ -131,9 +121,11 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             N7_PROGRESS("worker",opcode.c_str(),"frame_received");
             if (opcode == "ack") {
                 if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
-                    body.size() != (pendingOpcode == "ready" ? (body.contains("skipReason")?3u:2u) : pendingOpcode=="bindingRegistered"?3u:pendingOpcode=="attachAttemptStarted"&&body.contains("skipReason")?2u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
+                    body.size() != (pendingOpcode == "ready" ? (body.contains("skipReason")?3u:2u) : pendingOpcode=="bindingRegistered"?3u:pendingOpcode=="eventBatch"?2u:pendingOpcode=="attachAttemptStarted"&&body.contains("skipReason")?2u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
+                if(pendingOpcode=="eventBatch" && (!body.at("accepted").is_array() || body.at("accepted").size()>256))throw std::runtime_error("PROTOCOL_ERROR");
                 unacked = 0;
                 engine.acknowledged(pendingOpcode, body,pendingProcessId);
+                if(terminalExit)return *terminalExit; // Terminal frame was actually ACKed.
             } else if (opcode == "describe") {
                 if (described || !body.empty()) throw std::runtime_error("PROTOCOL_ERROR");
                 described = true;
@@ -149,6 +141,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
                     if (body.at("phase") == "prepare") {
                         if (unacked || !queue.empty()) throw std::runtime_error("PROTOCOL_ERROR");
                         engine.prepare(body);
+                        preparationAccepted=true;
                     }
                     else {engine.record(body);recording=true;}
                 }
@@ -173,14 +166,15 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
                 {"batchSequence", ++outgoing}, {"opcode", notice.first}, {"body", notice.second}}))
                 throw std::runtime_error("IPC_ERROR");
             unacked = outgoing;
-            if (pendingOpcode == "sessionStopped") return failed?4:notice.second.at("cleanupStatus") == "complete" ? 0 : 3;
+            if (pendingOpcode == "sessionStopped")terminalExit=failed?4:notice.second.at("cleanupStatus") == "complete" ? 0 : 3;
         }
         Sleep(5);
       } catch(const std::exception& error) {
-        if(failed || recording || stopping)throw;
+        const std::string cause=dynamic_cast<const Json::exception*>(&error)?"PROTOCOL_ERROR: invalid command/notice fields":error.what();
+        if(!preparationAccepted || failed || recording || stopping)throw std::runtime_error(cause);
         failed=true;stopping=true;started=Clock::now();
-        const std::string cause=error.what();
-        const auto code=cause=="TRACE_TIMEOUT" || cause=="PROTOCOL_ERROR" || cause=="IPC_ERROR" || cause=="TRACE_BUDGET_EXCEEDED"?cause:"BACKEND_UNAVAILABLE";
+        const auto code=cause.starts_with("PROTOCOL_ERROR")?std::string("PROTOCOL_ERROR"):
+            cause=="TRACE_TIMEOUT" || cause=="IPC_ERROR" || cause=="TRACE_BUDGET_EXCEEDED"?cause:"BACKEND_UNAVAILABLE";
         engine.preparationFailed(code,"worker preparation exception: "+cause);
       }
     }
@@ -252,6 +246,12 @@ int main(int argc, char** argv) {
             }
         }
 #endif
+    } catch (const std::exception& error) {
+        // A full queue may itself prevent an error frame from being enqueued.
+        // The held worker exit is a separate truthful private failure signal.
+        if(std::string_view(error.what()).starts_with("TRACE_BUDGET_EXCEEDED"))return 5;
+        if(std::string_view(error.what()).starts_with("PROTOCOL_ERROR") || dynamic_cast<const Json::exception*>(&error))return 6;
+        return 4;
     } catch (...) {
         // Invalid/untrusted transport never enters Frida. The parent classifies
         // its protocol/IPC failure using the frame it sent and pipe outcome.

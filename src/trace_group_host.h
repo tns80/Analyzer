@@ -6,6 +6,7 @@
 #include "trace_aggregate.h"
 #include "trace_initial_barrier.h"
 #include "trace_driver_failure.h"
+#include "trace_backend_asset.h"
 #include <memory>
 
 namespace analyzer::trace {
@@ -18,24 +19,30 @@ struct GroupHostTestHooks {
 #endif
 class TraceGroupHost {
 public:
-    TraceGroupHost(FrozenSelection frozen,Scope scope,const std::wstring& workerBinary,const std::filesystem::path& evidence)
+    TraceGroupHost(FrozenSelection frozen,Scope scope,const std::wstring& workerBinary,const std::filesystem::path& evidence,Limits limits={})
         :frozen_(std::move(frozen)),evidence_(evidence) {
         using namespace workerclient;
         for(const auto& lease:frozen_.leases)held_.emplace(lease.identity->id,lease.identity);
         const auto guid=randomHex();
         request_.sessionId="trace:"+guid.substr(0,8)+"-"+guid.substr(8,4)+"-"+guid.substr(12,4)+"-"+guid.substr(16,4)+"-"+guid.substr(20);
         request_.nonce=randomHex();request_.rootProcessId=frozen_.candidates.at(0).processId;request_.scope=scope;request_.targets=frozen_.attemptQueue;
+        request_.limits=limits;
+#ifdef ANALYZER_TRACE_EXPECTED_WORKER_HASH
+        requireFixedWorkerAsset(workerBinary,ANALYZER_TRACE_EXPECTED_WORKER_HASH);
+#else
+        throw std::runtime_error("BACKEND_POLICY_REJECTED: fixed worker build metadata not compiled");
+#endif
         worker_=std::make_unique<Worker>(workerBinary,request_.sessionId,request_.nonce,evidence_);
         worker_->send("describe");const auto frame=worker_->receive(2000);const auto& d=frame.at("body");
-        check(frame.at("opcode")=="describe" && d.at("policyId")=="analyzer-observe-only-1" && d.at("hostArchitecture")=="x64","policy descriptor");
+        check(frame.at("opcode")=="describe","PROTOCOL_ERROR: expected fixed descriptor");requireFixedDescriptor(d);
         descriptor_={"frida",d.at("version").get<std::string>(),digest(workerBinary),"analyzer-observe-only-1","x64",
-                     {Architecture::x64},{Architecture::x64,Architecture::x86},{"api_entry","caller_module","existing_targets","frozen_existing_tree"},d.at("agentSourceHash").get<std::string>()};
+                     {Architecture::x64},{Architecture::x64,Architecture::x86},{"api_entry","caller_module","existing_targets"},d.at("agentSourceHash").get<std::string>()};
         model_=std::make_unique<SessionModel>(request_,frozen_.candidates,descriptor_);worker_->ack();
         worker_->idle=[this] {
             if(!stopping_ && WaitForSingleObject(held_.at(request_.rootProcessId)->handle.h,0)==WAIT_OBJECT_0)stop(StopReason::parent_exit);
             if(!stopping_ && worker_->deadlines.durationDue(workerclient::Clock::now(),request_.limits.durationMs))stop(StopReason::duration_elapsed);
 #ifdef ANALYZER_TESTING
-            if(!stopping_ && hooks.stopRequested && hooks.stopRequested())stop(StopReason::duration_elapsed);
+            if(!stopping_ && hooks.stopRequested && hooks.stopRequested())stop(StopReason::cancelled);
 #endif
         };
     }
@@ -48,7 +55,15 @@ public:
     DWORD workerPid()const{return GetProcessId(worker_->process.h);}
     bool closed()const{return closed_;}
     void prepare() {
-        Json targets=Json::array();for(const auto& t:request_.targets)targets.push_back(identityJson(t));
+        Json targets=Json::array();
+        for(const auto& t:request_.targets) {
+            if(t.runtimeArchitecture!=Architecture::x64 && t.runtimeArchitecture!=Architecture::x86) {
+                workerclient::accepted(model_->accept(TraceFailure{FailureCode::architecture_unsupported,Stage::prepare,t.processId,{},{},"Verified identity has unsupported runtime architecture"},now()));
+                settled_.insert(t.processId);continue;
+            }
+            targets.push_back(identityJson(t));
+        }
+        if(targets.empty()){stop(StopReason::backend_error);return;}
         worker_->send("start",{{"phase","prepare"},{"profile","tz-core-1"},{"targets",targets}});
         while(!closed_ && settled_.size()<request_.targets.size())step();
     }
@@ -67,13 +82,19 @@ public:
     }
     void run(){while(!closed_)step();}
     void step() {
+        try{stepFrame();}
+        catch(const Json::exception&){throw std::runtime_error("PROTOCOL_ERROR: invalid normalized notice fields");}
+    }
+    void stepFrame() {
         using namespace workerclient;
         const auto frame=worker_->receive(stopping_?3000:10000);const auto op=frame.at("opcode").get<std::string>();
         const auto& body=frame.at("body");const auto received=now();
         if(op=="sessionStopped") {
             // Retain the actual notice; finalize once the owned worker exit is
             // checked within the same cleanup deadline by result().
-            closed_=true;cleanup_=body;return;
+            check(body.at("cleanupStatus")=="complete" || body.at("cleanupStatus")=="unconfirmed","PROTOCOL_ERROR: invalid cleanup status");
+            check(body.at("reasonCode").is_string(),"PROTOCOL_ERROR: cleanup reason type");
+            worker_->ack();closed_=true;cleanup_=body;return;
         }
         const auto id=body.at("processId").get<std::string>();const auto& target=targetFor(id);
         if(op=="attachAttemptStarted") {
@@ -100,7 +121,7 @@ public:
             try{verifyIdentityLease(*held_.at(id));}
             catch(const Error& e){rejectPreflight(id,e,true);worker_->ack({{"bindings",Json::array()},{"skipReason",skipCode(id,e)}});if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}return;}
             std::vector<BindingRegistration> registrations;Json acknowledgments=Json::array();std::set<std::string> resolved;
-            check(body.at("identityVerified")==true,"unverified ready");
+            check(body.at("identityVerified")==true,"PROTOCOL_ERROR: unverified ready");
             for(const auto& item:body.at("bindings")) {
                 auto b=registration(item.at("binding"),request_.sessionId);registrations.push_back(b);
                 acknowledgments.push_back({{"token",item.at("token")},{"bindingId",b.bindingId}});
@@ -118,29 +139,49 @@ public:
         } else if(op=="eventBatch") {
             EventBatch batch{id,frame.at("batchSequence").get<std::uint64_t>(),{}};
             for(const auto& raw:body.at("events")) {
-                const auto& binding=model_->bindings().at(raw.at("bindingId").get<std::string>()).registration;
+                const auto found=model_->bindings().find(raw.at("bindingId").get<std::string>());
+                check(found!=model_->bindings().end(),"PROTOCOL_ERROR: event before registration");
+                const auto& binding=found->second.registration;
                 batch.events.push_back(normalizeEntry(raw,request_,target,binding,descriptor_));
             }
-            accepted(model_->accept(batch,received));worker_->ack();
+            std::set<std::string> newlyObserved;
+            for(const auto& e:batch.events)if(!model_->hasEvent(e.eventId))newlyObserved.insert(e.eventId);
+            const auto error=model_->accept(batch,received);
+            if(error && error->code!=FailureCode::trace_budget_exceeded)accepted(error);
+            Json admitted=Json::array();
+            for(const auto& e:batch.events)if(model_->hasEvent(e.eventId))
+                admitted.push_back({{"bindingId",e.bindingId},{"sequence",e.sequence}});
+            worker_->ack({{"accepted",admitted}});
+            if(error)stop(StopReason::budget);
 #ifdef ANALYZER_TESTING
-            for(const auto& e:batch.events)if(hooks.milestone)hooks.milestone("event",{{"processId",id},{"pid",target.pid},{"api",e.api?Json(*e.api):Json(nullptr)}});
+            for(const auto& e:batch.events)if(model_->hasEvent(e.eventId) && newlyObserved.erase(e.eventId) && hooks.milestone)
+                hooks.milestone("event",{{"processId",id},{"pid",target.pid},{"api",e.api?Json(*e.api):Json(nullptr)}});
 #endif
         } else if(op=="loss") {
-            accepted(model_->accept(Loss{id,body.at("droppedKnown").get<std::uint64_t>(),body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),{}},received));worker_->ack();
+            check(body.at("droppedKnown").is_null() || body.at("droppedKnown").is_number_unsigned(),"PROTOCOL_ERROR: loss counter type");
+            check(body.at("internalSuppressed").is_number_unsigned(),"PROTOCOL_ERROR: suppressed counter type");
+            const auto known=body.at("droppedKnown").is_null()?std::optional<std::uint64_t>{}:std::optional(body.at("droppedKnown").get<std::uint64_t>());
+            std::vector<FailureCode> reasons;
+            if(body.contains("reasonCodes"))for(const auto& code:body.at("reasonCodes"))reasons.push_back(failure({{"code",code},{"stage","collect"},{"processId",id},{"message","actual loss reason"}}).code);
+            accepted(model_->accept(Loss{id,known,body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),reasons},received));worker_->ack();
         } else if(op=="error") {
-            accepted(model_->accept(failure(body),received));settled_.insert(id);ready_.erase(id);worker_->ack();
+            const auto error=failure(body);accepted(model_->accept(error,received));settled_.insert(id);
+            if(error.bindingId && (error.code==FailureCode::hook_install_failed || error.code==FailureCode::api_unavailable))initialBarrier_.bindingFailed(id,*error.bindingId);
+            else ready_.erase(id);
+            worker_->ack();
             announceRecording();
+            if(error.code==FailureCode::trace_budget_exceeded)stop(StopReason::budget);
             if(body.at("message").get<std::string>().find("Target crash observed")!=std::string::npos)stop(StopReason::backend_error);
         } else if(op=="processStopped") {
             check(body.at("reasonCode")=="PROCESS_EXITED","process stop reason");
             accepted(model_->accept(ProcessStopped{id,FailureCode::process_exited},received));
             settled_.insert(id);ready_.erase(id);worker_->ack();if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}
             announceRecording();
-        } else throw std::runtime_error("unknown normalized notice");
+        } else throw std::runtime_error("PROTOCOL_ERROR: unknown normalized notice");
     }
     static Json identityJson(const TargetIdentity& t) {
         return {{"processId",t.processId},{"pid",t.pid},{"creationTimeTicks",t.creationTimeTicks},{"path",t.path},
-            {"processEvidenceId",t.processEvidenceId},{"runtimeArchitecture",t.runtimeArchitecture==Architecture::x64?"x64":"x86"}};
+            {"processEvidenceId",t.processEvidenceId},{"runtimeArchitecture",t.runtimeArchitecture==Architecture::x64?"x64":t.runtimeArchitecture==Architecture::x86?"x86":"unsupported"}};
     }
     Json failureResult(const std::string& error) {
         // Preserve the first actual driver cause before stop/cleanup classification.
@@ -210,6 +251,9 @@ public:
             out["bindings"].push_back(row);
         }
         for(const auto& e:model_->diagnostics())out["diagnostics"].push_back({{"code",codeName(e.code)},{"message",e.message},{"processId",e.processId?Json(*e.processId):Json(nullptr)}});
+        out["losses"]=Json::array();
+        for(const auto& l:model_->losses())out["losses"].push_back({{"processId",l.processId},{"droppedKnown",l.droppedKnown?Json(*l.droppedKnown):Json(nullptr)},
+            {"lossUnknown",l.lossUnknown},{"internalSuppressed",l.internalSuppressed}});
         for(const auto& [id,lease]:held_) {
             const bool alive=WaitForSingleObject(lease->handle.h,0)==WAIT_TIMEOUT;
             if(alive)verifyIdentityLease(*lease);
@@ -220,7 +264,7 @@ public:
 private:
     const TargetIdentity& targetFor(const std::string& id)const {
         const auto t=std::find_if(request_.targets.begin(),request_.targets.end(),[&](const auto& t){return t.processId==id;});
-        workerclient::check(t!=request_.targets.end(),"notice outside frozen attempt queue");return *t;
+        workerclient::check(t!=request_.targets.end(),"PROTOCOL_ERROR: notice outside frozen attempt queue");return *t;
     }
     std::string skipCode(const std::string& id,const Error& e)const {
         return e.code=="PROCESS_EXITED" && id!=request_.rootProcessId?"CHILD_DISAPPEARED":e.code;

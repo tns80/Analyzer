@@ -17,10 +17,18 @@
 
 namespace analyzer::worker {
 using Json = nlohmann::json;
-template<class F> auto boundedCallWithCancel(unsigned ms,GCancellable* cancel,F operation N7_PROGRESS_PARAMETERS) {
+inline const char* preparationFailureCode(const GError* error,const char* fallback,bool stopped=false) {
+    if(error && g_error_matches(error,G_IO_ERROR,G_IO_ERROR_CANCELLED))return stopped?"TRACE_CANCELLED":"TRACE_TIMEOUT";
+    if(error && g_error_matches(error,FRIDA_ERROR,FRIDA_ERROR_TIMED_OUT))return "TRACE_TIMEOUT";
+    return fallback;
+}
+inline void freezePreparationCancellation(std::atomic<unsigned>& cause,unsigned requested) {
+    unsigned none=0;cause.compare_exchange_strong(none,requested);
+}
+template<class F> auto boundedCallWithCancel(unsigned ms,GCancellable* cancel,F operation N7_PROGRESS_PARAMETERS,std::function<void()> deadlineFired={}) {
     N7_PROGRESS(subject,stage,"start");
     std::mutex mutex;std::condition_variable condition;bool done=false;
-    std::thread timer([&]{std::unique_lock lock(mutex);if(!condition.wait_for(lock,std::chrono::milliseconds(ms),[&]{return done;})){N7_PROGRESS(subject,stage,"cancel_begin");g_cancellable_cancel(cancel);N7_PROGRESS(subject,stage,"cancel_done");}});
+    std::thread timer([&]{std::unique_lock lock(mutex);if(!condition.wait_for(lock,std::chrono::milliseconds(ms),[&]{return done;})){if(deadlineFired)deadlineFired();N7_PROGRESS(subject,stage,"cancel_begin");g_cancellable_cancel(cancel);N7_PROGRESS(subject,stage,"cancel_done");}});
     const auto finish=[&]{{std::lock_guard lock(mutex);done=true;}condition.notify_one();timer.join();};
     try{auto result=operation(cancel);N7_PROGRESS(subject,stage,"operation_returned");finish();N7_PROGRESS(subject,stage,"done");return result;}catch(...){N7_PROGRESS(subject,stage,"exception");finish();throw;}
 }
@@ -81,7 +89,7 @@ public:
         if(!needsPreparation())throw std::runtime_error("PROTOCOL_ERROR");
         std::string detail;if(!backend_->open(detail)){fail("BACKEND_UNAVAILABLE","prepare",detail);return;}
         preparationCancel_=g_cancellable_new();taskKind_=TaskKind::prepare;
-        task_.launch([this]{boundedCallWithCancel(2000,preparationCancel_,[this](GCancellable*){attach();return 0;} N7_PROGRESS_CONTEXT(target_.at("processId"),"native_attempt"));});
+        task_.launch([this]{boundedCallWithCancel(2000,preparationCancel_,[this](GCancellable*){attach();return 0;} N7_PROGRESS_CONTEXT(target_.at("processId"),"native_attempt"),[this]{freezePreparationCancellation(preparationCancellationCause_,1);});});
     }
     void advancePreparation() {
         if(!task_.active() || !task_.done())return;
@@ -99,7 +107,7 @@ public:
             fail(failure.at("code").get<std::string>().c_str(),failure.at("stage").get<std::string>().c_str(),failure.at("message"));
         } else if(stopRequested_)cleanup(true);
     }
-    void cancelPreparation()noexcept{if(preparationCancel_){N7_PROGRESS(target_.value("processId",""),"explicit_cancel","start");g_cancellable_cancel(preparationCancel_);N7_PROGRESS(target_.value("processId",""),"explicit_cancel","done");}}
+    void cancelPreparation()noexcept{if(preparationCancel_){freezePreparationCancellation(preparationCancellationCause_,2);N7_PROGRESS(target_.value("processId",""),"explicit_cancel","start");g_cancellable_cancel(preparationCancel_);N7_PROGRESS(target_.value("processId",""),"explicit_cancel","done");}}
 #ifdef ANALYZER_N7_TEST_ONLY_CHILD_DENIAL
     void denyAttachForTest(){denyAttach_=true;}
 #endif
@@ -121,7 +129,26 @@ public:
         emit_("attachAttemptStarted", {{"processId", t.at("processId")}});
     }
     void acknowledged(const std::string& opcode, const Json& body) {
-        if (opcode == "attachAttemptStarted") {
+        if(opcode=="eventBatch") {
+            if(eventCredits_.empty())return; // Legacy fixed single-entry notice has no credit.
+            const auto credit=eventCredits_.front();
+            if(!body.at("accepted").is_array() || body.at("accepted").size()>256)throw std::runtime_error("PROTOCOL_ERROR");
+            std::size_t next=0;
+            for(const auto& admitted:body.at("accepted")) {
+                const auto& allowed=credit.at("records");
+                while(next<allowed.size() && allowed.at(next)!=admitted)++next;
+                if(next==allowed.size())throw std::runtime_error("PROTOCOL_ERROR");++next;
+                for(auto& [token,w]:windows_)if(w.at("bindingId")==admitted.at("bindingId")) {
+                    if(w.at("sequenceFirst").is_null())w["sequenceFirst"]=admitted.at("sequence");
+                    w["sequenceLast"]=admitted.at("sequence");
+                }
+            }
+            eventCredits_.pop_front();
+            // An unexpected detach can start native cleanup while a valid event
+            // ACK is in flight. Never read/post through a concurrently released
+            // script; joining the owned task publishes its cleanup state.
+            if(!task_.active() && !closed() && script_)post("eventsAccepted",{{"lastSequence",credit.at("lastSequence")},{"accepted",body.at("accepted")}});
+        } else if (opcode == "attachAttemptStarted") {
             if (state_ != State::attemptAck) throw std::runtime_error("PROTOCOL_ERROR");
             authorized_=true; // Parent rechecks the retained lease BEFORE ACK; bounded pump launches later.
         } else if (opcode == "ready") {
@@ -160,7 +187,8 @@ public:
         for (const auto& message : messages) {
             if (closed()) break;
             if (message.value("type", "") != "send" || !message.contains("payload")) {
-                fail("SCRIPT_ERROR", "hook", message.dump()); break;
+                // QJS error descriptions/stacks are not product trace payloads.
+                fail("SCRIPT_ERROR", "hook", "fixed agent reported a script error"); break;
             }
             const auto& p = message.at("payload");
             const auto kind = p.at("kind").get<std::string>();
@@ -196,6 +224,19 @@ public:
                 for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
             } else if(kind=="coverage" && (state_==State::recording || state_==State::stopping)) {
                 emit_("coverage",coverage(p.at("window")));
+            } else if(kind=="entries" && (state_==State::recording || state_==State::stopping)) {
+                Json entries=Json::array();
+                if(!p.at("entries").is_array() || p.at("entries").empty() || p.at("entries").size()>256 || eventCredits_.size()>=2)throw std::runtime_error("PROTOCOL_ERROR");
+                for(auto event:p.at("entries")) {
+                    if(event.at("kind")!="entry")throw std::runtime_error("PROTOCOL_ERROR");event.erase("kind");
+                    bool registered=false;for(const auto& [token,b]:bindings_)if(b.contains("bindingId") && b.at("bindingId")==event.at("bindingId"))registered=true;
+                    if(!registered)throw std::runtime_error("PROTOCOL_ERROR");
+                    entries.push_back(std::move(event));
+                }
+                if(entries.back().at("sequence")!=p.at("lastSequence"))throw std::runtime_error("PROTOCOL_ERROR");
+                Json records=Json::array();for(const auto& e:entries)records.push_back({{"bindingId",e.at("bindingId")},{"sequence",e.at("sequence")}});
+                eventCredits_.push_back({{"lastSequence",p.at("lastSequence")},{"records",records}});
+                emit_("eventBatch",{{"processId",target_.at("processId")},{"events",entries}});
             } else if (kind == "entry" && (state_ == State::recording || state_ == State::stopping)) {
                 auto event = p;
                 event.erase("kind");
@@ -210,9 +251,18 @@ public:
             } else if (kind == "closed" && (state_ == State::recording || state_ == State::stopping)) {
                 for(const auto& window:p.at("windows"))emit_("coverage",coverage(window));
                 emit_("loss", {{"processId", target_.at("processId")}, {"droppedKnown", p.at("droppedKnown")},
-                    {"lossUnknown", false}, {"internalSuppressed", p.at("internalSuppressed")}});
+                    {"lossUnknown", false}, {"internalSuppressed", p.at("internalSuppressed")},
+                    {"reasonCodes",p.at("reason")=="TRACE_BUDGET_EXCEEDED"?Json::array({"TRACE_BUDGET_EXCEEDED"}):p.at("reason")=="lease_expired"?Json::array({"TRACE_CANCELLED"}):Json::array()}});
+                if(p.at("reason")=="TRACE_BUDGET_EXCEEDED")emit_("error",{{"code","TRACE_BUDGET_EXCEEDED"},{"stage","collect"},{"processId",target_.at("processId")},{"message","fixed agent resource budget reached"}});
                 if (p.at("reason") != "requested") failed_ = true;
                 cleanup(true);
+            } else if(kind=="hookFailure" && (state_==State::starting || state_==State::recording)) {
+                bool registered=false;for(const auto& [token,b]:bindings_)if(b.contains("bindingId") && b.at("bindingId")==p.at("bindingId"))registered=true;
+                if(!registered)throw std::runtime_error("PROTOCOL_ERROR");
+                emit_("error",{{"code","HOOK_INSTALL_FAILED"},{"stage","hook"},{"processId",target_.at("processId")},
+                    {"bindingId",p.at("bindingId")},{"message","fixed binding listener installation failed"}});
+            } else if(kind=="budgetExceeded") {
+                fail("TRACE_BUDGET_EXCEEDED","collect","fixed agent module-map budget reached");
             } else if(kind=="bindingExpired") {
                 fail("HOOK_INSTALL_FAILED","hook","module unloaded before registration ACK");
             } else if(kind=="moduleFailure") {
@@ -255,10 +305,13 @@ private:
     std::atomic<int> detachedReason_=0;std::atomic<bool> crashed_=false;
     std::atomic<std::uint64_t> detachedAt_=0;
     std::map<std::string,Json> windows_;
+    std::deque<Json> eventCredits_;
     bool failed_ = false, overflow_ = false;
     enum class TaskKind {none,prepare,cleanup};TaskKind taskKind_=TaskKind::none;
     OwnedPreparationTask task_;GCancellable* preparationCancel_=nullptr;
-    bool authorized_=false,stopRequested_=false,cleanupNotify_=false,cleanupComplete_=false;
+    bool authorized_=false,cleanupNotify_=false,cleanupComplete_=false;
+    std::atomic<bool> stopRequested_=false;
+    std::atomic<unsigned> preparationCancellationCause_=0; // 1 deadline, 2 stop; first cause is immutable.
     Json pendingFailure_=nullptr;
     std::string cleanupStage_="not_started",cleanupDetail_;
 #ifdef ANALYZER_N7_TEST_ONLY_CHILD_DENIAL
@@ -344,6 +397,8 @@ private:
     void fail(const char* code, const char* stage, const std::string& detail) {
         if(taskKind_==TaskKind::prepare){pendingFailure_={{"code",code},{"stage",stage},{"message",detail}};return;}
         failed_ = true;
+        if(!windows_.empty())emit_("loss",{{"processId",target_.at("processId")},{"droppedKnown",nullptr},
+            {"lossUnknown",true},{"internalSuppressed",0u},{"reasonCodes",Json::array({code})}});
         emit_("error", {{"code", code}, {"stage", stage}, {"processId", target_.value("processId", "")}, {"message", detail}});
         cleanup(true);
     }
@@ -363,7 +418,7 @@ private:
                 else if (error->code == FRIDA_ERROR_PROCESS_NOT_FOUND) code = "PROCESS_EXITED";
                 else if (error->code == FRIDA_ERROR_TIMED_OUT) code = "TRACE_TIMEOUT";
             }
-            if (error && g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) code = "TRACE_TIMEOUT";
+            code=preparationFailureCode(error,code,preparationCancellationCause_.load()==2);
             const std::string detail = error ? error->message : "attach failed";
             g_clear_error(&error); fail(code, "attach", detail); return;
         }
@@ -381,13 +436,15 @@ private:
         N7_PROGRESS(target_.at("processId"),"create_script",error?"error":"returned");
         g_object_unref(options);
         if (!script_) { const std::string detail = error ? error->message : "script creation failed";
-            g_clear_error(&error); fail("SCRIPT_ERROR", "prepare", detail); return; }
+            const std::string code=preparationFailureCode(error,"SCRIPT_ERROR",preparationCancellationCause_.load()==2);
+            g_clear_error(&error); fail(code.c_str(), "prepare", detail); return; }
         signal_ = g_signal_connect(script_, "message", G_CALLBACK(message), this);
         state_ = State::handshake;
         N7_PROGRESS(target_.at("processId"),"load_script","start");
         frida_script_load_sync(script_,preparationCancel_,&error);
         N7_PROGRESS(target_.at("processId"),"load_script",error?"error":"returned");
-        if (error) { const std::string detail = error->message; g_clear_error(&error); fail("SCRIPT_ERROR", "prepare", detail); }
+        if (error) { const std::string detail = error->message;const std::string code=preparationFailureCode(error,"SCRIPT_ERROR",preparationCancellationCause_.load()==2);
+            g_clear_error(&error); fail(code.c_str(), "prepare", detail); }
     }
     void cleanup(bool notify) noexcept {
         if (closed() || task_.active()) return;

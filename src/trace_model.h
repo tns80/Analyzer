@@ -29,6 +29,8 @@ public:
     std::vector<ExcludedTarget> excluded() const;
     const std::map<std::string, BindingState>& bindings() const { return bindings_; }
     const std::vector<TraceEvent>& events() const { return events_; }
+    bool hasEvent(const std::string& id) const { return eventIndex_.contains(id); }
+    std::size_t normalizedBufferBytes() const;
     const std::vector<TraceFailure>& diagnostics() const { return diagnostics_; }
     const std::vector<Loss>& losses() const { return losses_; }
 private:
@@ -48,6 +50,7 @@ private:
     std::map<std::string, std::uint64_t> lastSequence_;
     std::vector<TraceFailure> diagnostics_;
     std::vector<Loss> losses_;
+    std::size_t rawBytes_ = 2; // Compact JSON array delimiters; UTF8 bytes, not characters.
     bool incomplete_ = false;
     std::optional<TraceFailure> registerBinding(const BindingRegistration&);
     std::optional<TraceFailure> reject(std::string, std::optional<std::string> process = {},

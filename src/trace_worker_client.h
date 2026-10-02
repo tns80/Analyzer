@@ -4,6 +4,7 @@
 #include "core.h"
 #include "trace_model.h"
 #include "trace_host_deadlines.h"
+#include "trace_wire.h"
 #include <bcrypt.h>
 #include <psapi.h>
 #include <array>
@@ -44,6 +45,7 @@ inline std::optional<std::string> opt(const Json& value) {
     return value.is_null() ? std::nullopt : std::optional(value.get<std::string>());
 }
 inline BindingRegistration registration(const Json& b,const std::string& session) {
+    check(b.at("generation").is_number_unsigned(),"PROTOCOL_ERROR: binding generation type");
     BindingRegistration result;result.processId=b.at("processId");result.processEvidenceId=b.at("processEvidenceId");
     result.api=opt(b.at("api"));result.apiCandidates=b.at("apiCandidates").get<std::vector<std::string>>();
     result.apiModule=opt(b.at("apiModule"));result.exportModule=opt(b.at("exportModule"));result.exportModulePath=opt(b.at("exportModulePath"));
@@ -54,7 +56,7 @@ inline BindingRegistration registration(const Json& b,const std::string& session
     else if(resolution=="forwarder_resolved")result.resolution=Resolution::forwarder_resolved;
     else if(resolution=="resolved_address_chain_unknown")result.resolution=Resolution::resolved_address_chain_unknown;
     else if(resolution=="unresolved")result.resolution=Resolution::unresolved;
-    else throw std::runtime_error("binding resolution");
+    else throw std::runtime_error("PROTOCOL_ERROR: binding resolution");
     for(const auto& f:b.at("forwarderChain"))result.forwarderChain.push_back({f.at("module"),f.at("symbol"),f.at("forwarderTarget")});
     result.bindingId=bindingId(session,result);return result;
 }
@@ -121,19 +123,12 @@ public:
     Json receive(unsigned timeout) {
         const auto deadline = responseDeadline(Clock::now(),timeout);
         std::uint32_t size = 0; read(&size,4,deadline);
-        check(size && size <= 1024 * 1024, "worker frame size");
+        check(size && size <= 1024 * 1024, "PROTOCOL_ERROR: worker frame length");
         std::string text(size,'\0'); read(text.data(),size,deadline);
-        std::vector<std::set<std::string>> keys;
-        auto frame = Json::parse(text, [&](int, Json::parse_event_t event, Json& value) {
-            if (event == Json::parse_event_t::object_start) keys.emplace_back();
-            if (event == Json::parse_event_t::key) check(keys.back().insert(value.get<std::string>()).second, "duplicate wire key");
-            if (event == Json::parse_event_t::object_end) keys.pop_back();
-            return true;
-        });
+        auto frame = wire::decode(text);
         checkReceiveDeadline(deadline);
         log << Json{{"direction","worker-host"},{"at",now()},{"frame",frame}}.dump() << '\n'; log.flush();
-        check(frame.is_object() && frame.size()==6 && frame.at("protocolVersion")==1 && frame.at("sessionId")==session && frame.at("nonce")==nonce &&
-            frame.at("batchSequence").is_number_unsigned() && frame.at("batchSequence").get<std::uint64_t>()==incoming+1 && frame.at("body").is_object(), "PROTOCOL_ERROR");
+        wire::envelope(frame,session,nonce,incoming);
         ++incoming; return frame;
     }
     void ack(Json extras = Json::object()) { extras["sequence"] = incoming; send("ack",extras); }
@@ -168,6 +163,10 @@ private:
             DWORD available=0;
             if(!PeekNamedPipe(input.h,nullptr,0,nullptr,&available,nullptr)) {
                 const auto pipeError=GetLastError();auto observed=exitObservation();observed["pipeError"]=pipeError;
+                if(observed.at("exitCode")==5)
+                    throw std::runtime_error("TRACE_BUDGET_EXCEEDED: held worker budget exit: "+observed.dump());
+                if(observed.at("exitCode")==6)
+                    throw std::runtime_error("PROTOCOL_ERROR: held worker protocol exit: "+observed.dump());
                 throw std::runtime_error("IPC read closed: "+observed.dump());
             }
             if (!available) {
@@ -191,18 +190,21 @@ inline TraceFailure failure(const Json& body) {
         FailureCode::protocol_error,FailureCode::ipc_error,FailureCode::trace_timeout,FailureCode::trace_budget_exceeded,FailureCode::trace_cancelled,FailureCode::cleanup_unconfirmed,FailureCode::process_budget}) {
         if (body.at("code")==codeName(code)) {error.code=code;known=true;break;}
     }
-    check(known,"unknown backend error code");
+    check(known,"PROTOCOL_ERROR: unknown backend error code");
     const auto stage=body.at("stage").get<std::string>();
     if(stage=="prepare")error.stage=Stage::prepare;else if(stage=="attach")error.stage=Stage::attach;
     else if(stage=="identity")error.stage=Stage::identity;else if(stage=="hook")error.stage=Stage::hook;
     else if(stage=="collect")error.stage=Stage::collect;else if(stage=="stop")error.stage=Stage::stop;else if(stage=="transport")error.stage=Stage::transport;
-    else throw std::runtime_error("unknown backend error stage");
-    error.processId=body.at("processId").get<std::string>();error.message=body.at("message").get<std::string>();return error;
+    else throw std::runtime_error("PROTOCOL_ERROR: unknown backend error stage");
+    error.processId=body.at("processId").get<std::string>();
+    if(body.contains("bindingId"))error.bindingId=opt(body.at("bindingId"));
+    error.message=body.at("message").get<std::string>();return error;
 }
 inline Coverage normalizedCoverage(const Json& body) {
+    check(body.at("generation").is_number_unsigned(),"PROTOCOL_ERROR: coverage generation type");
     Coverage c;c.processId=body.at("processId");c.bindingId=body.at("bindingId");c.generation=body.at("generation");
     c.window={body.at("activeFrom").get<std::string>(),opt(body.at("activeUntil")),opt(body.at("sequenceFirst")),opt(body.at("sequenceLast")),body.at("complete").get<bool>()};
-    check(body.at("status")=="active_window" || body.at("status")=="partial","coverage status");
+    check(body.at("status")=="active_window" || body.at("status")=="partial","PROTOCOL_ERROR: coverage status");
     c.status=body.at("status")=="partial"?BindingStatus::partial:BindingStatus::active_window;
     if(body.contains("reasonCodes"))for(const auto& code:body.at("reasonCodes"))
         c.reasonCodes.push_back(failure({{"code",code},{"stage","collect"},{"processId",c.processId},{"message","coverage reason"}}).code);
@@ -210,19 +212,22 @@ inline Coverage normalizedCoverage(const Json& body) {
 }
 inline EventEntry normalizeEntry(const Json& raw,const SessionRequest& request,const TargetIdentity& target,
                                 const BindingRegistration& binding,const BackendDescriptor& descriptor) {
+check(raw.at("pid").is_number_unsigned() && raw.at("pid").get<std::uint64_t>()==target.pid &&
+    raw.at("tid").is_number_unsigned() && raw.at("tid").get<std::uint64_t>()>0 && raw.at("tid").get<std::uint64_t>()<=MAXDWORD,
+    "PROTOCOL_ERROR: event process/thread identity type");
 EventEntry e;e.sessionId=request.sessionId;e.sequence=raw.at("sequence");e.eventId="te:"+request.sessionId.substr(6)+":"+target.processId+":"+e.sequence;
 e.observedAt=raw.at("observedAt");e.pid=raw.at("pid");e.tid=raw.at("tid");e.processId=target.processId;e.creationTimeTicks=target.creationTimeTicks;
 e.processPath=target.path;e.processEvidenceId=target.processEvidenceId;e.runtimeArchitecture=target.runtimeArchitecture;e.bindingId=raw.at("bindingId");
 e.api=binding.api;e.apiCandidates=binding.apiCandidates;e.apiModule=binding.apiModule;e.implementationModule=binding.implementationModule;e.implementationModulePath=binding.implementationModulePath;
 e.callerAddress=opt(raw.at("callerAddress"));e.callerModule=opt(raw.at("callerModule"));e.callerModulePath=opt(raw.at("callerModulePath"));e.callerRva=opt(raw.at("callerRva"));
-if (!raw.at("callerGeneration").is_null())e.callerGeneration=raw.at("callerGeneration").get<std::uint64_t>();
-check(raw.at("callerStatus")=="matched" || raw.at("callerStatus")=="unknown" || raw.at("callerStatus")=="failed","caller status");
+if (!raw.at("callerGeneration").is_null()){check(raw.at("callerGeneration").is_number_unsigned(),"PROTOCOL_ERROR: caller generation type");e.callerGeneration=raw.at("callerGeneration").get<std::uint64_t>();}
+check(raw.at("callerStatus")=="matched" || raw.at("callerStatus")=="unknown" || raw.at("callerStatus")=="failed","PROTOCOL_ERROR: caller status");
 e.callerStatus=raw.at("callerStatus")=="matched"?CallerStatus::matched:raw.at("callerStatus")=="unknown"?CallerStatus::unknown:CallerStatus::failed;e.callerReason=opt(raw.at("callerReason"));
 const std::string context=raw.at("timezoneContext");
 if(context=="system_default_requested")e.timezoneContext=TimezoneContext::system_default_requested;
 else if(context=="explicit_argument")e.timezoneContext=TimezoneContext::explicit_argument;
 else if(context=="unknown")e.timezoneContext=TimezoneContext::unknown;
-else throw std::runtime_error("timezone context");
+else throw std::runtime_error("PROTOCOL_ERROR: timezone context");
 e.provenance={descriptorId(descriptor),descriptor.agentBuildHash,specVersion,target.processEvidenceId,binding.bindingId};
 return e;
 }

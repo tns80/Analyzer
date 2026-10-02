@@ -1,0 +1,105 @@
+# V03-N8 implementation progress
+
+Basis: unchanged V03-S1.2 + approved N5-AMEND-A/B-20260930. Start checkpoint
+`2d02f02f824df5f50645d23713b8befa209d1ca6`, branch `v0.3-s1.2`.
+N7 is sealed COMPLETE. N8 is **NOT COMPLETE**; N9+ NOT_STARTED.
+No new target attach has been executed in this N8 run.
+
+## Actual implementation scope so far
+
+- Private UTF8/JSON codec shared by worker and host: duplicate keys, envelope,
+  strict consecutive batchSequence, malformed/nesting/length failures. Raw
+  syntax/script content is not copied to a normalized error.
+- Actual private-pipe/Job peer tests exercise the shared host decoder and one
+  frame ACK, without target attach or normalized ready/coverage/event input.
+- Host transport failures preserve the accepted prefix and nullable unknown
+  loss, including the interval after start authorization before first window.
+- Fixed native asset hash/version/policy admission before worker preparation.
+  An acceptance host without compiled approved asset metadata fails closed;
+  no self-hash-as-approval, PATH search, fallback or download.
+- Fixed agent raw queue <=256 records /512KiB, including in-flight records;
+  <=2 agent raw batches, <=64KiB packet, 50ms flush. This batches raw records
+  under the specified eventBatch protocol, not transport ACKs or aggregates.
+  Each private wire frame is still ACKed separately, in order. Host admission
+  credit is an ordered subset of actual packet records. Unretained records
+  are counted as loss; only admitted records determine closing ranges.
+- Lifecycle deferral uses the existing <=64 binding states, rather than an
+  additional serialized control queue. Actual removal/first stop epochs are
+  preserved while raw credits drain; no suspended target or stale pointer use.
+- Canonical approved raw-event UTF8 bytes enforce16KiB/record and16MiB/session,
+  together with the existing max-events. The first proven refused record is
+  a loss lower bound; further unverified loss is explicitly unknown.
+- Per-binding install failure preserves other bindings; failed bindings do
+  not get fake windows or block the initial real coverage barrier.
+- Actual create/load cancellation is distinguished from script failure.
+  First deadline/stop cancellation cause is atomic and immutable. The existing
+  pinned runtime initialization,2s/10s/absolute3s, slots4 and ownership stay.
+- Valid late event ACKs cannot post through a script being asynchronously
+  released. Terminal sessionStopped now requires its actual frame ACK.
+- Fatal queue/protocol worker exits preserve distinguishable held-handle
+  exit observations when an error frame cannot be delivered.
+- Unsupported model architecture is excluded before native preparation;
+  it is not serialized as guessed x86/x64. No prefix refill.
+
+## Evidence state and exact boundaries
+
+`focused.xml`: initial codec/model/pipes3groups PASS.
+`regression.xml`, `regression-02.xml`:14 affected groups PASS on their respective
+builds. `focused-03.xml`:6groups PASS including scoped hook/model guards.
+Source changed after these builds; they are not a gate for the latest binary.
+
+No-target native focused iterations and worker manifests are retained in
+`build/v0.3/n8-20261001/` and this run's worker-default directories. Initial
+native-focused returned0xC0000005 before frida_init because the new *test*
+called GLib quarks too early. The test order was corrected, without changing
+product initialization; subsequent native-focused iterations passed. Preserve
+the failed manifest/result log when collecting the final evidence.
+
+Current JavaScript queue, dual-architecture lifecycle/caller focused source
+tests passed. They are TEST_SEAM, not Windows/Frida REAL_OS acceptance.
+Default worker policy iterations each passed7no-target cases on their exact
+hashes. Rebuild/repeat on current source before a fresh pre-attach gate.
+
+No full N8 acceptance, fresh complete pre-attach gate, target smoke, affected
+N5 REAL_OS regression, or N8 REAL_OS cell has been declared PASS.
+
+## Mandatory mapping still to close
+
+| Requirement | N8 acceptance status | Required remaining evidence |
+|---|---|---|
+| TR-005 | NOT_RUN | current source/binary policy audit and actual denial |
+| TR-029 | NOT_RUN | invalid PID REAL_OS, no fabricated identity/events |
+| TR-030 | NOT_RUN | verified identity/lease plus actual OS attach denial; seam negative |
+| TR-031 | NOT_RUN | prepare/record exit, root/child behavior on affected current assets |
+| TR-032 | NOT_RUN | integrated admission failures, static/Observer preservation |
+| TR-033 | NOT_RUN | complete unsupported model oracle; no guessed architecture |
+| TR-034 | NOT_RUN | single/all install source fault proof and affected real B lifecycle |
+| TR-035 | NOT_RUN | complete current worker/host/pump fault matrix and prefix/loss oracle |
+| TR-036 | NOT_RUN | full actual2s/10s/3s, cancel/cleanup-unconfirmed/worker/target proof |
+| TR-037 | NOT_RUN | high-rate realGetLocalTime/small max-events; all queue/byte/memory/binding/map seams |
+| TR-047 | NOT_RUN | complete current safety/privacy/interface audit |
+
+These states refer to the whole mandatory TR, not the passing subsets above.
+Host normalized-memory/report-addition accounting, model binding cap, complete
+current pump ACK-backpressure proof, and the complete fault/REAL_OS matrix
+remain work. Native preparation stall has not been reproduced or repaired.
+
+Historical TR-028 FAILx2, native stalls, cleanup ACK-backpressure defect, consumed
+N7 INTERNAL diagnostic, and N5 legacy system-UCRT BLOCKED/historical FAIL stay
+unchanged and publicly distinguished. N7 TR-028 PASS is not N8 PASS.
+
+## Next precise actions
+
+1. Rebuild current default fixed worker, rerun no-target native/policy proofs;
+   configure current host with that approved manifest, run affected regression,
+   collect exact compiler/link/input/binary hashes and default isolation audit.
+2. Finish remaining bounded-memory/binding/map/failure focused cases and actual
+   shared private-pipe pump proofs. Do not label codec-only or synthetic-context
+   results as actual historical native failure repair.
+3. Complete fresh pre-attach gate, then small owned x64/x86 smoke, required N8
+   cells and only affected N7/N5 regressions. Mandatory FAIL/safety/conflict STOP.
+4. Only all mandatory criteria PASS permits N8 COMPLETE checkpoint/push and N9.
+
+## Current source milestone (2026-10-02)
+
+Current binding64 and normalized owned-buffer32MiB upper-charge focused cases PASS (8N8cases/1227assertions in buffer-focused.log). Current14affected groups PASS in regression-05.xml/log. Scoped current-source/binary/policy/provenance stage-audit-02/result.json PASS339inputs; completePreAttachGate NOT_RUN, targetAttach NOT_RUN. This supersedes earlier current-build references above, without assigning any whole TR PASS. Default worker identity: worker-default-05/worker-build.json. Current source still has the original cleanup notice ACK-gate; it has not been fixed or proved suitable for a complete N8 cleanup gate. Next exact action: actual bounded private-pipe/pump cleanup/control proof and corresponding bounded scheduling candidate, preserving individual ACKs/order/caps and honest unconfirmed outcomes; then current asset/audit/gate before any target attach. Remaining formal REAL_OS and full fault/budget matrix NOT_RUN.

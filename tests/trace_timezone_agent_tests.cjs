@@ -10,7 +10,7 @@ class UInt {constructor(n){this.n=BigInt(n);}add(n){return new UInt(this.n+BigIn
 const win=['GetTimeZoneInformation','GetDynamicTimeZoneInformation','GetTimeZoneInformationForYear','GetLocalTime','SystemTimeToTzSpecificLocalTime',
  'SystemTimeToTzSpecificLocalTimeEx','TzSpecificLocalTimeToSystemTime','TzSpecificLocalTimeToSystemTimeEx','FileTimeToLocalFileTime'];
 const crtNames=['_localtime32','_localtime32_s','_localtime64','_localtime64_s','_mktime32','_mktime64','_tzset','_get_timezone','_get_daylight','_get_dstbias'];
-function run(width,alias,probeCase=false){
+function run(width,alias,probeCase=false,fault=null){
  const messages=[],listeners=new Map();let observer,clock=0;
  class OracleClock extends Date {
   constructor(...args){super(...(args.length?args:[1700000000000+clock]));}
@@ -24,21 +24,32 @@ function run(width,alias,probeCase=false){
   findModuleByName(n){return modules.get(n)||null;},findModuleByAddress(p){return Array.from(modules.values()).find(m=>p.compare(m.base)>=0&&p.compare(m.base.add(m.size))<0)||null;}};
  const sandbox={Process:process,kernel,Date:OracleClock,systemAbi:width===8?'win64':'stdcall',
   NativeFunction:function(){return ()=>new Pointer(0);},Memory:{allocUtf16String:s=>s},
-  uint64:n=>new UInt(n),ptr:s=>new Pointer(BigInt(s)),send:m=>messages.push(m),recv(){},setInterval(){},
-  Interceptor:{attach(p,callbacks){clock+=10;assert(!listeners.has(p.toString()));listeners.set(p.toString(),callbacks);
+  uint64:n=>new UInt(n),ptr:s=>new Pointer(BigInt(s)),send:m=>{messages.push(m);if(m.kind==='entries')messages.push(...m.entries);},recv(){},setInterval(){},
+  Interceptor:{attach(p,callbacks){clock+=10;
+   if(fault==='all' || (fault==='single' && p.toString()===kernel.findExportByName('GetLocalTime').toString()))throw new Error('controlled interceptor installation failure');
+   assert(!listeners.has(p.toString()));listeners.set(p.toString(),callbacks);
    return{detach(){listeners.delete(p.toString());}};},flush(){}}};
  const context=vm.createContext(sandbox);vm.runInContext((probeCase?fs.readFileSync('tests/trace_lifecycle_profile.js','utf8')+'\n':'')+profile+'\n'+agent.slice(agent.indexOf('let active = false;')),context);
  context.control({type:'resolve'});const initial=messages.find(m=>m.kind==='bindings').bindings;
  assert.equal(initial.length,(alias?18:19)+(probeCase?1:0));assert.equal(initial.filter(i=>i.binding.resolution==='unresolved').length,10+(probeCase?1:0));
  const acks=initial.map((i,n)=>({token:i.token,bindingId:'tb:'+String(n).padStart(64,'0')}));
- assert.equal(listeners.size,0);context.control({type:'record',bindings:acks});assert.equal(listeners.size,alias?8:9);
+ assert.equal(listeners.size,0);context.control({type:'record',bindings:acks});
+ if(fault!==null){
+  const failures=messages.filter(m=>m.kind==='hookFailure');assert.equal(failures.length,fault==='all'?9:1);
+  const windows=messages.find(m=>m.kind==='recording').windows;assert.equal(windows.length,fault==='all'?0:8);
+  const failedIds=new Set(failures.map(f=>f.bindingId));assert(windows.every(w=>!failedIds.has(w.bindingId)));
+  if(fault==='all'){assert.equal(listeners.size,0);assert.equal(messages.at(-1).kind,'closed');assert.equal(messages.at(-1).reason,'HOOK_INSTALL_FAILED');}
+  else{assert.equal(listeners.size,8);context.control({type:'stop'});assert.equal(listeners.size,0);}
+  return messages.length;
+ }
+ assert.equal(listeners.size,alias?8:9);
  const initialWindow=messages.find(m=>m.kind==='recording');assert.equal(initialWindow.windows.length,alias?8:9);
  // Independent clock advances while hooks install; no window may cover that gap.
  assert(initialWindow.windows.every(w=>w.activeFrom===new Date(1700000000000+clock).toISOString()));
  assert(initialWindow.windows.every(w=>w.generation===0));
  const call=(address,args=[new Pointer(0),new Pointer(0)])=>{
   const callbacks=listeners.get(address.toString());assert(callbacks);
-  const receiver={returnAddress:new Pointer(0x1010),threadId:7,lastError:123};callbacks.onEnter.call(receiver,args);assert.equal(receiver.lastError,123);return callbacks;
+  const receiver={returnAddress:new Pointer(0x1010),threadId:7,lastError:123};callbacks.onEnter.call(receiver,args);assert.equal(receiver.lastError,123);context.flushEvents();const packet=messages.findLast(m=>m.kind==='entries');if(packet)context.control({type:'eventsAccepted',lastSequence:packet.lastSequence,accepted:packet.entries.map(e=>({bindingId:e.bindingId,sequence:e.sequence}))});return callbacks;
  };
  call(kernel.findExportByName('GetLocalTime'));
  assert.equal(messages.at(-1).timezoneContext,'system_default_requested');
@@ -81,4 +92,5 @@ function run(width,alias,probeCase=false){
 }
 for(const width of [4,8])for(const alias of [false,true])run(width,alias);
 for(const width of [4,8])run(width,false,true);
+for(const width of [4,8])for(const fault of ['single','all'])run(width,false,false,fault);
 console.log('PASS: x86/x64 control ACK barrier, missing UCRT no windows, late registration, unload, same-address reload/new generation, stale listener rejection, alias dedup, context, lastError, cleanup');
