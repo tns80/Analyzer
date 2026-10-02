@@ -99,7 +99,25 @@ if(BUILD_TESTING)
  add_executable(runtime_tests tests/runtime_tests.cpp)
  target_link_libraries(runtime_tests PRIVATE analyzer_test_core psapi)
  target_compile_definitions(runtime_tests PRIVATE ANALYZER_SOURCE_DIR=L"${CMAKE_SOURCE_DIR}")
- add_test(NAME RUNTIME-UNIT COMMAND runtime_tests)
+ # Same strict test body, with full TEST_ONLY diagnostic persistence. The
+ # self-fixture requires one process: DETACHED_PROCESS avoids a real conhost
+ # child without filtering or changing Observer process-tree semantics.
+ find_package(Python3 COMPONENTS Interpreter REQUIRED)
+ set(runtime_diag_impl "${CMAKE_BINARY_DIR}/runtime_diagnostic_impl.cpp")
+ execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/GenerateRuntimeDiagnostics.py"
+  "${CMAKE_SOURCE_DIR}/src/runtime.cpp" "${runtime_diag_impl}" COMMAND_ERROR_IS_FATAL ANY)
+ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${CMAKE_SOURCE_DIR}/src/runtime.cpp" "${CMAKE_SOURCE_DIR}/tools/GenerateRuntimeDiagnostics.py")
+ add_executable(runtime_unit_diagnostic tests/runtime_unit_diagnostic_main.cpp "${runtime_diag_impl}")
+ target_include_directories(runtime_unit_diagnostic PRIVATE tests)
+ target_link_libraries(runtime_unit_diagnostic PRIVATE analyzer_test_core psapi)
+ target_compile_definitions(runtime_unit_diagnostic PRIVATE ANALYZER_SOURCE_DIR=L"${CMAKE_SOURCE_DIR}")
+ set(runtime_unit_evidence "${CMAKE_BINARY_DIR}/runtime-unit-evidence")
+ if(ANALYZER_EVIDENCE_DIR)
+  set(runtime_unit_evidence "${ANALYZER_EVIDENCE_DIR}/runtime-unit")
+ endif()
+ add_test(NAME RUNTIME-UNIT COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/runtime_unit_runner.py"
+  "$<TARGET_FILE:runtime_unit_diagnostic>" "${runtime_unit_evidence}")
  set_tests_properties(RUNTIME-UNIT PROPERTIES TIMEOUT 60)
 endif()
 if(BUILD_TESTING AND ANALYZER_ACCEPTANCE)

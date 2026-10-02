@@ -38,6 +38,9 @@ def main():
     inputs = [source, core, compiler, Path(__file__), args.worker_build,
               root / "src/runtime.h", root / "src/process_identity.h", root / "src/trace_backend.h", root / "src/trace_model.h",
               root / "src/trace_aggregate.h", root / "src/trace_identity.h", root / "src/trace_worker_client.h",root / "src/trace_host_deadlines.h"]
+    # Include the complete transitive local header closure, including barrier,
+    # codec and failure helpers; no unrecorded test-driver build input.
+    inputs = list(dict.fromkeys(inputs + sorted((root / "src").glob("*.h"))))
     record = {"command": command, "inputs": [{"path": str(p.resolve()), "sha256": sha(p)} for p in inputs],
               "environment": worker["environment"]}
     with (args.evidence / "host-build.log").open("wb") as log:

@@ -1,5 +1,16 @@
 # V03-N8 implementation progress
 
+Current override (2026-10-02): recovery from1f43f90, user revoked historical
+partial unique-root reproduction prerequisite. Detached strict persistent
+RUNTIME-UNIT final focused PASS; regression09 current final14/14 PASS. Native09,
+pump06 ten actual cases, scoped audit04 357inputs PASS. Historical regression07
+FAIL retained as UNRESOLVED_HISTORICAL_TRANSIENT, rootCauseHistoricalPartial
+UNKNOWN. Default08/probe08/host09 builds PASS. Fresh COMPLETE gate FAIL at its
+mistaken nonexistent lifecycle compile-macro predicate; remaining complete
+checks NOT_RUN. No attach/smoke/matrix; N8 NOT COMPLETE/N9+ NOT_STARTED.
+See current-closure-01/stop-review.md and current-recovery-state.json for the
+exact gate-only recovery action. Older evidence/states below remain historical.
+
 Basis: unchanged V03-S1.2 + approved N5-AMEND-A/B-20260930. Start checkpoint
 `2d02f02f824df5f50645d23713b8befa209d1ca6`, branch `v0.3-s1.2`.
 N7 is sealed COMPLETE. N8 is **NOT COMPLETE**; N9+ NOT_STARTED.

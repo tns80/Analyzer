@@ -16,7 +16,7 @@ records=[]
 for n in range(a.runs):
  d=out/f'run-{n+1:02d}';d.mkdir();start=time.monotonic();r={'kind':'NO_ATTACH_RUNTIME_UNIT_DIAGNOSTIC','binaryPath':str(binary),'binarySHA256':digest,
   'command':[str(binary)],'cwd':str(cwd),'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'testOrder':'unchanged default doctest source order','controllerPid':os.getpid(),
-  'runnerSHA256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'creationMode':a.creation,'concurrentHelpers':'none launched by this runner; external activity uncontrolled','targetAttach':'NOT_RUN',
+  'runnerSHA256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'creationMode':a.creation,'controllerParentPid':os.getppid(),'controllerCommand':__import__('sys').argv,'concurrentHelpers':'none launched by this runner; external activity uncontrolled','targetAttach':'NOT_RUN',
   'internalObserverJSON':'UNAVAILABLE_IN_UNINSTRUMENTED_BINARY','snapshotRetryDetails':'UNAVAILABLE_IN_UNINSTRUMENTED_BINARY'}
  process=None
  try:
@@ -47,8 +47,17 @@ for n in range(a.runs):
    (d/'observer-evidence.json').write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
    r['internalObserverJSON']='CAPTURED_BY_DISTINCT_TEST_ONLY_DIAGNOSTIC_BINARY';r['snapshotRetryDetails']='ACTUAL_API_RESULT_AND_RETRY_ENTRY_CAPTURED'
    r['observerRawSHA256']=hashlib.sha256(data).hexdigest();r['observerEvidencePath']=str(d/'observer-evidence.json')
- except Exception as e:r['runnerError']=repr(e);r['assertionResult']='UNKNOWN'
+ except Exception as e:r['runnerError']=repr(e);r['assertionResult']='UNKNOWN';r['waitTimedOut']=isinstance(e,subprocess.TimeoutExpired)
  finally:
+  # Even a wait/assertion/persistence exception cannot erase held-handle exit
+  # state or the raw Observer data already flushed by the test process.
+  if process is not None:
+   handle=w.HANDLE(int(process._handle));wait=k.WaitForSingleObject(handle,0);waitError=ctypes.get_last_error() if wait==0xffffffff else None
+   code=w.DWORD();ok=bool(k.GetExitCodeProcess(handle,ctypes.byref(code)));exitError=None if ok else ctypes.get_last_error()
+   r['finalOwnedProcessState']={'waitResult':wait,'waitError':waitError,'exitQuerySucceeded':ok,'exitCode':code.value if ok else None,'queryError':exitError,'stillActive':bool(ok and code.value==259)}
+   raw=binary.parent/f'runtime-diag-{process.pid}.jsonl'
+   if raw.exists() and not (d/'observer-raw.jsonl').exists():
+    data=raw.read_bytes();(d/'observer-raw.jsonl').write_bytes(data);r['observerRawSHA256']=hashlib.sha256(data).hexdigest();r['rawObserverRetainedAfterFailure']=True
   r['elapsedMs']=round((time.monotonic()-start)*1000);(d/'result.json').write_text(json.dumps(r,indent=2)+'\n',encoding='utf-8');records.append(r)
   (out/'result.json').write_text(json.dumps({'kind':'SAME_BINARY_ISOLATED_RUNTIME_REPLAY','historicalFailureRetained':True,'binarySHA256':digest,'runs':records,'targetAttach':'NOT_RUN'},indent=2)+'\n',encoding='utf-8')
   print(json.dumps({'run':n+1,'result':r['assertionResult'],'unexpectedPartial':r.get('unexpectedPartial'),'elapsedMs':r['elapsedMs']}),flush=True)

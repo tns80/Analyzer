@@ -13,7 +13,7 @@ inline Json api=Json::array();inline std::map<std::uintptr_t,DWORD> snapshots;
 inline std::string caseId;inline unsigned caseOrdinal=0,observationOrdinal=0;
 inline int cycle=-1;inline bool collecting=false,sinkFailed=false;
 inline Clock::time_point epoch;inline std::ofstream output;
-inline Json faultState(){const auto& f=analyzer::runtimeFaults();return {{"badLength",f.badLength},{"processCycle",f.processCycle},{"moduleCycle",f.moduleCycle},{"firstModuleCycle",f.firstModuleCycle},{"nextModuleCycle",f.nextModuleCycle},{"processLimit",f.processLimit},{"moduleLimit",f.moduleLimit},{"unknownArchitecture",f.unknownArchitecture},{"denyRoot",f.denyRoot}};}
+inline Json faultState(){const auto& f=analyzer::runtimeFaults();return {{"badLength",f.badLength},{"processCycle",f.processCycle},{"moduleCycle",f.moduleCycle},{"processError",f.processError},{"moduleError",f.moduleError},{"firstModuleCycle",f.firstModuleCycle},{"nextModuleCycle",f.nextModuleCycle},{"processLimit",f.processLimit},{"moduleLimit",f.moduleLimit},{"unknownArchitecture",f.unknownArchitecture},{"denyRoot",f.denyRoot}};}
 inline auto micros(){return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now()-epoch).count();}
 inline void append(Json row)noexcept {
     const auto saved=GetLastError();try{if(collecting){if(api.size()>=32768)sinkFailed=true;else {row["ordinal"]=api.size()+1;row["atUs"]=micros();row["cycle"]=cycle;api.push_back(std::move(row));}}}catch(...){sinkFailed=true;}SetLastError(saved);

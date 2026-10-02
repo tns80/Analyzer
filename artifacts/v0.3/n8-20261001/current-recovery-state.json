@@ -1,0 +1,118 @@
+{
+  "kind": "N8_CURRENT_RECOVERY_STATE_AFTER_MANDATORY_GATE_FAIL",
+  "at": "2026-10-02T07:12:32.401317+00:00",
+  "baseCheckpoint": "1f43f9001ec0409e654270bfac18fc13382a6749",
+  "HEAD": "1f43f9001ec0409e654270bfac18fc13382a6749",
+  "branch": "v0.3-s1.2",
+  "N7": "COMPLETE_SEALED",
+  "N8": "NOT_COMPLETE",
+  "N9+": "NOT_STARTED",
+  "currentRegressions": "PASS_14_OF_14",
+  "currentRUNTIME_UNIT": "PASS_FINAL_BINARY",
+  "rootCauseHistoricalPartial": "UNKNOWN",
+  "historicalRegression07": "FAIL_RETAINED_UNRESOLVED_HISTORICAL_TRANSIENT",
+  "completePreAttachGate": "FAIL",
+  "completeGateReason": "NEW_AUDIT_INCORRECTLY_ASSUMES_NONEXISTENT_LIFECYCLE_COMPILE_MACRO",
+  "targetAttach": "NOT_RUN",
+  "smoke": "NOT_RUN",
+  "formalN8Matrix": "NOT_RUN",
+  "nextExactAction": "Gate-only review/correction after this mandatory STOP is cleared: use approved fixed descriptor/compiled-script/embedded-header hash plus binary isolation; preserve original failed gate and use new audit path. No native/product changes or attach before fresh COMPLETE PASS.",
+  "limits": {
+    "attemptMs": 2000,
+    "preparingMs": 10000,
+    "absoluteCleanupMs": 3000,
+    "slots": 4,
+    "workers": 1,
+    "queueRecords": 256,
+    "queueBytes": 524288
+  },
+  "binaries": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\worker-default-08\\analyzer-trace-worker.exe",
+      "sha256": "016b33f1e65f4e7a06586cc3f0d6e171f850e32096b78307d20468e544fa6602",
+      "role": "worker-default-08"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\probe-worker-08\\analyzer-trace-worker.exe",
+      "sha256": "e72df853e924b9dc96d909e612f65fb5c5da728b8e400c6b0e18cb4a9c6685ca",
+      "role": "probe-worker-08"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\host-09\\trace-bringup-host.exe",
+      "sha256": "24e9a6e4e3a30fe240194a8dd0db8a4a8e078abe696d3c58caec49a71aeebe51",
+      "role": "host-09"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\regression-09.xml",
+      "sha256": "8dcf2d02a78445ba44ed731736187cf2e79e76f3498d3db10eb35fdbcacf29cd"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\regression-09.log",
+      "sha256": "f24bfab6d06cbb69caebd9de890134be42449b2fdecdd7ddcc051343ca064cff"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\native-focused-09\\manifest.json",
+      "sha256": "5325036c7ef1a636e0f95e033969a0961fe6d393756a2c5a691a1db02aed6271"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\pump-proof-06\\manifest.json",
+      "sha256": "ba91fe1373f63132a8da52b1c35719ce929386d32edb2f959d19e484dcae3413"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\stage-audit-04\\result.json",
+      "sha256": "100b18a0aa5f68c0f584dd05e0bd49b035c1e9e9251b89778124dc2b6b62ce39"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\pre-attach-gate.json",
+      "sha256": "6205da42f1f352db6ecd286ade370e8dfba379952ec229e0d8bdb8862db3ee3a"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\current-closure-01\\stop-review.md",
+      "sha256": "97c767ce333eb1e8c1024ada2ecfe411b3497ef9cb4ef0a44b17f771957ab984"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\current-closure-01\\source-review.md",
+      "sha256": "c54f238e8eb720d68328916b395fd846bf7d122610b16edcb90c806d81a7e1d2"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\runtime.cpp",
+      "sha256": "1b367d31351d01f7a76d055f44602964ab47393b93fec823a8f5fe666c4f97b5"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\runtime_tests.cpp",
+      "sha256": "42c933eab04438287aba4d8caf31a6f93db4530d1d5c4a49bf53fe581b4aeab3"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\CMakeLists.txt",
+      "sha256": "58e3ca23e6957ceefb5ccd004f4a02bae2d00bb16a0ff762ad8cc8daaa348246"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\AuditN8Complete.py",
+      "sha256": "3448ea83cd473b3640cd32ae841eacfdbdfe9f88ab8f77f46430e0ed2d000b25"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\GenerateRuntimeDiagnostics.py",
+      "sha256": "d89c3b3611b261298ec463677a81bd3785ac4187a7a585c90e0861e2b8a9205d"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\runtime_unit_runner.py",
+      "sha256": "5cf959e35f05d81903e1a332567b4e06a069b679d66eb3ef0340c818a0fd0de9"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\BuildTraceBringupHost.py",
+      "sha256": "ffacd19859808aa716aee20131576497dfb4c059b15da10d70b5d1f01b1151eb"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_n8_fixture.py",
+      "sha256": "7717656aab47eb82644fbec2fdc07a25e39e7dca41dc482f4c5f70e253e0d85a"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_n8_smoke.py",
+      "sha256": "3452ed68faf86db26549c8b2e80e4c19ad50834c586bddd99b20fbe6b4982d87"
+    }
+  ]
+}
