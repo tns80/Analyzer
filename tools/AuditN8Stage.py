@@ -9,7 +9,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-p=argparse.ArgumentParser();p.add_argument('output',type=Path);p.add_argument('--run',default='stage-audit-01');p.add_argument('--regression',choices=['04','05'],default='04');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('output',type=Path);p.add_argument('--run',default='stage-audit-01');p.add_argument('--regression',default='04');p.add_argument('--worker',default='05');p.add_argument('--unit',default='06');a=p.parse_args()
 root=Path(__file__).resolve().parent.parent;out=a.output.resolve();audit=out/a.run;audit.mkdir(exist_ok=False)
 records={};result={'kind':'N8_SCOPED_NO_ATTACH_BUILD_AUDIT','status':'FAIL','completePreAttachGate':'NOT_RUN',
                   'targetAttach':'NOT_RUN','N8':'NOT_COMPLETE','inputs':[]}
@@ -30,28 +30,28 @@ try:
         path=Path(r['path']);path=path if path.is_absolute() else root/path
         if str(path.resolve()) not in changed:add(path,r['sha256']);reused+=1
     assert reused==172;add(base)
-    manifest=out/'worker-default-05/worker-build.json';worker=read(manifest);assert worker['exitCode']==0
+    manifest=out/f'worker-default-{a.worker}/worker-build.json';worker=read(manifest);assert worker['exitCode']==0
     for r in worker['inputs']+[worker['binary']]:add(r['path'],r['sha256'])
     add(manifest);binary=Path(worker['binary']['path'])
     compiled=binary.parent/'trace_agent_compiled.js'
     expected=(root/'src/trace_timezone_profile.js').read_text(encoding='utf-8')+'\n'+(root/'src/trace_agent_bringup.js').read_text(encoding='utf-8')
     assert compiled.read_text(encoding='utf-8')==expected;add(compiled)
-    assert all(flag not in worker['command'] for flag in ['/DANALYZER_N7_INTERNAL_PROGRESS','/DANALYZER_TRACE_LIFECYCLE_FIXTURE','/DANALYZER_N7_TEST_ONLY_CHILD_DENIAL'])
+    assert all(flag not in worker['command'] for flag in ['/DANALYZER_N7_INTERNAL_PROGRESS','/DANALYZER_TRACE_LIFECYCLE_FIXTURE','/DANALYZER_N7_TEST_ONLY_CHILD_DENIAL','/DANALYZER_N8_RAW_PIPE_PROOF'])
     data=binary.read_bytes()
-    for marker in [b'INTERNAL_DIAGNOSTIC_NOT_ACCEPTANCE',b'dispatch_start','n7-internal-'.encode('utf-16-le'),b'AnalyzerN5LifecycleProbe',b'N7_TEST_ONLY_CHILD_DENIAL']:
+    for marker in [b'INTERNAL_DIAGNOSTIC_NOT_ACCEPTANCE',b'dispatch_start','n7-internal-'.encode('utf-16-le'),b'AnalyzerN5LifecycleProbe',b'N7_TEST_ONLY_CHILD_DENIAL',b'unitNativeClosed',b'RAW_NOT_NORMALIZED']:
         assert marker not in data,marker
     policy=audit/'worker-policy.json';run([sys.executable,str(root/'tests/trace_worker_policy.py'),str(binary),str(policy),'--bringup'],audit/'worker-policy.log')
     value=read(policy);assert value['sha256']==worker['binary']['sha256'] and len(value['results'])==7
     assert all(r['status']=='PASS' and r['startup']['ownJobVerifiedBeforeResume'] and r['startup']['killOnCloseConfigured'] and r['startup']['resumePreviousCount']==1 and r['startup']['inheritedHandleCount']==2 for r in value['results']);add(policy)
     tests=ET.parse(out/f'regression-{a.regression}.xml').getroot().findall('.//testcase');assert len(tests)==14
     assert all(t.find('failure') is None and t.find('error') is None and t.find('skipped') is None for t in tests)
-    for name in [f'regression-{a.regression}.xml',f'regression-{a.regression}.log',f'regression-build-{a.regression}.log','configure-04.log']:add(out/name)
-    unitdir=root/'build/v0.3/n8-20261001/native-focused-06';unit=read(unitdir/'manifest.json')
+    for name in [f'regression-{a.regression}.xml',f'regression-{a.regression}.log',f'regression-build-{a.regression}.log',f'configure-{a.regression}.log']:add(out/name)
+    unitdir=root/f'build/v0.3/n8-20261001/native-focused-{a.unit}';unit=read(unitdir/'manifest.json')
     assert unit['exitCode']==unit['testExitCode']==0
     for r in unit['inputs']+[unit['binary']]:add(r['path'],r['sha256'])
     for name in ['manifest.json','build.log','result.log']:add(unitdir/name)
     node=Path('C:/Users/a6044/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe');add(node)
-    for name in ['trace_timezone_profile_tests','trace_timezone_agent_tests','trace_agent_caller_tests','trace_agent_queue_tests']:
+    for name in ['trace_timezone_profile_tests','trace_timezone_agent_tests','trace_agent_caller_tests','trace_agent_queue_tests','trace_agent_map_tests']:
         run([str(node),str(root/f'tests/{name}.cjs')],audit/f'{name}.log')
     core=root/'build/v0.3-n5-20260930/analyzer';host=core/'Release/trace_group_host.exe'
     compilelog=core/'trace_group_host.dir/Release/trace_gr.3EDC1F2B.tlog/CL.command.1.tlog'

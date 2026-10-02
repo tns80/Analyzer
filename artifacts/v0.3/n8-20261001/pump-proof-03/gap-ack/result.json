@@ -1,0 +1,91 @@
+{
+  "absoluteCleanupMs": 3000,
+  "completeCleanupProof": "FAIL",
+  "driverStatus": "PASS",
+  "elapsedMs": 62,
+  "exit": {
+    "exitCode": 6,
+    "exitCodeQueryError": null,
+    "processSignaled": true,
+    "workerPid": 18312
+  },
+  "individualACKs": 1,
+  "jobVerified": true,
+  "kind": "NO_TARGET_ACTUAL_PRIVATE_PIPE",
+  "mode": "gap-ack",
+  "nonce": "6d25e71f32fd9370c7eb524809d8bf20",
+  "postFailureObservationMs": 5000,
+  "probe": {
+    "acked": 0,
+    "emitted": 40,
+    "error": "PROTOCOL_ERROR",
+    "exitCode": 6,
+    "kind": "NO_TARGET_ACTUAL_PUMP",
+    "maxBytes": 1590,
+    "maxFrames": 2,
+    "maxRecords": 40,
+    "nativeClosed": true,
+    "published": 0,
+    "sinkFailed": false,
+    "sinkTruncated": false,
+    "started": 2,
+    "targetAttach": "NOT_RUN",
+    "timeline": [
+      {
+        "index": 0,
+        "ms": 0,
+        "stage": "stop"
+      },
+      {
+        "index": 0,
+        "ms": 0,
+        "stage": "control_poll"
+      },
+      {
+        "index": 0,
+        "ms": 0,
+        "stage": "native_start"
+      },
+      {
+        "index": 1,
+        "ms": 0,
+        "stage": "control_poll"
+      },
+      {
+        "index": 1,
+        "ms": 0,
+        "stage": "native_start"
+      },
+      {
+        "index": 0,
+        "ms": 0,
+        "stage": "native_return"
+      },
+      {
+        "index": 1,
+        "ms": 0,
+        "stage": "native_return"
+      },
+      {
+        "index": 0,
+        "ms": 16,
+        "stage": "shared_close_start"
+      },
+      {
+        "index": 0,
+        "ms": 16,
+        "stage": "deinit_done"
+      },
+      {
+        "index": 0,
+        "ms": 16,
+        "stage": "shared_close_done"
+      }
+    ]
+  },
+  "received": 2,
+  "targetAttach": "NOT_RUN",
+  "terminalRawACK": false,
+  "transportError": "PROTOCOL_ERROR: held worker protocol exit: {\"exitCode\":6,\"exitCodeQueryError\":null,\"pipeError\":109,\"processSignaled\":true,\"workerPid\":18312}",
+  "workerExitBefore3s": false
+}

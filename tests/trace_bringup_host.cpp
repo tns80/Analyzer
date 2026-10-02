@@ -4,6 +4,7 @@
 #include "trace_model.h"
 #include "trace_aggregate.h"
 #include "trace_identity.h"
+#include "trace_initial_barrier.h"
 #include "trace_worker_client.h"
 #include <bcrypt.h>
 #include <psapi.h>
@@ -99,10 +100,10 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
         SessionModel model(request,request.targets,descriptor);
         worker.ack();worker.send("start",{{"phase","prepare"},{"profile","tz-core-1"},{"target",targetJson}});
         bool stopped=false, requestedStop=false;
-        std::size_t selectedEvents=0,initialResolved=0,initialOpened=0;
-        auto startedAt=Clock::now();bool started=false;
-        worker.idle=[&]{if(timezoneMode && started && !requestedStop && Clock::now()-startedAt>=std::chrono::seconds(duration)){
-            requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop");}};
+        std::size_t selectedEvents=0;InitialCoverageBarrier initialBarrier;bool started=false;
+        const auto requestStop=[&](StopReason reason){if(!requestedStop){requestedStop=true;
+            worker.deadlines.stopRequested(Clock::now());model.requestStop(reason);worker.send("stop");}};
+        worker.idle=[&]{if(timezoneMode && worker.deadlines.durationDue(Clock::now(),duration*1000))requestStop(StopReason::duration_elapsed);};
         Json events=Json::array();
         while (!stopped) {
             frame=worker.receive(requestedStop?3000:10000);
@@ -118,15 +119,16 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                 check(body.at("processId")==target.processId && body.at("identityVerified")==true,"ready identity");
                 verifyIdentityLease(*retained);
                 result["bootstrapFacts"]=body.at("bootstrapFacts");
-                std::vector<BindingRegistration> initial;Json acknowledgments=Json::array();result["registrations"]=Json::array();
+                std::vector<BindingRegistration> initial;std::set<std::string> resolved;Json acknowledgments=Json::array();result["registrations"]=Json::array();
                 for(const auto& item:body.at("bindings")) {
                     const auto b=registration(item.at("binding"),request.sessionId);initial.push_back(b);
                     acknowledgments.push_back({{"token",item.at("token")},{"bindingId",b.bindingId}});
                     auto recorded=item.at("binding");recorded["bindingId"]=b.bindingId;recorded["phase"]="initial";result["registrations"].push_back(recorded);
-                    if(b.resolution!=Resolution::unresolved)++initialResolved;
+                    if(b.resolution!=Resolution::unresolved)resolved.insert(b.bindingId);
                     if(b.api=="GetLocalTime"){result["binding"]=recorded;}
                 }
                 accepted(model.accept(Ready{target.processId,true,initial},received));
+                initialBarrier.ready(target.processId,std::move(resolved));
                 worker.ack({{"bindings",acknowledgments}});
                 accepted(model.startRecording({target.processId}));worker.send("start",{{"phase","record"}});
             } else if(opcode=="bindingRegistered") {
@@ -144,8 +146,8 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                 accepted(model.accept(coverage,received));worker.ack();
                 if (!coverage.window.activeUntil) {
                     const auto& registered=model.bindings().at(coverage.bindingId).registration;
-                    if(registered.generation==0)++initialOpened;
-                    if(!started && initialOpened==initialResolved){started=true;startedAt=Clock::now();std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;}
+                    initialBarrier.coverage(target.processId,coverage.bindingId,true);
+                    if(!started && initialBarrier.complete({target.processId})){started=true;worker.deadlines.barrierEstablished(Clock::now());std::cout<<Json{{"kind","recording"},{"pid",target.pid},{"workerPid",GetProcessId(worker.process.h)}}.dump()<<std::endl;}
                     if(timezoneMode)std::cout<<Json{{"kind","binding_active"},{"bindingId",coverage.bindingId},{"apiCandidates",registered.apiCandidates},{"generation",registered.generation}}.dump()<<std::endl;
                 }
                 else {
@@ -182,21 +184,24 @@ int sessionRun(int argc, wchar_t** argv,const std::filesystem::path& evidence,bo
                 selectedEvents=0;
                 for(const auto& e:model.events())if(!timezoneMode ||
                     (e.entry.callerModule==(probeMode?"trace_lifecycle_fixture.exe":"trace_timezone_fixture.exe") && std::find(e.entry.apiCandidates.begin(),e.entry.apiCandidates.end(),timezoneApi)!=e.entry.apiCandidates.end()))++selectedEvents;
-                if (!requestedStop && expectedEvents && selectedEvents>=expectedEvents) { requestedStop=true;model.requestStop(StopReason::duration_elapsed);worker.send("stop"); }
+                if (expectedEvents && selectedEvents>=expectedEvents)requestStop(StopReason::duration_elapsed);
             } else if (opcode=="loss") {
                 const auto pid=body.at("processId").get<std::string>();std::vector<FailureCode> reasons;
                 if(body.contains("reasonCodes"))for(const auto& code:body.at("reasonCodes"))reasons.push_back(failure({{"code",code},{"stage","collect"},{"processId",pid},{"message","actual loss reason"}}).code);
                 accepted(model.accept(Loss{pid,body.at("droppedKnown").is_null()?std::optional<std::uint64_t>{}:std::optional(body.at("droppedKnown").get<std::uint64_t>()),body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),reasons},received));
                 result["loss"]=body;worker.ack();
             } else if (opcode=="error") {
-                accepted(model.accept(failure(body),received));result["backendError"]=body;worker.ack();
+                const auto error=failure(body);accepted(model.accept(error,received));result["backendError"]=body;worker.ack();
+                if(error.bindingId)initialBarrier.bindingFailed(target.processId,*error.bindingId);
+                else requestStop(StopReason::backend_error);
             } else if (opcode=="sessionStopped") {
                 const auto cleanup=body.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed;
                 accepted(model.accept(SessionStopped{cleanup,body.at("reasonCode").get<std::string>()},received));
                 worker.ack();result["cleanup"]=body;stopped=true;
             } else throw std::runtime_error("unknown normalized notice");
         }
-        check(WaitForSingleObject(worker.process.h,3000)==WAIT_OBJECT_0,"worker exit timeout");
+        const auto exitRemaining=std::chrono::duration_cast<std::chrono::milliseconds>(worker.deadlines.capReceive(Clock::now()+std::chrono::milliseconds(3000))-Clock::now()).count();
+        check(WaitForSingleObject(worker.process.h,static_cast<DWORD>((std::max)(0LL,exitRemaining)))==WAIT_OBJECT_0,"worker exit timeout");
         DWORD exitCode=0;check(GetExitCodeProcess(worker.process.h,&exitCode),"worker exit query");result["workerExitCode"]=exitCode;
         verifyIdentityLease(*retained);result["sameLeaseAfterDetach"]=retained->handle.h==originalHandle;
         result["targetAliveAfterDetach"]=WaitForSingleObject(retained->handle.h,0)==WAIT_TIMEOUT;

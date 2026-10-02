@@ -1,0 +1,100 @@
+{
+  "kind": "N8_PARTIAL_MANDATORY_REGRESSION_STOP",
+  "at": "2026-10-02T04:42:46.220607+00:00",
+  "branch": "v0.3-s1.2",
+  "baseHEAD": "622d3429c8e3cd69b928c011a3230de45bb7d71a",
+  "N7": "COMPLETE_SEALED",
+  "N8": "NOT_COMPLETE",
+  "N9+": "NOT_STARTED",
+  "REAL_OS": "NOT_RUN",
+  "completePreAttachGate": "NOT_RUN",
+  "stopReason": "RUNTIME-UNIT mandatory affected regression FAIL; exact Observer native diagnostic UNKNOWN",
+  "regression": {
+    "path": "regression-07.xml",
+    "sha256": "4361e89d5274c9b14bb1c7e347f7a8f61f93ac98507b44c8c3192a0ec990f4e4",
+    "passed": 13,
+    "failed": [
+      "RUNTIME-UNIT"
+    ]
+  },
+  "cleanupSchedulingFocusedProof": {
+    "path": "pump-proof-05/manifest.json",
+    "sha256": "a352bf84430d4f5753e5aedc364c2a9ec429df7c4f49270d6fddd2f5d6f57c32",
+    "status": "PASS",
+    "cases": 10,
+    "historicalPreparationRoot": "NOT_PROVED",
+    "N8CandidateAdmission": "NOT_COMPLETE"
+  },
+  "nativeFocused08": "COMPILATION_FAIL_TEST_NOT_RUN",
+  "host08": "COMPILATION_FAIL",
+  "currentWorker": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\worker-default-07\\analyzer-trace-worker.exe",
+    "sha256": "b9effda7b62a7a0cc71e49f3f0627e75fa10783a24b5ce2e077276a8088216ec"
+  },
+  "sourceHashes": [
+    {
+      "path": "V0.3_IMPLEMENTATION_STATUS.md",
+      "sha256": "bbf3acd7827e7020fe7f2deed3f810deec2efe0219d1de2371e282000e8f6116"
+    },
+    {
+      "path": "artifacts/v0.3/n8-20261001/progress.md",
+      "sha256": "44dc7125ba69ccb6353372c3ad7915afa58947923e9409156e5f4a960d4f33de"
+    },
+    {
+      "path": "src/trace_agent_bringup.js",
+      "sha256": "a77f80ce61e07ae4f148a70001c30f243ad470a68c96da4649cd9e08834b0fff"
+    },
+    {
+      "path": "src/trace_worker.cpp",
+      "sha256": "6ce1f6840265f7ad15a8006921a819cc0aed338f89ca7e928b115f89a4b9d3a9"
+    },
+    {
+      "path": "src/trace_worker_bringup.h",
+      "sha256": "5fdcda69f4f84f5224208866b6c46a7dc5a6c8398209ec9854026941c7c268ed"
+    },
+    {
+      "path": "src/trace_worker_group.h",
+      "sha256": "f7b834c587907757601a9f5daeff72081ce34a10e986637347b1996871cf798a"
+    },
+    {
+      "path": "src/trace_worker_schedule.h",
+      "sha256": "0e6b15ab06f6967f2080a7a7b924424984cc3ff82affb1c51f855e6d8e20dff4"
+    },
+    {
+      "path": "tests/trace_bringup_host.cpp",
+      "sha256": "0f9d238032b8b350ea0c6eb06723fb0565998af1ff2a1d4e7a13b831456cdad1"
+    },
+    {
+      "path": "tests/trace_preparation_native_tests.cpp",
+      "sha256": "feae4f4cc5aedc5f2dfeb613e3f244dab125b37bc62a080b327c4b3a89e59d2b"
+    },
+    {
+      "path": "tools/AuditN8Stage.py",
+      "sha256": "648bcac1e481583399a87fb8a14bbee32004f34808e8ea0e8486f9d44f30b2db"
+    },
+    {
+      "path": "tests/trace_agent_map_tests.cjs",
+      "sha256": "d533dee3e0a5fc02a82fbb77c1e8b7fa512da8d1ae3b73533c3d34ead51a6519"
+    },
+    {
+      "path": "tests/trace_n8_pump_host.cpp",
+      "sha256": "28c5ebc76764536b4e707818735a6a233b0796ba39eb15e9bfbedc9f60dd8de2"
+    },
+    {
+      "path": "tests/trace_n8_pump_probe.cpp",
+      "sha256": "6a8ec01c6ed5e79bf5d4a3a2d6ead65ce68fa6c4e3a375df42815ab8155dbc4a"
+    },
+    {
+      "path": "tools/TestN8PrivatePump.py",
+      "sha256": "a11dd30224e920c7a768caff74cc565dcde62e25bdf16c50b45bada22eceead7"
+    }
+  ],
+  "nextExactAction": "After mandatory-failure recovery decision, persist and diagnose the two actual own Observer partial reports/native errors on exact runtime binary. Separately fix native test cancelled identifier collision and test-host helper method names. No attach before all focused/regression/build/audit/complete gate PASS.",
+  "historicalEvidenceRetained": [
+    "TR028_FAIL_x2",
+    "native_preparation_stalls",
+    "N7_INTERNAL_consumed",
+    "original_cleanup_ACK_backpressure",
+    "N5_legacy_UCRT_BLOCKED_FAIL"
+  ]
+}

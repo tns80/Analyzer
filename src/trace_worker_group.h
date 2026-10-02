@@ -80,8 +80,8 @@ public:
         if(targets_.empty()){finished_=true;emit_("sessionStopped",{{"cleanupStatus",backend_->close()?"complete":"unconfirmed"},{"reasonCode","TRACE_CANCELLED"}});}}
     void poll() {
         if(finished_)return;
-        // The caller only polls with an empty outgoing wire queue. Drain one target
-        // per turn so 16x19 coverage facts never burst through the frozen 256 cap.
+        // Poll one callback from one target with bounded outgoing headroom.
+        // Transport ACK drain does not serialize independent engine cleanup.
         for(std::size_t count=0;count<targets_.size();++count) {
             const auto i=cursor_++%targets_.size();
             if(!targets_[i].engine->closed()){targets_[i].engine->poll();break;}

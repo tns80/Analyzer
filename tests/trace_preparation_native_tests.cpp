@@ -30,6 +30,14 @@ int main() {
         InternalProgress::setSink([&](const InternalProgressRecord& r){progress<<r.ordinal<<' '<<r.tickMs<<' '<<r.subject<<' '<<r.stage<<' '<<r.action<<'\n';});
 #endif
         const auto owner=std::this_thread::get_id();std::deque<std::pair<std::string,Json>> notices;
+        require(mayProgressNotices(124,384*1024),"bounded lifecycle headroom denied");
+        require(!mayProgressNotices(125,384*1024) && !mayProgressNotices(124,384*1024+1),"lifecycle headroom bypass");
+        NoticeBudget callbackBudget;
+        for(unsigned i=0;i<256;++i)require(callbackBudget.reserve(2048),"callback cap admitted prefix missing");
+        require(!callbackBudget.reserve(1),"callback cap bypass");
+        callbackBudget.release(1,2048);require(callbackBudget.reserve(2048),"single-message callback credit not reusable");
+        callbackBudget.release(256,512*1024);require(callbackBudget.reserve(512*1024),"callback ownership reservation leaked");
+        require(!callbackBudget.reserve(1),"callback byte cap bypass");callbackBudget.release(1,512*1024);
         GroupEngine group(std::string(32,'a'),[&](const char* op,Json body){require(std::this_thread::get_id()==owner,"wire emit left owner thread");notices.emplace_back(op,std::move(body));});
         group.prepare(input());std::cerr<<"initial slots emitted\n";require(notices.size()==4,"initial preparation must reserve exactly four slots");
         unsigned attempts=0,stops=0;const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(2);
@@ -47,6 +55,16 @@ int main() {
         }
         require(attempts==16 && stops==1,"full fixed prefix must settle with one global close");
         group.acknowledged("attachAttemptStarted",Json::object(),"test:0");require(group.closed(),"late ACK revived closed engine");
+        std::deque<std::pair<std::string,Json>> cancelledNotices;
+        GroupEngine cancelled(std::string(32,'b'),[&](const char* op,Json body){cancelledNotices.emplace_back(op,std::move(body));});
+        cancelled.prepare(input(4));require(cancelledNotices.size()==4,"cancel test slots changed");cancelled.stop();
+        for(unsigned i=0;i<4;++i)cancelled.acknowledged("attachAttemptStarted",Json::object(),"test:"+std::to_string(i));
+        const auto cancelledDeadline=std::chrono::steady_clock::now()+std::chrono::seconds(1);
+        while(!cancelled.closed()) {
+            require(std::chrono::steady_clock::now()<cancelledDeadline,"cancelled owner cleanup did not settle");
+            cancelled.advancePreparation();cancelled.poll();std::this_thread::yield();
+        }
+        require(cancelledNotices.size()==5 && cancelledNotices.back().first=="sessionStopped","late control ACK revived native prepare/callback");
         std::cout<<"TEST_SEAM actual GroupEngine: prefix16, initial slots4, skip-before-attach, async cleanup, late ACK, owner-only emit PASS\n";
         // Production constructs the native cancellable only after LocalBackend
         // frida_init. Honour that same pinned initialization in this own-process test.

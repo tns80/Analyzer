@@ -102,4 +102,23 @@ unchanged and publicly distinguished. N7 TR-028 PASS is not N8 PASS.
 
 ## Current source milestone (2026-10-02)
 
+This milestone is superseded by the mandatory STOP entry below; its source,
+binary hashes and results remain historical.
+
 Current binding64 and normalized owned-buffer32MiB upper-charge focused cases PASS (8N8cases/1227assertions in buffer-focused.log). Current14affected groups PASS in regression-05.xml/log. Scoped current-source/binary/policy/provenance stage-audit-02/result.json PASS339inputs; completePreAttachGate NOT_RUN, targetAttach NOT_RUN. This supersedes earlier current-build references above, without assigning any whole TR PASS. Default worker identity: worker-default-05/worker-build.json. Current source still has the original cleanup notice ACK-gate; it has not been fixed or proved suitable for a complete N8 cleanup gate. Next exact action: actual bounded private-pipe/pump cleanup/control proof and corresponding bounded scheduling candidate, preserving individual ACKs/order/caps and honest unconfirmed outcomes; then current asset/audit/gate before any target attach. Remaining formal REAL_OS and full fault/budget matrix NOT_RUN.
+
+## Mandatory STOP after resumed cleanup proof (2026-10-02)
+
+Initial N8 PARTIAL622d342 pushed and clean/synced verified. Current bounded
+candidate10actual private-pipe tests PASS in pump-proof05: OLD FAIL and NEW
+complete120ACK/6native operations/close/deinit/terminal/exit within3s.
+Historical preparation root NOT_PROVED. Actual map4096/historical generation
+cap seam PASS. Earlier regression06 PASS14groups and scoped audit03 PASS344inputs
+remain scoped to their exact inputs. Native-focused07 and policy06 PASS.
+
+Latest regression07 FAIL: two unexpected RUNTIME-UNIT own-observation partial
+results, remaining13groups PASS. Underlying native diagnostic UNKNOWN because
+failed Observer JSON was not persisted. Native-focused08/host08 compile FAIL;
+the explicit local errors are in [stop-review-02.md](stop-review-02.md).
+No target attach occurred. Complete gate, smoke and whole mandatory N8 matrix
+NOT_RUN. N8 NOT COMPLETE; N9+ NOT_STARTED. Further validation/attach stopped.

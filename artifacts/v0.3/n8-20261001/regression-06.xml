@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="14"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="35"
+	timestamp="2026-10-02T12:17:10"
+	>
+	<testcase name="CORE-REGRESSION" classname="CORE-REGRESSION" time="8.84237" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:      29 |      29 passed | 0 failed | 0 skipped
+[doctest] assertions: 1393015 | 1393015 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="FILESYSTEM-INTEGRATION" classname="FILESYSTEM-INTEGRATION" time="1.96279" status="run">
+		<properties/>
+		<system-out>
+TestId                Status         ExpectedExit ActualExit
+------                ------         ------------ ----------
+TEST-FILE-006         PASS                      0          0
+TEST-FILE-007         PASS                      0          0
+TEST-FILE-008         PASS                      3          3
+TEST-FILE-005         PASS                      3          3
+TEST-FILE-009-ADS     PASS                      3          3
+TEST-FILE-009-UNC     PASS                      3          3
+TEST-FILE-009-DEVICE  PASS                      3          3
+TEST-DIR-006          PASS                      0          0
+TEST-FILE-009-REPARSE PASS                      3          3
+TEST-DIR-007          PASS                      0          0
+TEST-FILE-009-OFFLINE PASS                      3          3
+TEST-FILE-009-MAPPED  NOT_APPLICABLE            3           
+
+</system-out>
+	</testcase>
+	<testcase name="CLI-SCOPE-INTEGRATION" classname="CLI-SCOPE-INTEGRATION" time="2.35865" status="run">
+		<properties/>
+		<system-out>
+TestId                   Status ExpectedExit ActualExit
+------                   ------ ------------ ----------
+TEST-CLI-001             PASS              0          0
+TEST-CLI-002             PASS              0          0
+TEST-CLI-003             PASS              0          0
+TEST-CLI-004             PASS              3          3
+TEST-CLI-005             PASS              0          0
+TEST-CLI-006             PASS              0          0
+TEST-CLI-007-existing    PASS              6          6
+TEST-CLI-008-input       PASS              6          6
+TEST-CLI-008-signature   PASS              6          6
+TEST-CLI-011-combination PASS              6          6
+TEST-CLI-011-fatal       PASS              3          3
+TEST-CLI-010-bad         PASS              2          2
+TEST-CLI-010-help        PASS              0          0
+TEST-CLI-010-version     PASS              0          0
+TEST-SCOPE-001           PASS              0          0
+TEST-SCOPE-006           PASS              0          0
+TEST-SCOPE-004 ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TRACE-WIRE" classname="TRACE-WIRE" time="0.0168262" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  2 |  2 passed | 0 failed | 0 skipped
+[doctest] assertions: 32 | 32 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="TRACE-WIRE-PIPE" classname="TRACE-WIRE-PIPE" time="0.502144" status="run">
+		<properties/>
+		<system-out>{"cases":[{"acceptedFrames":1,"case":"malformed","error":"PROTOCOL_ERROR: invalid UTF8/JSON","exit":{"exitCode":0,"exitCodeQueryError":null,"processSignaled":true,"workerPid":25068},"status":"PASS"},{"acceptedFrames":1,"case":"utf8","error":"PROTOCOL_ERROR: invalid UTF8/JSON","exit":{"exitCode":0,"exitCodeQueryError":null,"processSignaled":true,"workerPid":1960},"status":"PASS"},{"acceptedFrames":1,"case":"duplicate-key","error":"PROTOCOL_ERROR: duplicate object key","exit":{"exitCode":0,"exitCodeQueryError":null,"processSignaled":true,"workerPid":3476},"status":"PASS"},{"acceptedFrames":1,"case":"overlong","error":"PROTOCOL_ERROR: worker frame length","exit":{"exitCode":0,"exitCodeQueryError":null,"processSignaled":true,"workerPid":8004},"status":"PASS"},{"acceptedFrames":1,"case":"nonce","error":"PROTOCOL_ERROR: invalid envelope/sequence","exit":{"exitCode":0,"exitCodeQueryError":null,"processSignaled":true,"workerPid":22068},"status":"PASS"},{"acceptedFrames":1,"case":"duplicate","error":"PROTOCOL_ERROR: i...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TRACE-INTERFACE-TYPES" classname="TRACE-INTERFACE-TYPES" time="0.015889" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="TRACE-NORMALIZED" classname="TRACE-NORMALIZED" time="0.207318" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   30 |   30 passed | 0 failed | 0 skipped
+[doctest] assertions: 2092 | 2092 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="TRACE-IDENTITY" classname="TRACE-IDENTITY" time="0.111876" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+[doctest] assertions: 58 | 58 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="TRACE-PREPARATION" classname="TRACE-PREPARATION" time="0.0313908" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases: 10 | 10 passed | 0 failed | 0 skipped
+[doctest] assertions: 52 | 52 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="TRACE-SELECTION" classname="TRACE-SELECTION" time="0.0341997" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  3 |  3 passed | 0 failed | 0 skipped
+[doctest] assertions: 30 | 30 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="RUNTIME-UNIT" classname="RUNTIME-UNIT" time="0.277606" status="run">
+		<properties/>
+		<system-out>[doctest] doctest version is "2.4.12"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  12 |  12 passed | 0 failed | 0 skipped
+[doctest] assertions: 300 | 300 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</system-out>
+	</testcase>
+	<testcase name="RUNTIME-INTEGRATION" classname="RUNTIME-INTEGRATION" time="18.9247" status="run">
+		<properties/>
+		<system-out>
+Test                                 Status Detail
+----                                 ------ ------
+RT-003-tree-exit                     PASS   expected=0 actual=0
+RT-003-x64                           PASS   
+RT-007-real-tree                     PASS   
+RT-007-creation-2280                 PASS   
+RT-007-creation-9300                 PASS   
+RT-007-parent-9300                   PASS   
+RT-007-creation-13804                PASS   
+RT-007-parent-13804                  PASS   
+RT-011-known-dll                     PASS   
+RT-019-unicode                       PASS   
+RT-004-x86-exit                      PASS   expected=0 actual=0
+RT-004-real-x86                      PASS   
+RT-012-x86-module                    PASS   
+RT-025-static-runtime                PASS   
+RT-026-comparison                    PASS   
+RT-020-path-exit                     PASS   expected=0 actual=0
+RT-020-exact-path                    PASS   
+RT-021-ambiguous-exit                PASS   expected=7 actual=7
+RT-021-no-name-guess               ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="TRACE-FIXTURE-ORACLE" classname="TRACE-FIXTURE-ORACLE" time="1.11312" status="run">
+		<properties/>
+		<system-out>
+Case              Architecture Status Source
+----              ------------ ------ ------
+N2-FIXTURE-ORACLE x64          PASS   REAL_OS owned fixture WITHOUT attach
+N2-FIXTURE-ORACLE x86          PASS   REAL_OS owned fixture WITHOUT attach
+
+</system-out>
+	</testcase>
+	<testcase name="REPORT-CONTRACTS" classname="REPORT-CONTRACTS" time="1.21156" status="run">
+		<properties/>
+		<system-out>Report contracts: 35 PASS
+</system-out>
+	</testcase>
+</testsuite>

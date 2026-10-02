@@ -80,7 +80,13 @@ public:
     BringupEngine(std::string nonce, Emit emit,std::shared_ptr<LocalBackend> backend={},std::shared_ptr<NoticeBudget> budget={})
         : nonce_(std::move(nonce)), emit_(std::move(emit)),backend_(backend?std::move(backend):std::make_shared<LocalBackend>()),
           budget_(budget?std::move(budget):std::make_shared<NoticeBudget>()) {}
-    ~BringupEngine() { cancelPreparation();task_.join();cleanupResources();if(preparationCancel_)g_object_unref(preparationCancel_); }
+    ~BringupEngine() {
+        cancelPreparation();task_.join();cleanupResources();
+        // Signal handlers are disconnected before releasing callback storage.
+        // The shared budget must not retain reservations owned by this engine.
+        {std::lock_guard lock(mutex_);budget_->release(messages_.size(),queuedBytes_);messages_.clear();queuedBytes_=0;}
+        if(preparationCancel_)g_object_unref(preparationCancel_);
+    }
     bool closed() const { return !task_.active() && state_ == State::closed; }
     bool prepared() const { return !task_.active() && state_ == State::prepared; }
     bool needsPreparation()const{return !task_.active() && authorized_ && state_==State::attemptAck;}
@@ -129,6 +135,10 @@ public:
         emit_("attachAttemptStarted", {{"processId", t.at("processId")}});
     }
     void acknowledged(const std::string& opcode, const Json& body) {
+        // A valid in-flight control ACK may arrive after cancellation/detach.
+        // It cannot authorize/post through a script owned by cleanup. Event
+        // credit remains separate so a stopping live agent can finish draining.
+        if(opcode!="eventBatch" && (stopRequested_ || taskKind_==TaskKind::cleanup || state_==State::closed))return;
         if(opcode=="eventBatch") {
             if(eventCredits_.empty())return; // Legacy fixed single-entry notice has no credit.
             const auto credit=eventCredits_.front();
@@ -182,7 +192,13 @@ public:
         if(task_.active())return;
         std::deque<Json> messages;
         bool overflow;
-        { std::lock_guard lock(mutex_); messages.swap(messages_);budget_->release(messages.size(),queuedBytes_);queuedBytes_=0;overflow = overflow_; }
+        { std::lock_guard lock(mutex_);
+          if(!messages_.empty()) {
+              auto item=std::move(messages_.front());messages_.pop_front();
+              queuedBytes_-=item.second;budget_->release(1,item.second);
+              messages.push_back(std::move(item.first));
+          }
+          overflow = overflow_; }
         if (overflow) { fail("TRACE_BUDGET_EXCEEDED", "collect", "bounded agent notice queue overflow"); return; }
         for (const auto& message : messages) {
             if (closed()) break;
@@ -270,7 +286,7 @@ public:
             } else throw std::runtime_error("PROTOCOL_ERROR");
         }
         const auto detached=detachedReason_.load();
-        if(!closed() && detached) {
+        if(!task_.active() && !closed() && detached) {
             if(detached==FRIDA_SESSION_DETACH_REASON_PROCESS_TERMINATED) {
                 // Actual backend detach closes observed windows partially; no agent
                 // notification is fabricated and no exited PID is reopened.
@@ -318,7 +334,7 @@ private:
     bool denyAttach_=false;
 #endif
     std::mutex mutex_;
-    std::deque<Json> messages_;
+    std::deque<std::pair<Json,std::size_t>> messages_;
     std::size_t queuedBytes_=0;
     // Cancellation bounds each blocking C API operation. The parent additionally
     // has a wall-clock watchdog and owns the worker Job, never the target process.
@@ -340,7 +356,7 @@ private:
             const auto bytes=strlen(text);
             if (!self.budget_->reserve(bytes)) self.overflow_ = true;
             else {
-                try{self.messages_.push_back(std::move(value));self.queuedBytes_+=bytes;}
+                try{self.messages_.emplace_back(std::move(value),bytes);self.queuedBytes_+=bytes;}
                 catch(...){self.budget_->release(1,bytes);throw;}
             }
         } catch (...) { std::lock_guard lock(self.mutex_); self.overflow_ = true; }

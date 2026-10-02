@@ -11,6 +11,12 @@ namespace analyzer::worker {
 inline bool mayPollNotices(std::size_t unacked,std::size_t queued) {
     return unacked==0 && queued==0;
 }
+// One callback message per poll. A recording message can open64 windows and
+// an observed detach can close64 in the same turn, plus error/stop facts.
+// Leave bounded headroom; enqueue still enforces the actual hard caps.
+inline bool mayProgressNotices(std::size_t pending,std::size_t bytes) {
+    return pending<=256-132 && bytes<=512*1024-128*1024;
+}
 // One owned operation at a time. Only the worker thread launches/joins/reads
 // results. Publication is release/acquire; engine lifetime outlives join.
 class OwnedPreparationTask {

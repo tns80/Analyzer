@@ -1,0 +1,94 @@
+unit main entered
+initial slots emitted
+skipped 1
+skipped 2
+skipped 3
+skipped 4
+skipped 5
+skipped 6
+skipped 7
+skipped 8
+skipped 9
+skipped 10
+skipped 11
+skipped 12
+skipped 13
+skipped 14
+skipped 15
+skipped 16
+TEST_SEAM actual GroupEngine: prefix16, initial slots4, skip-before-attach, async cleanup, late ACK, owner-only emit PASS
+N8 TEST_SEAM actual pinned GError cancellation/timeout classification PASS
+TEST_SEAM four preparation-like calls plus cleanup share context: cancellation cannot preempt; refs/callback/timers joined PASS. Actual target stall NOT_REPRODUCED
+1 159531389 cleanup disconnect_handlers start
+2 159531389 cleanup resources_released complete
+3 159531389 cleanup disconnect_handlers start
+4 159531389 cleanup resources_released complete
+5 159531389 cleanup disconnect_handlers start
+6 159531389 cleanup resources_released complete
+7 159531389 cleanup disconnect_handlers start
+8 159531389 cleanup resources_released complete
+9 159531390 cleanup disconnect_handlers start
+10 159531390 cleanup resources_released complete
+11 159531390 cleanup disconnect_handlers start
+12 159531390 cleanup resources_released complete
+13 159531390 cleanup disconnect_handlers start
+14 159531390 cleanup resources_released complete
+15 159531390 cleanup disconnect_handlers start
+16 159531390 cleanup resources_released complete
+17 159531390 cleanup disconnect_handlers start
+18 159531390 cleanup resources_released complete
+19 159531390 cleanup disconnect_handlers start
+20 159531390 cleanup resources_released complete
+21 159531390 cleanup disconnect_handlers start
+22 159531390 cleanup resources_released complete
+23 159531390 cleanup disconnect_handlers start
+24 159531390 cleanup resources_released complete
+25 159531390 cleanup disconnect_handlers start
+26 159531390 cleanup resources_released complete
+27 159531390 cleanup disconnect_handlers start
+28 159531390 cleanup resources_released complete
+29 159531390 cleanup disconnect_handlers start
+30 159531390 cleanup resources_released complete
+31 159531390 cleanup disconnect_handlers start
+32 159531390 cleanup resources_released complete
+33 159531391  bounded_call start
+34 159531412  bounded_call cancel_begin
+35 159531412  bounded_call operation_returned
+36 159531412  bounded_call cancel_done
+37 159531412  bounded_call done
+38 159531429 unit-only queued_manager_close start
+39 159531429 unit-only queued_manager_close native_call_enter
+40 159531460 unit-only queued_manager_close cancel_begin
+41 159531460 unit-only queued_manager_close cancel_done
+42 159531476 unit-only queued_manager_close native_call_return
+43 159531476 unit-only queued_manager_close operation_returned
+44 159531476 unit-only queued_manager_close done
+45 159531492 unit-prepare context_overlap start
+46 159531492 unit-prepare context_overlap start
+47 159531492 unit-prepare context_overlap start
+48 159531492 unit-prepare context_overlap start
+49 159531492 unit-cleanup context_overlap start
+50 159531522 unit-prepare context_overlap cancel_begin
+51 159531522 unit-prepare context_overlap cancel_done
+52 159531522 unit-cleanup context_overlap cancel_begin
+53 159531522 unit-cleanup context_overlap cancel_done
+54 159531522 unit-prepare context_overlap cancel_begin
+55 159531522 unit-prepare context_overlap cancel_begin
+56 159531522 unit-prepare context_overlap cancel_done
+57 159531522 unit-prepare context_overlap cancel_done
+58 159531522 unit-prepare context_overlap cancel_begin
+59 159531522 unit-prepare context_overlap cancel_done
+60 159531539 unit-prepare context_overlap operation_returned
+61 159531539 unit-prepare context_overlap operation_returned
+62 159531539 unit-prepare context_overlap operation_returned
+63 159531539 unit-prepare context_overlap done
+64 159531539 unit-prepare context_overlap operation_returned
+65 159531539 unit-prepare context_overlap done
+66 159531539 unit-prepare context_overlap done
+67 159531539 unit-cleanup context_overlap operation_returned
+68 159531539 unit-prepare context_overlap done
+69 159531539 unit-cleanup context_overlap done
+70 159531539 unit-only deinit start
+71 159531539 unit-only deinit done
+TEST_SEAM pinned own context: cancel fires while sync caller cannot return until dispatch release PASS
+TEST_SEAM shared cancellation helper PASS; native target attach NOT_RUN

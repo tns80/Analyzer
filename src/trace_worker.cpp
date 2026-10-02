@@ -76,25 +76,25 @@ bool hexNonce(std::string_view value) {
 #include "trace_worker_schedule.h"
 #include "trace_internal_progress_file.h"
 
-// Deliberately one unacknowledged frame (the protocol permits at most two).
+// At most two individually ACKed frames, as specified by the private protocol.
 // Agent callbacks enqueue; they never wait for a pipe write or a host ACK.
 // Compile-time unit instantiation only; production always uses GroupEngine.
 // The no-target workload exercises this exact pump, not copied wire logic.
 template<class Engine = analyzer::worker::GroupEngine>
 int bringup(HANDLE input, HANDLE output, const std::string& session, const std::string& nonce) {
     using Clock = std::chrono::steady_clock;
-    std::uint64_t incoming = 0, outgoing = 0, unacked = 0;
-    std::string pendingOpcode,pendingProcessId;
+    std::uint64_t incoming = 0, outgoing = 0;
+    struct Pending {std::uint64_t sequence;std::string opcode,processId;std::size_t bytes;std::optional<int> terminal;};
+    std::deque<Pending> pending;
     std::deque<std::pair<std::string, Json>> queue;
     std::size_t queueBytes=0;
     bool described = false;
     auto lastHost = Clock::now(), lastLease = Clock::now(), started = Clock::now();
     bool recording = false, stopping = false, failed = false;
     bool preparationAccepted = false;
-    std::optional<int> terminalExit;
     Engine engine(nonce, [&](const char* opcode, Json body) {
         const auto bytes=body.dump().size();
-        if (queue.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
+        if (queue.size()+pending.size() >= 256 || bytes>512*1024-queueBytes) throw std::runtime_error("TRACE_BUDGET_EXCEEDED");
         if (std::string_view(opcode) == "coverage" && body.at("activeUntil").is_null()) recording = true;
         queue.emplace_back(opcode, std::move(body));
         queueBytes+=bytes;
@@ -107,9 +107,12 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             throw std::runtime_error("TRACE_TIMEOUT");
         if (stopping && now - started > std::chrono::seconds(3))
             throw std::runtime_error("CLEANUP_UNCONFIRMED");
-        DWORD available = 0;
-        if (!PeekNamedPipe(input, nullptr, 0, nullptr, &available, nullptr)) throw std::runtime_error("IPC_ERROR");
-        if (available != 0) {
+        bool progressed=false;
+        for(unsigned readCount=0;readCount<4;++readCount) {
+            DWORD available = 0;
+            if (!PeekNamedPipe(input, nullptr, 0, nullptr, &available, nullptr)) throw std::runtime_error("IPC_ERROR");
+            if (!available)break;
+            progressed=true;
             const Json frame = readFrame(input);
             BOOL inJob = FALSE;
             if (!IsProcessInJob(GetCurrentProcess(), nullptr, &inJob) || !inJob) return 2;
@@ -120,12 +123,14 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
             const auto& body = frame.at("body");
             N7_PROGRESS("worker",opcode.c_str(),"frame_received");
             if (opcode == "ack") {
-                if (unacked == 0 || !body.at("sequence").is_number_unsigned() || body.at("sequence") != unacked ||
+                if(pending.empty())throw std::runtime_error("PROTOCOL_ERROR");
+                const auto current=pending.front();const auto& pendingOpcode=current.opcode;
+                if (!body.at("sequence").is_number_unsigned() || body.at("sequence") != current.sequence ||
                     body.size() != (pendingOpcode == "ready" ? (body.contains("skipReason")?3u:2u) : pendingOpcode=="bindingRegistered"?3u:pendingOpcode=="eventBatch"?2u:pendingOpcode=="attachAttemptStarted"&&body.contains("skipReason")?2u:1u)) throw std::runtime_error("PROTOCOL_ERROR");
                 if(pendingOpcode=="eventBatch" && (!body.at("accepted").is_array() || body.at("accepted").size()>256))throw std::runtime_error("PROTOCOL_ERROR");
-                unacked = 0;
-                engine.acknowledged(pendingOpcode, body,pendingProcessId);
-                if(terminalExit)return *terminalExit; // Terminal frame was actually ACKed.
+                pending.pop_front();queueBytes-=current.bytes;
+                engine.acknowledged(pendingOpcode, body,current.processId);
+                if(current.terminal)return *current.terminal; // Every preceding frame was ACKed in order.
             } else if (opcode == "describe") {
                 if (described || !body.empty()) throw std::runtime_error("PROTOCOL_ERROR");
                 described = true;
@@ -139,7 +144,7 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
                     if (body.size() != 1) throw std::runtime_error("PROTOCOL_ERROR");
                 } else {
                     if (body.at("phase") == "prepare") {
-                        if (unacked || !queue.empty()) throw std::runtime_error("PROTOCOL_ERROR");
+                        if (!pending.empty() || !queue.empty()) throw std::runtime_error("PROTOCOL_ERROR");
                         engine.prepare(body);
                         preparationAccepted=true;
                     }
@@ -150,25 +155,33 @@ int bringup(HANDLE input, HANDLE output, const std::string& session, const std::
                 stopping = true; started = Clock::now(); engine.stop();
             } else throw std::runtime_error("PROTOCOL_ERROR");
         }
-        // Native operations progress without blocking incoming ACK/lease traffic.
-        // Only wire notice draining remains behind the existing backpressure gate.
+        // Owned native tasks continue regardless of wire ACKs. Poll one bounded
+        // callback, without waiting for the entire outgoing transport to drain.
         engine.advancePreparation();
-        if(analyzer::worker::mayPollNotices(unacked,queue.size()))engine.poll();
+        if(analyzer::worker::mayProgressNotices(queue.size()+pending.size(),queueBytes))engine.poll();
         if (!engine.closed() && Clock::now() - lastLease >= std::chrono::milliseconds(500)) {
             engine.heartbeat(); lastLease = Clock::now();
         }
-        if (!unacked && !queue.empty()) {
+        while (pending.size()<2 && !queue.empty()) {
             auto notice = std::move(queue.front()); queue.pop_front();
-            queueBytes-=notice.second.dump().size();
-            pendingOpcode = notice.first;
-            pendingProcessId=notice.second.value("processId","");
             if (!writeFrame(output, {{"protocolVersion", 1}, {"sessionId", session}, {"nonce", nonce},
                 {"batchSequence", ++outgoing}, {"opcode", notice.first}, {"body", notice.second}}))
                 throw std::runtime_error("IPC_ERROR");
-            unacked = outgoing;
-            if (pendingOpcode == "sessionStopped")terminalExit=failed?4:notice.second.at("cleanupStatus") == "complete" ? 0 : 3;
+            std::optional<int> terminal;
+            if(notice.first=="sessionStopped")terminal=failed?4:notice.second.at("cleanupStatus")=="complete"?0:3;
+#ifdef ANALYZER_N8_RAW_PIPE_PROOF
+            // Compile-time no-target proof only: terminal raw fact follows real
+            // owned native close/deinit. No normalized sessionStopped input.
+            if(notice.first=="unitNativeClosed")terminal=0;
+#endif
+            pending.push_back({outgoing,notice.first,notice.second.value("processId",""),notice.second.dump().size(),terminal});
+            progressed=true;
         }
-        Sleep(5);
+#ifdef ANALYZER_N8_RAW_PIPE_PROOF
+        if constexpr(requires{engine.pumpProgress(pending.size(),queue.size(),queueBytes);})
+            engine.pumpProgress(pending.size(),queue.size(),queueBytes);
+#endif
+        if(!progressed)Sleep(5);
       } catch(const std::exception& error) {
         const std::string cause=dynamic_cast<const Json::exception*>(&error)?"PROTOCOL_ERROR: invalid command/notice fields":error.what();
         if(!preparationAccepted || failed || recording || stopping)throw std::runtime_error(cause);

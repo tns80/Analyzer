@@ -40,7 +40,7 @@ const bindingStates = new Map();
 const bindingGenerations = new Map();
 // Fixed raw transport queue. Hook callbacks never wait for transport/host ACK.
 // Credits are returned only after the corresponding host eventBatch is admitted
-// or counted as loss. This does not change the private pipe's one-frame ACK.
+// or counted as loss. Every private pipe frame still has its own ordered ACK.
 const eventQueue = [];
 const eventFlights = [];
 // Deferred lifecycle facts remain in the existing <=64 binding states. There
