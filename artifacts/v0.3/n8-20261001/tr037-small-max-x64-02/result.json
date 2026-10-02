@@ -1,0 +1,1115 @@
+{
+  "kind": "N8_FIXED_CONTROL_REAL_OS",
+  "status": "PASS",
+  "case": "small-max-events",
+  "architecture": "x64",
+  "gateSHA256": "24b0e0005f94df8591616d932f4bd9c84502c5521bfb07967d86dd2bc0f0cd3f",
+  "controllerSHA256": "35d47d1e1a54cfe329c0abf7463540f722d0a68b1a256f10e65358b9bbcb2b3f",
+  "oracleSHA256": "5a5e58288dca5223e9c7e29df6e70e1e26db8c7cf8b3055a9bbcae1f74a5ccd0",
+  "fixtureSHA256": "9a6f77dbcb158d4778e98f7e4f96ba1e0aa1d2405339f9670fc19129e6f45d14",
+  "workerSHA256": "016b33f1e65f4e7a06586cc3f0d6e171f850e32096b78307d20468e544fa6602",
+  "primary": {
+    "status": "PASS"
+  },
+  "requestedMaxEvents": 4,
+  "ready": {
+    "apiSetAlreadyLoadedMapping": "C:\\Windows\\System32\\KERNELBASE.dll",
+    "creationTimeTicks": "134354090589922185",
+    "kind": "ready",
+    "pid": 11908,
+    "pointerWidth": 8,
+    "time32Width": 4,
+    "time64Width": 8,
+    "ucrtInitiallyLoaded": false,
+    "win32Exports": [
+      {
+        "address": "0x00007ffa3c881750",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "GetTimeZoneInformation"
+      },
+      {
+        "address": "0x00007ffa3c8837f0",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "GetDynamicTimeZoneInformation"
+      },
+      {
+        "address": "0x00007ffa3c89b440",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "GetTimeZoneInformationForYear"
+      },
+      {
+        "address": "0x00007ffa3c876fe0",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "GetLocalTime"
+      },
+      {
+        "address": "0x00007ffa3c87ed40",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "SystemTimeToTzSpecificLocalTime"
+      },
+      {
+        "address": "0x00007ffa3b3fcea0",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+        "symbol": "SystemTimeToTzSpecificLocalTimeEx"
+      },
+      {
+        "address": "0x00007ffa3c882bf0",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "TzSpecificLocalTimeToSystemTime"
+      },
+      {
+        "address": "0x00007ffa3b4eb100",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+        "symbol": "TzSpecificLocalTimeToSystemTimeEx"
+      },
+      {
+        "address": "0x00007ffa3c897120",
+        "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+        "symbol": "FileTimeToLocalFileTime"
+      }
+    ]
+  },
+  "heartbeatBefore": {
+    "kind": "heartbeat"
+  },
+  "controllerCommands": [
+    {
+      "command": "prepare",
+      "requestedAtNs": 180370833325300,
+      "sent": true,
+      "sentAtNs": 180370833348500
+    },
+    {
+      "command": "record",
+      "requestedAtNs": 180372083941300,
+      "sent": true,
+      "sentAtNs": 180372083983200
+    }
+  ],
+  "workload": {
+    "commands": [
+      {
+        "command": "call GetLocalTime 7 4 null",
+        "ordinal": 1,
+        "startedAtNs": 180372331433300,
+        "calls": [
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009000",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009000",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009000",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009900",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009900",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009900",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a00050002001200040015009900",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500a100",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500a100",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500a100",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500a200",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500ab00",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500ab00",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500ab00",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500b300",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500b300",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500b400",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500bb00",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500bb00",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500bb00",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500bb00",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500bb00",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500bb00",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500c600",
+            "return": null,
+            "tid": 23564,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500d000",
+            "return": null,
+            "tid": 18344,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500d000",
+            "return": null,
+            "tid": 21640,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500d000",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          },
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500f400",
+            "return": null,
+            "tid": 11920,
+            "timezoneArgument": "null"
+          }
+        ],
+        "completion": {
+          "actualCalls": 28,
+          "api": "GetLocalTime",
+          "context": "null",
+          "kind": "complete",
+          "perThread": 7,
+          "threads": 4
+        },
+        "completedAtNs": 180372477966900,
+        "actualCalls": 28,
+        "actualThreads": 4
+      }
+    ],
+    "actualCalls": 28,
+    "countSource": "independent fixture successful call rows and completions",
+    "elapsedNs": 146533600,
+    "ordered": true
+  },
+  "independentCalls": 28,
+  "controllerExitCode": 0,
+  "snapshotPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\tr037-small-max-x64-02\\session\\result.json",
+  "retainedEvents": 4,
+  "retainedGetLocalTime": 3,
+  "losses": [
+    {
+      "droppedKnown": 1,
+      "internalSuppressed": 0,
+      "lossUnknown": true,
+      "processId": "p:11908:134354090589922185"
+    },
+    {
+      "droppedKnown": 0,
+      "internalSuppressed": 0,
+      "lossUnknown": false,
+      "processId": "p:11908:134354090589922185"
+    }
+  ],
+  "acceptedPrefixAndNoNewFactsAfterCap": "PASS",
+  "traceStatus": "partial",
+  "cleanup": {
+    "cleanupStatus": "complete",
+    "reasonCode": "TRACE_CANCELLED"
+  },
+  "heartbeatAfter": {
+    "kind": "heartbeat"
+  },
+  "afterDetachWorkload": {
+    "commands": [
+      {
+        "command": "call GetLocalTime 1 1 null",
+        "ordinal": 1,
+        "startedAtNs": 180372936833500,
+        "calls": [
+          {
+            "api": "GetLocalTime",
+            "clockBoundsValid": true,
+            "errno": 4660,
+            "kind": "call",
+            "lastError": 1511142486,
+            "output": "ea070a0005000200120004001500c802",
+            "return": null,
+            "tid": 21948,
+            "timezoneArgument": "null"
+          }
+        ],
+        "completion": {
+          "actualCalls": 1,
+          "api": "GetLocalTime",
+          "context": "null",
+          "kind": "complete",
+          "perThread": 1,
+          "threads": 1
+        },
+        "completedAtNs": 180372940188800,
+        "actualCalls": 1,
+        "actualThreads": 1
+      }
+    ],
+    "actualCalls": 1,
+    "countSource": "independent fixture successful call rows and completions",
+    "elapsedNs": 3355300,
+    "ordered": true
+  },
+  "controllerTeardown": {
+    "status": "PASS"
+  },
+  "fixtureTeardown": {
+    "status": "PASS"
+  },
+  "controllerOSExit": {
+    "pid": 23876,
+    "handleProvenance": "original Popen handle; never PID reopened",
+    "waitResult": 0,
+    "waitError": null,
+    "exitQuerySucceeded": true,
+    "exitCode": 0,
+    "exitQueryError": null,
+    "creationTimeTicks": "134354090590182750",
+    "creationQueryError": null,
+    "state": "EXIT_ZERO"
+  },
+  "readers": {
+    "readers": {
+      "stdout": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 9,
+        "eofAtNs": 180372925378300,
+        "readerEndedAtNs": 180372925381300,
+        "joinObservedAtNs": 180372940318000,
+        "logClosedAtNs": 180372940419300
+      },
+      "stderr": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 0,
+        "eofAtNs": 180372925325200,
+        "readerEndedAtNs": 180372925332700,
+        "joinObservedAtNs": 180372940440300,
+        "logClosedAtNs": 180372940562000
+      }
+    },
+    "status": "PASS"
+  },
+  "targetExitCode": 0,
+  "heldExit": {
+    "pid": 11908,
+    "binary": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-04-assets\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+    "qAttempts": [
+      {
+        "requestedAt": 1790935461.7167916,
+        "sent": true,
+        "error": null
+      }
+    ],
+    "handleProvenance": "original Popen handle, never PID-reopened",
+    "finalOwnedTargetState": "EXIT_ZERO",
+    "creationQuery": {
+      "succeeded": true,
+      "nativeError": null
+    },
+    "creationTimeTicks": "134354090589922185",
+    "pathQuery": {
+      "succeeded": true,
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-04-assets\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+      "nativeError": null
+    },
+    "observationStartedMonotonic": 180372.9433247,
+    "observations": [
+      {
+        "waitResult": 0,
+        "waitError": null,
+        "exitQuerySucceeded": true,
+        "exitCode": 0,
+        "exitQueryError": null,
+        "elapsedSeconds": 3.3999967854470015e-06
+      }
+    ],
+    "observationWindowSeconds": 12,
+    "naturalExitMarker": {
+      "exitCode": 0,
+      "kind": "natural_exit"
+    },
+    "markerPresent": true,
+    "fixtureExitLogReply": {
+      "exitCode": 0,
+      "kind": "natural_exit"
+    },
+    "firstFinalState": "EXIT_ZERO",
+    "timedOut": false,
+    "readers": {
+      "readers": {
+        "stdout": {
+          "eof": true,
+          "joined": true,
+          "logClosed": true,
+          "exceptions": [],
+          "lines": 35,
+          "eofAtNs": 180372943103100,
+          "readerEndedAtNs": 180372943104900,
+          "joinObservedAtNs": 180372953795100,
+          "logClosedAtNs": 180372953874600
+        },
+        "stderr": {
+          "eof": true,
+          "joined": true,
+          "logClosed": true,
+          "exceptions": [],
+          "lines": 0,
+          "eofAtNs": 180372943136900,
+          "readerEndedAtNs": 180372943138900,
+          "joinObservedAtNs": 180372953886700,
+          "logClosedAtNs": 180372953929600
+        }
+      },
+      "status": "PASS"
+    },
+    "stdinClose": {
+      "succeeded": true
+    }
+  },
+  "fixtureCommands": [
+    {
+      "ordinal": 1,
+      "command": "h",
+      "sent": true,
+      "requestedAtNs": 180370239270200,
+      "replies": [
+        {
+          "kind": "heartbeat"
+        }
+      ],
+      "sentAtNs": 180370239955700,
+      "replyAtNs": 180370240836100
+    },
+    {
+      "ordinal": 2,
+      "command": "call GetLocalTime 7 4 null",
+      "sent": true,
+      "requestedAtNs": 180372331438500,
+      "replies": [
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009000",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009000",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009000",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009900",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009900",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009900",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a00050002001200040015009900",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500a100",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500a100",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500a100",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500a200",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500ab00",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500ab00",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500ab00",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500b300",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500b300",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500b400",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500bb00",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500bb00",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500bb00",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500bb00",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500bb00",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500bb00",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500c600",
+          "return": null,
+          "tid": 23564,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500d000",
+          "return": null,
+          "tid": 18344,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500d000",
+          "return": null,
+          "tid": 21640,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500d000",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500f400",
+          "return": null,
+          "tid": 11920,
+          "timezoneArgument": "null"
+        },
+        {
+          "actualCalls": 28,
+          "api": "GetLocalTime",
+          "context": "null",
+          "kind": "complete",
+          "perThread": 7,
+          "threads": 4
+        }
+      ],
+      "sentAtNs": 180372332295200,
+      "replyAtNs": 180372476907600
+    },
+    {
+      "ordinal": 3,
+      "command": "h",
+      "sent": true,
+      "requestedAtNs": 180372934818800,
+      "replies": [
+        {
+          "kind": "heartbeat"
+        }
+      ],
+      "sentAtNs": 180372935431000,
+      "replyAtNs": 180372936104500
+    },
+    {
+      "ordinal": 4,
+      "command": "call GetLocalTime 1 1 null",
+      "sent": true,
+      "requestedAtNs": 180372936835800,
+      "replies": [
+        {
+          "api": "GetLocalTime",
+          "clockBoundsValid": true,
+          "errno": 4660,
+          "kind": "call",
+          "lastError": 1511142486,
+          "output": "ea070a0005000200120004001500c802",
+          "return": null,
+          "tid": 21948,
+          "timezoneArgument": "null"
+        },
+        {
+          "actualCalls": 1,
+          "api": "GetLocalTime",
+          "context": "null",
+          "kind": "complete",
+          "perThread": 1,
+          "threads": 1
+        }
+      ],
+      "sentAtNs": 180372937909000,
+      "replyAtNs": 180372939227200
+    },
+    {
+      "ordinal": 5,
+      "command": "q",
+      "sent": true,
+      "requestedAtNs": 180372941106500,
+      "replies": [
+        {
+          "exitCode": 0,
+          "kind": "natural_exit"
+        },
+        {
+          "kind": "EOF"
+        }
+      ],
+      "sentAtNs": 180372941822800,
+      "replyAtNs": 180372955893100
+    }
+  ],
+  "fixtureUnpromptedReplies": [
+    {
+      "apiSetAlreadyLoadedMapping": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "creationTimeTicks": "134354090589922185",
+      "kind": "ready",
+      "pid": 11908,
+      "pointerWidth": 8,
+      "time32Width": 4,
+      "time64Width": 8,
+      "ucrtInitiallyLoaded": false,
+      "win32Exports": [
+        {
+          "address": "0x00007ffa3c881750",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetTimeZoneInformation"
+        },
+        {
+          "address": "0x00007ffa3c8837f0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetDynamicTimeZoneInformation"
+        },
+        {
+          "address": "0x00007ffa3c89b440",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetTimeZoneInformationForYear"
+        },
+        {
+          "address": "0x00007ffa3c876fe0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetLocalTime"
+        },
+        {
+          "address": "0x00007ffa3c87ed40",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "SystemTimeToTzSpecificLocalTime"
+        },
+        {
+          "address": "0x00007ffa3b3fcea0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "symbol": "SystemTimeToTzSpecificLocalTimeEx"
+        },
+        {
+          "address": "0x00007ffa3c882bf0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "TzSpecificLocalTimeToSystemTime"
+        },
+        {
+          "address": "0x00007ffa3b4eb100",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "symbol": "TzSpecificLocalTimeToSystemTimeEx"
+        },
+        {
+          "address": "0x00007ffa3c897120",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "FileTimeToLocalFileTime"
+        }
+      ]
+    }
+  ],
+  "fixtureReaders": {
+    "readers": {
+      "stdout": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 35,
+        "eofAtNs": 180372943103100,
+        "readerEndedAtNs": 180372943104900,
+        "joinObservedAtNs": 180372953795100,
+        "logClosedAtNs": 180372953874600
+      },
+      "stderr": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 0,
+        "eofAtNs": 180372943136900,
+        "readerEndedAtNs": 180372943138900,
+        "joinObservedAtNs": 180372953886700,
+        "logClosedAtNs": 180372953929600
+      }
+    },
+    "status": "PASS"
+  },
+  "finalOwnedTargetState": "EXIT_ZERO"
+}

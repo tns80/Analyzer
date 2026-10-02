@@ -157,6 +157,8 @@ parser.add_argument('--stage-run', default='stage-audit-05')
 parser.add_argument('--run', default='complete-gate-02')
 parser.add_argument('--self-check', action='store_true')
 parser.add_argument('--controller-manifest', type=Path)
+parser.add_argument('--controller-oracle-proof', type=Path)
+parser.add_argument('--exit-oracle-proof', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 out = args.evidence.resolve()
@@ -285,7 +287,37 @@ try:
         assert all(b'N8_TEST_ONLY_FIXED_CONTROLLER' not in binary.read_bytes() for binary in binaries)
         binaries.append(controller_binary)
         gate['testOnlyController'] = controller['binary']
+        assert args.controller_oracle_proof, 'fixed controller requires current unattached oracle proof'
+        proof = read(args.controller_oracle_proof)
+        expected_cases = {'supported-7x4-x64', 'supported-7x4-x86', 'repeated-supported-x64', 'repeated-supported-x86',
+                          'unsupported-1000-exit4-x64', 'unsupported-1000-exit4-x86', 'primary-fixture-error-reader-overlap',
+                          'old-reader-close-before-EOF', 'reader-exception-persists-with-EOF-and-join', 'unchanged-maxEvents4-fixed-controller'}
+        assert proof['kind'] == 'TEST_ONLY_UNATTACHED_CONTROLLER_ORACLE_PROOF' and proof['status'] == 'PASS'
+        assert proof['targetAttach'] == 'NOT_RUN' and not proof['fixtureABIChanged']
+        assert len(proof['cases']) == len(expected_cases) and {case['name'] for case in proof['cases']} == expected_cases
+        assert all(case['status'] == 'PASS' for case in proof['cases'])
+        for item in proof['inputs']: add(item['path'], item['sha256'])
+        for path in args.controller_oracle_proof.parent.rglob('*'):
+            if path.is_file(): add(path)
+        gate['testOnlyControllerOracleProof'] = {'path': str(args.controller_oracle_proof.resolve()), 'sha256': sha(args.controller_oracle_proof)}
     # Reuse unchanged dual-architecture fixture binary provenance, never unknown artifacts.
+    tree_gate_path = root / 'artifacts/v0.3/n7-exit-evidence-20261001/pre-attach-gate.json'
+    tree_gate = read(tree_gate_path); assert tree_gate['status'] == 'PASS'; add(tree_gate_path)
+    assert args.exit_oracle_proof, 'fixed exit driver requires current unattached oracle proof'
+    exit_proof = read(args.exit_oracle_proof)
+    assert exit_proof['kind'] == 'N8_EXIT_ORACLE_UNATTACHED_FOCUSED' and exit_proof['status'] == 'PASS'
+    assert exit_proof['targetAttach'] == 'NOT_RUN' and len(exit_proof['cases']) == 3
+    assert all(case['status'] == 'PASS' for case in exit_proof['cases'])
+    for item in exit_proof['inputs']: add(item['path'], item['sha256'])
+    for path in args.exit_oracle_proof.parent.rglob('*'):
+        if path.is_file(): add(path)
+    gate['testOnlyNaturalExitOracleProof'] = {'path': str(args.exit_oracle_proof.resolve()), 'sha256': sha(args.exit_oracle_proof)}
+    tree_locked = {str(Path(item['path']).resolve()): item['sha256'] for item in tree_gate['inputs']}
+    add(root / 'tests/trace_tree_fixture.cpp', tree_locked[str((root / 'tests/trace_tree_fixture.cpp').resolve())])
+    for arch in ['x64', 'x86']:
+        for name in ['trace_tree_fixture.exe', 'trace_tree_child.exe']:
+            source = root / ('build/v0.3-n7-multiprocess-20260930/tree-' + arch + '/Release') / name
+            copy_locked(source, layout / ('tree-' + arch) / 'Release' / name, tree_locked[str(source)]); binaries.append(source)
     previous_path = root / 'artifacts/v0.3/n5-amend-ab-final-20260930/pre-attach-gate.json'
     previous = read(previous_path); assert previous['status'] == 'PASS'; add(previous_path)
     locked = {str(Path(item['path']).resolve()): item['sha256'] for item in previous['inputs']}
@@ -332,6 +364,9 @@ try:
         finally:
             assert fixture.finish() == 0
         add(fixture.oracle); add(fixture.exit_path)
+        add(fixture.command_path)
+        for path in fixture.capture.directory.glob('*'):
+            if path.is_file(): add(path)
         assert fixture.exit_record['creationTimeTicks'] == ready['creationTimeTicks'] and fixture.exit_record['pid'] == ready['pid']
     for path in (out / 'current-closure-01').glob('*.json'): add(path)
     add(out / 'current-closure-01/source-review.md')

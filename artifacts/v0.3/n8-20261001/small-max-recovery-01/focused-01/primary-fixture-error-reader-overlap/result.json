@@ -1,0 +1,237 @@
+{
+  "status": "FAIL",
+  "primary": {
+    "status": "FAIL",
+    "error": {
+      "type": "RuntimeError",
+      "message": "{'kind': 'error', 'message': 'bad oracle command'}",
+      "win32Error": null
+    }
+  },
+  "controllerTeardown": {
+    "status": "PASS"
+  },
+  "fixtureTeardown": {
+    "status": "FAIL",
+    "error": {
+      "type": "RuntimeError",
+      "message": "N8 owned fixture OS exit not confirmed: EXIT_NONZERO",
+      "win32Error": null
+    }
+  },
+  "controllerOSExit": {
+    "pid": 18312,
+    "handleProvenance": "original Popen handle; never PID reopened",
+    "waitResult": 0,
+    "waitError": null,
+    "exitQuerySucceeded": true,
+    "exitCode": 0,
+    "exitQueryError": null,
+    "creationTimeTicks": "134354088385373340",
+    "creationQueryError": null,
+    "state": "EXIT_ZERO"
+  },
+  "readers": {
+    "readers": {
+      "stdout": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 1,
+        "eofAtNs": 180149897108500,
+        "readerEndedAtNs": 180149897116200,
+        "joinObservedAtNs": 180149898319500,
+        "logClosedAtNs": 180149898479700
+      },
+      "stderr": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 1,
+        "eofAtNs": 180149897170100,
+        "readerEndedAtNs": 180149897172300,
+        "joinObservedAtNs": 180149898488200,
+        "logClosedAtNs": 180149898601000
+      }
+    },
+    "status": "PASS"
+  },
+  "heldExit": {
+    "pid": 4156,
+    "binary": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-03-assets\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+    "qAttempts": [],
+    "handleProvenance": "original Popen handle, never PID-reopened",
+    "finalOwnedTargetState": "EXIT_NONZERO",
+    "creationQuery": {
+      "succeeded": true,
+      "nativeError": null
+    },
+    "creationTimeTicks": "134354088385212029",
+    "pathQuery": {
+      "succeeded": true,
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n8-20261001\\complete-gate-03-assets\\timezone-x64\\Release\\trace_timezone_fixture.exe",
+      "nativeError": null
+    },
+    "observationStartedMonotonic": 180149.8994877,
+    "observations": [
+      {
+        "waitResult": 0,
+        "waitError": null,
+        "exitQuerySucceeded": true,
+        "exitCode": 4,
+        "exitQueryError": null,
+        "elapsedSeconds": 4.0000013541430235e-06
+      }
+    ],
+    "observationWindowSeconds": 12,
+    "naturalExitMarker": null,
+    "markerPresent": false,
+    "fixtureExitLogReply": null,
+    "firstFinalState": "EXIT_NONZERO",
+    "timedOut": false,
+    "readers": {
+      "readers": {
+        "stdout": {
+          "eof": true,
+          "joined": true,
+          "logClosed": true,
+          "exceptions": [],
+          "lines": 2,
+          "eofAtNs": 180149773034100,
+          "readerEndedAtNs": 180149773036300,
+          "joinObservedAtNs": 180149901509600,
+          "logClosedAtNs": 180149901803100
+        },
+        "stderr": {
+          "eof": true,
+          "joined": true,
+          "logClosed": true,
+          "exceptions": [],
+          "lines": 0,
+          "eofAtNs": 180149772991100,
+          "readerEndedAtNs": 180149772996400,
+          "joinObservedAtNs": 180149901816300,
+          "logClosedAtNs": 180149901880000
+        }
+      },
+      "status": "PASS"
+    }
+  },
+  "fixtureCommands": [
+    {
+      "ordinal": 1,
+      "command": "call GetLocalTime 1000 1 null",
+      "sent": true,
+      "requestedAtNs": 180149769511600,
+      "replies": [
+        {
+          "kind": "error",
+          "message": "bad oracle command"
+        },
+        {
+          "kind": "EOF"
+        }
+      ],
+      "sentAtNs": 180149770252100,
+      "replyAtNs": 180149770891700
+    }
+  ],
+  "fixtureUnpromptedReplies": [
+    {
+      "apiSetAlreadyLoadedMapping": "C:\\Windows\\System32\\KERNELBASE.dll",
+      "creationTimeTicks": "134354088385212029",
+      "kind": "ready",
+      "pid": 4156,
+      "pointerWidth": 8,
+      "time32Width": 4,
+      "time64Width": 8,
+      "ucrtInitiallyLoaded": false,
+      "win32Exports": [
+        {
+          "address": "0x00007ffa3c881750",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetTimeZoneInformation"
+        },
+        {
+          "address": "0x00007ffa3c8837f0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetDynamicTimeZoneInformation"
+        },
+        {
+          "address": "0x00007ffa3c89b440",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetTimeZoneInformationForYear"
+        },
+        {
+          "address": "0x00007ffa3c876fe0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "GetLocalTime"
+        },
+        {
+          "address": "0x00007ffa3c87ed40",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "SystemTimeToTzSpecificLocalTime"
+        },
+        {
+          "address": "0x00007ffa3b3fcea0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "symbol": "SystemTimeToTzSpecificLocalTimeEx"
+        },
+        {
+          "address": "0x00007ffa3c882bf0",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "TzSpecificLocalTimeToSystemTime"
+        },
+        {
+          "address": "0x00007ffa3b4eb100",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNELBASE.dll",
+          "symbol": "TzSpecificLocalTimeToSystemTimeEx"
+        },
+        {
+          "address": "0x00007ffa3c897120",
+          "exportModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "implementationModulePath": "C:\\Windows\\System32\\KERNEL32.DLL",
+          "symbol": "FileTimeToLocalFileTime"
+        }
+      ]
+    }
+  ],
+  "fixtureReaders": {
+    "readers": {
+      "stdout": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 2,
+        "eofAtNs": 180149773034100,
+        "readerEndedAtNs": 180149773036300,
+        "joinObservedAtNs": 180149901509600,
+        "logClosedAtNs": 180149901803100
+      },
+      "stderr": {
+        "eof": true,
+        "joined": true,
+        "logClosed": true,
+        "exceptions": [],
+        "lines": 0,
+        "eofAtNs": 180149772991100,
+        "readerEndedAtNs": 180149772996400,
+        "joinObservedAtNs": 180149901816300,
+        "logClosedAtNs": 180149901880000
+      }
+    },
+    "status": "PASS"
+  },
+  "finalOwnedTargetState": "EXIT_NONZERO"
+}
