@@ -1,3 +1,7 @@
+# Current N8 COMPLETE —2026-10-02
+
+Seven explicit user decisions plus four sealed PASS yield11/11; final closure consistency PASS. See [N8_HANDOFF.md](N8_HANDOFF.md) and [final map](artifacts/v0.3/n8-20261001/whole-tr-acceptance-01/final-closure-map.md). Product/assets/gate09 hashes unchanged, no source/build/attach replay. N7 sealed; N9 NOT_STARTED until Git closure. The PARTIAL handoff below is preserved historical checkpoint7697651, not current status.
+
 # N8 PARTIAL recovery handoff — 2026-10-02
 
 Branch v0.3-s1.2; recovery base145fee8. The checkpoint containing this file

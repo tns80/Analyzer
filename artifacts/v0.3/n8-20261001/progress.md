@@ -1,3 +1,7 @@
+# Current N8 COMPLETE —2026-10-02
+
+Explicit whole-TR decisions11/11 PASS, final closure consistency PASS, no mandatory gap. Current product/default/probe/host/controller/fixtures and gate09/672 unchanged; no new source/test/tool/build/attach. N7 and031/037 sealed; N9 NOT_STARTED until checkpoint/push/clean-sync. See whole-tr-acceptance-01/final-closure-map.json, consistency-result.json, completion.json and recovery-state.json. Original missing scenes preserved with individual resolutions; mixed levels retained and all historical FAIL/UNKNOWN/legacy-UCRT records remain.
+
 # Current N8 closure PARTIAL —2026-10-02
 
 Recovery base145fee8. Final5/2665 and affected30/2092 PASS; closure audit03/687, stage audit12/373, fresh COMPLETE gate09/672 PASS. No new target attach or product/native/default/probe/controller/fixture changes. Whole states remain4PASS/7PARTIAL; N8 NOT_COMPLETE, N9+ NOT_STARTED. Automatic review rejected un-applied uniform completion patch; evidence-only current-closure-map-02 preserves prior whole states and gaps. Next exact action: explicit clause review on TR029/030/033/035/036/037/047 against actual producer/focused evidence. See closure-recovery-02/recovery-state.json and recovery-review.md. Approval stream failures are NOT_EXECUTED/INFRA, not project FAIL; history unchanged.
