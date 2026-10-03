@@ -38,11 +38,12 @@ Result trace(const TraceOptions& options,std::function<bool()> cancelled,std::fu
         else context.failures.push_back(finishTracePreflightFailure(prior,e));return finalizeTraceReport(std::move(prior),context);}
     context.frozen=&frozen;for(const auto& cycle:prior.report.at("runtimeObservation").at("cycles"))if(cycle.at("index")==frozen.observerCycle)context.selectionIncomplete=cycle.at("status")!="complete";
     std::unique_ptr<TraceGroupHost> group;
-    try{group=std::make_unique<TraceGroupHost>(frozen,options.scope,fixedWorker(),privateEvidence(),options.limits,std::move(cancelled),std::move(ready));
+    try{group=std::make_unique<TraceGroupHost>(frozen,options.scope,fixedWorker(),privateEvidence(),options.limits,std::move(cancelled),std::move(ready),&prior.report);
         group->prepare();group->record();group->run();group->result();}
     catch(const std::exception& e){context.failures.push_back(driver(e));if(group)group->failureResult(e.what());}
     if(group){context.model=&group->model();context.request=&group->request();context.backend=&group->descriptor();context.frozen=&group->frozen();context.cleanup=group->cleanupResult();
         context.startedAt=group->startedAt();context.completedAt=group->completedAt();context.recordingStartedAt=group->recordingStartedAt();context.recordingEndedAt=group->recordingEndedAt();}
-    auto result=finalizeTraceReport(std::move(prior),context);result.report["analysis"]["durationMs"]=std::chrono::duration_cast<std::chrono::milliseconds>(workerclient::Clock::now()-begin).count();return result;
+    auto result=finalizeTraceReport(std::move(prior),context);result.report["analysis"]["durationMs"]=std::chrono::duration_cast<std::chrono::milliseconds>(workerclient::Clock::now()-begin).count();
+    if(group)group->reconcilePublicReport(result.report);return result;
 }
 }

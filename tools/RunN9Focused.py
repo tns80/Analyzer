@@ -14,6 +14,7 @@ out = root / "artifacts/v0.3/n9-20261003" / run_id
 out.mkdir(parents=True, exist_ok=False)
 manifest_path = root / "artifacts/v0.3/n9-20261003" / build_id / "result.json"
 manifest = json.loads(manifest_path.read_text())
+build = Path(manifest['buildDirectory'])
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()

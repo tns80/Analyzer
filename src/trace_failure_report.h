@@ -4,18 +4,21 @@
 #include "core.h"
 #include "trace_model.h"
 namespace analyzer::trace {
-inline void applyTraceFailureStatus(Result& prior,SessionStatus traceStatus) {
-    if(traceStatus!=SessionStatus::failed && traceStatus!=SessionStatus::partial)return;
+inline std::string traceFailureAnalysisStatus(const Json& prior) {
     bool hasFacts=false;
     // The caller supplies an already generated/validated core Observer report,
     // never untrusted input JSON or a fabricated backend identity.
-    for(const auto& e:prior.report.at("evidence")) {
+    for(const auto& e:prior.at("evidence")) {
         if(e.value("source","")=="static" ||
            (e.value("source","")=="runtime" && e.value("kind","")=="process_presence")) {
             hasFacts=true;break;
         }
     }
-    prior.report.at("analysis")["status"]=hasFacts?"partial":"failed";
+    return hasFacts?"partial":"failed";
+}
+inline void applyTraceFailureStatus(Result& prior,SessionStatus traceStatus) {
+    if(traceStatus!=SessionStatus::failed && traceStatus!=SessionStatus::partial)return;
+    prior.report.at("analysis")["status"]=traceFailureAnalysisStatus(prior.report);
 }
 inline void applyFinalTraceStatus(Result& prior,const SessionModel& session) {
     if(session.lifecycle()!=Lifecycle::closed)

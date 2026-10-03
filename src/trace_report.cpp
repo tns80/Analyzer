@@ -130,17 +130,25 @@ Json reportprojection::scopes(const Json& prior,const Json& trace){Json out=Json
     for(const auto& code:prior.at("limitations")){const auto text=code.get<std::string>();const auto level=text=="REPORT_CONTAINS_LOCAL_PATHS"?"report":text.starts_with("SNAPSHOT") || text.starts_with("MODULE_") || text.starts_with("TREE_") || text.starts_with("SHORT_LIVED") || text.starts_with("PATH_NOT_MEMORY")?"runtime":"static";out.push_back({{"code",text},{"scope",level}});}
     for(const auto& code:trace.at("limitations"))out.push_back({{"code",code},{"scope","trace"}});return out;
 }
-Json reportprojection::additions(const Json& report){
-    Json te=Json::array(),diags=Json::array();for(const auto& e:report.at("evidence"))if(e.at("source")=="trace")te.push_back(e);
-    for(const auto& d:report.at("diagnostics"))if(d.at("stage")=="trace")diags.push_back(d);
-    // Canonical sizing subdocument uses actual public field names/values only.
-    // Its array wrappers and analysis scaffolding also upper-bound insertion
-    // commas in pre-existing arrays/objects (small, documented structural slack).
-    return {{"trace",report.at("trace")},{"traceFindings",report.at("traceFindings")},{"limitationScopes",report.at("limitationScopes")},
-        {"evidence",te},{"diagnostics",diags},{"limitations",report.at("trace").at("limitations")},
-        {"analysis",{{"mode",report.at("analysis").at("mode")},{"status",report.at("analysis").at("status")},{"durationMs",report.at("analysis").at("durationMs")},{"stageStatus",{{"trace",report.at("trace").at("status")},{"runtimeObservation",report.at("runtimeObservation").at("status")}}}}}};
+std::uint64_t reportprojection::traceEvidenceArrayBytes(const Json& report){
+    std::uint64_t n=2,count=0;for(const auto& e:report.at("evidence"))if(e.at("source")=="trace"){n+=encodedBytes(e)+(count++?1:0);}return n;
 }
-std::uint64_t reportprojection::appendedBytes(const Json& report){return encodedBytes(additions(report));}
+std::uint64_t reportprojection::additionsBytes(const Json& trace,const Json& findings,const Json& scoped,
+    std::uint64_t evidenceBytes,std::uint64_t diagnosticBytes,const Json& analysis){
+    // One canonical field set for preview/final reconciliation. Each value
+    // uses the actual JSON serializer; no large duplicate sizing document.
+    const std::pair<const char*,std::uint64_t> fields[]={
+        {"trace",encodedBytes(trace)},{"traceFindings",encodedBytes(findings)},{"limitationScopes",encodedBytes(scoped)},
+        {"evidence",evidenceBytes},{"diagnostics",diagnosticBytes},{"limitations",encodedBytes(trace.at("limitations"))},{"analysis",encodedBytes(analysis)}};
+    std::uint64_t n=2+std::size(fields)-1;for(const auto& [key,value]:fields)n+=encodedBytes(Json(key))+1+value;return n;
+}
+std::uint64_t reportprojection::appendedBytes(const Json& report){
+    std::uint64_t diagnostics=2,count=0;for(const auto& d:report.at("diagnostics"))if(d.at("stage")=="trace")diagnostics+=encodedBytes(d)+(count++?1:0);
+    const auto& trace=report.at("trace");
+    const Json analysis={{"mode",report.at("analysis").at("mode")},{"status",report.at("analysis").at("status")},{"durationMs",report.at("analysis").at("durationMs")},
+        {"stageStatus",{{"trace",trace.at("status")},{"runtimeObservation",report.at("runtimeObservation").at("status")}}}};
+    return additionsBytes(trace,report.at("traceFindings"),report.at("limitationScopes"),traceEvidenceArrayBytes(report),diagnostics,analysis);
+}
 Result finalizeTraceReport(Result prior,const TraceReportContext& c){const auto original=prior.report;
     auto trace=traceReportValue(c);auto& report=prior.report;
     report["schemaVersion"]=1;report["schemaRevision"]=4;report["analyzerVersion"]="0.3.0";report["capabilities"]["apiTrace"]=true;

@@ -1,4 +1,5 @@
 #include "trace_report.h"
+#include "trace_report_projection.h"
 #include "trace_raw_bytes.h"
 #include <algorithm>
 #include <map>
@@ -137,7 +138,7 @@ void validateTraceReport(const Json& report,const Json* prior,const TraceReportC
     if(prior){for(const auto* field:{"application","framework","processModel","timezoneSources","timezoneSourceEvidence","staticAnalysis","staticBaseline","runtimeObservation","recommendedAdapters"})check(report.at(field)==prior->at(field),"Prior static/Observer/score changed");
         check(report.at("evidence").size()>=prior->at("evidence").size(),"Old facts dropped");for(std::size_t i=0;i<prior->at("evidence").size();++i)check(report.at("evidence").at(i)==prior->at("evidence").at(i),"Old evidence recomputed/reordered");}
     if(actual){check(trace==traceReportValue(*actual),"Final report differs from accepted existing model/context");}
-    Json te=Json::array();for(const auto& e:report.at("evidence"))if(e.at("source")=="trace")te.push_back(e);
-    check(trace.dump().size()+te.dump().size()+report.at("traceFindings").dump().size()+report.at("limitationScopes").dump().size()<=48*1024*1024,"Trace appended JSON hard limit");
+    check(reportprojection::encodedBytes(trace)+reportprojection::traceEvidenceArrayBytes(report)+reportprojection::encodedBytes(report.at("traceFindings"))+reportprojection::encodedBytes(report.at("limitationScopes"))<=48*1024*1024,"Trace appended JSON hard limit");
+    check(reportprojection::appendedBytes(report)<=reportprojection::appendedLimit,"Trace appended JSON hard limit");
 }
 }

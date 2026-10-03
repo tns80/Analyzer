@@ -1,0 +1,17 @@
+{
+  "kind": "APPROVAL_INFRASTRUCTURE_RECORD",
+  "status": "COMMAND_NOT_EXECUTED",
+  "classification": "APPROVAL_INFRA_FAILURE",
+  "projectFailure": false,
+  "attempts": [
+    "combined exact/+1 TEST_ONLY patch and build08 dispatch",
+    "same patch alone",
+    "fixture-manifest single-line patch alone"
+  ],
+  "reason": "Automatic approval review stream disconnected before completion; error decoding response body; no safety determination",
+  "verification": "new exact/+1 marker absent; build08 directory absent after rejected dispatch",
+  "recovery": "Same authorized test mutations subsequently executed through require_escalated exec_command with fresh approval; source reviewed in returned diff",
+  "targetAttach": "NOT_RUN",
+  "audit": "NOT_RUN",
+  "completeGate": "NOT_RUN"
+}

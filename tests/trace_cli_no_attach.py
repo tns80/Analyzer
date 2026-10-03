@@ -16,8 +16,12 @@ out.mkdir(parents=True, exist_ok=False)
 manifest_path = root / 'artifacts/v0.3/n9-20261003' / build_id / 'result.json'
 manifest = json.loads(manifest_path.read_text())
 analyzer = root / 'build/v0.3/n9-20261003' / build_id / 'Release/analyzer.exe'
+analyzer = Path(manifest['buildDirectory']) / 'Release/analyzer.exe'
 old = root / 'build/v0.2-n0-static/analyzer/Release/analyzer.exe'
 native = root / 'build/v0.3-n5-20260930/fixtures-x64/Release/native_no_tz.exe'
+fixture_manifest_path = Path(manifest['fixtureManifest']['path'])
+fixture_manifest = json.loads(fixture_manifest_path.read_text())
+native = Path(manifest['buildDirectory']).parent / 'fixtures-x64/Release/native_no_tz.exe'
 kernel = ctypes.WinDLL('kernel32', use_last_error=True)
 kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
 kernel.WaitForSingleObject.restype = wintypes.DWORD
@@ -28,6 +32,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 assert manifest['status'] == 'PASS'
+assert digest(fixture_manifest_path) == manifest['fixtureManifest']['sha256'], 'Fixture manifest drift'
 assert all(digest(Path(row['path'])) == row['sha256'] for row in manifest['inputs']), 'Source drift'
 assert digest(analyzer) == next(row['sha256'] for row in manifest['binaries'] if Path(row['path']) == analyzer)
 result = {'kind': 'N9_CLI_NO_ATTACH', 'status': 'IN_PROGRESS', 'targetAttach': 'NOT_RUN',

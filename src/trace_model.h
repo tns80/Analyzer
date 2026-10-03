@@ -36,6 +36,7 @@ public:
     const std::vector<Loss>& losses() const { return losses_; }
     // Fixed revision4 producer only; no CLI option and no default-path policy.
     void outputAdmission(std::shared_ptr<OutputAdmission>);
+    bool outputAdmissionEnabled()const noexcept{return bool(outputAdmission_);}
     SelectionProjection selectionProjection(const BackendNotice* candidate=nullptr) const;
 private:
     struct TargetState {
@@ -57,8 +58,8 @@ private:
     std::size_t rawBytes_ = 2; // Compact JSON array delimiters; UTF8 bytes, not characters.
     bool incomplete_ = false;
     std::shared_ptr<OutputAdmission> outputAdmission_;
-    std::optional<TraceFailure> outputBudget(std::string,std::optional<std::string>,const EventEntry* =nullptr);
-    std::optional<TraceFailure> registerBinding(const BindingRegistration&);
+    std::optional<TraceFailure> outputBudget(std::string,std::optional<std::string>,const EventEntry* =nullptr,const char* message="Revision4 derived-output admission ceiling reached");
+    std::optional<TraceFailure> registerBinding(const BindingRegistration&,std::map<std::string,BindingState>* preparation=nullptr);
     std::optional<TraceFailure> reject(std::string, std::optional<std::string> process = {},
         std::optional<std::string> binding = {});
     void mark(std::string, FailureCode);

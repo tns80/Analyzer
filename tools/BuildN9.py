@@ -27,6 +27,7 @@ files += [root / "third_party/nlohmann/json.hpp", root / "third_party/doctest/do
           root / "tools/GenerateRuntimeDiagnostics.py", root / "tools/trace_report_validate.cpp",
           root / "tools/BuildTraceSchema.py", root / "tools/ValidateV03Reports.ps1",
           root / "tools/ProvisionN9Fixtures.py", root / "tests/fixture-project/CMakeLists.txt",
+          root / "tools/RunN9AdmissionFocused.py", root / "tools/RunN9Focused.py", root / "tools/RunN9Regressions.py", root / "tools/TestN9OfflineValidator.py",
           root / "tests/metadata.rc", root / "tests/fixed.rc", cmake]
 
 def digest(p):

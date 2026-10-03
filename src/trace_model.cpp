@@ -1,5 +1,6 @@
 #include "trace_model.h"
 #include "trace_raw_bytes.h"
+#include "trace_transaction.h"
 #include <algorithm>
 #include <charconv>
 #include <limits>
@@ -41,7 +42,9 @@ std::size_t heap(const EventEntry& e){return heap(e.eventId)+heap(e.sessionId)+h
     heap(e.provenance.backendDescriptorId)+heap(e.provenance.agentBuildHash)+heap(e.provenance.traceSpecVersion)+heap(e.provenance.processEvidenceId)+heap(e.provenance.bindingId);}
 }
 std::size_t SessionModel::normalizedBufferBytes()const {
-    std::size_t n=sizeof(*this)+heap(order_)+heap(request_.sessionId)+heap(request_.nonce)+heap(request_.rootProcessId)+
+    // Preserve the sealed disabled-path inline charge. Enabled policy owns and
+    // charges its added pointer, scalar metadata and outstanding allocation receipt.
+    std::size_t n=sizeof(*this)-sizeof(outputAdmission_)+heap(order_)+heap(request_.sessionId)+heap(request_.nonce)+heap(request_.rootProcessId)+
         request_.targets.capacity()*sizeof(TargetIdentity)+heap(descriptor_.name)+heap(descriptor_.version)+heap(descriptor_.buildId)+
         heap(descriptor_.policyId)+heap(descriptor_.hostArchitecture)+heap(descriptor_.agentBuildHash)+heap(descriptor_.features)+
         events_.capacity()*sizeof(TraceEvent)+diagnostics_.capacity()*sizeof(TraceFailure)+losses_.capacity()*sizeof(Loss);
@@ -56,6 +59,7 @@ std::size_t SessionModel::normalizedBufferBytes()const {
     for(const auto& row:lastSequence_)n+=sizeof(row)+128+heap(row.first);
     for(const auto& d:diagnostics_)n+=heap(d.processId)+heap(d.bindingId)+heap(d.message);
     for(const auto& l:losses_)n+=heap(l.processId)+l.reasonCodes.capacity()*sizeof(FailureCode);
+    if(outputAdmission_)n+=sizeof(outputAdmission_)+outputAdmission_->residentBytes()+outputAdmission_->pendingResidentBytes();
     return n;
 }
 SessionModel::SessionModel(SessionRequest request,std::vector<TargetIdentity> candidates,BackendDescriptor descriptor)
@@ -89,25 +93,45 @@ void SessionModel::mark(std::string process,FailureCode code) {
 }
 void SessionModel::outputAdmission(std::shared_ptr<OutputAdmission> admission) {
     if(lifecycle_!=Lifecycle::preparing || !bindings_.empty() || !events_.empty())throw std::logic_error("Output policy must precede the first attempt");
-    outputAdmission_=std::move(admission);if(outputAdmission_)outputAdmission_->reset(*this);
+    if(admission)admission->reset(*this);
+    outputAdmission_=std::move(admission);
 }
-std::optional<TraceFailure> SessionModel::outputBudget(std::string process,std::optional<std::string> binding,const EventEntry* event) {
-    TraceFailure f{FailureCode::trace_budget_exceeded,Stage::collect,process,binding,{},"Revision4 derived-output admission ceiling reached"};
-    if(event)if(const auto known=outputAdmission_->refusedEvent(*event))losses_.push_back(Loss{process,*known,true,0,{f.code}});
-    // A refusal receipt is accounting only, never retained raw or a registration.
-    if(std::find(diagnostics_.begin(),diagnostics_.end(),f)==diagnostics_.end())diagnostics_.push_back(f);
-    mark(process,f.code);requestStop(StopReason::budget);
-    if(outputAdmission_)outputAdmission_->changed(*this);return f;
+std::optional<TraceFailure> SessionModel::outputBudget(std::string process,std::optional<std::string> binding,const EventEntry* event,const char* message) {
+    TraceFailure f{FailureCode::trace_budget_exceeded,Stage::collect,process,binding,{},message};
+    outputAdmission_->discard();
+    // One bounded session diagnostic, not one repeated large message per binding.
+    const TraceFailure summary{f.code,f.stage,{},{},{},f.message};
+    PreparedAppend<TraceFailure> diagnostic(diagnostics_,summary);
+    std::optional<PreparedAppend<Loss>> loss;
+    if(event)loss.emplace(losses_,Loss{process,0,true,0,{f.code}});
+    std::vector<std::pair<std::vector<FailureCode>*,std::vector<FailureCode>>> reasons;
+    for(const auto& id:order_){auto& r=targets_.at(id).reasons;auto copy=r;
+        if(std::find(copy.begin(),copy.end(),f.code)==copy.end())copy.push_back(f.code);
+        reasons.emplace_back(&r,std::move(copy));}
+    // All model allocations precede the known-loss receipt commit.
+    const auto known=event?outputAdmission_->refusedEvent(*event):std::optional<std::uint64_t>{};
+    if(known){loss->candidate().droppedKnown=*known;loss->commit();}
+    if(std::find(diagnostics_.begin(),diagnostics_.end(),summary)==diagnostics_.end())diagnostic.commit();
+    for(auto& [destination,value]:reasons)destination->swap(value);
+    if(lifecycle_!=Lifecycle::closed)lifecycle_=Lifecycle::stopping;
+    incomplete_=true;outputAdmission_->changed(*this);return f;
 }
 std::optional<TraceFailure> SessionModel::reject(std::string message,std::optional<std::string> process,std::optional<std::string> binding) {
     TraceFailure failure{FailureCode::protocol_error,Stage::collect,process,binding,{},std::move(message)};
+    if(outputAdmission_){
+        PreparedAppend<TraceFailure> diagnostic(diagnostics_,failure);
+        std::vector<FailureCode> reasons;TargetState* target=nullptr;
+        if(process && targets_.contains(*process)){target=&targets_.at(*process);reasons=target->reasons;
+            if(std::find(reasons.begin(),reasons.end(),failure.code)==reasons.end())reasons.push_back(failure.code);}
+        diagnostic.commit();if(target)target->reasons.swap(reasons);incomplete_=true;outputAdmission_->changed(*this);return failure;
+    }
     incomplete_=true;
     if (process) mark(*process,failure.code);
     diagnostics_.push_back(failure);
     if(outputAdmission_)outputAdmission_->changed(*this);
     return failure;
 }
-std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistration& b) {
+std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistration& b,std::map<std::string,BindingState>* preparation) {
     auto target=targets_.find(b.processId);
     if (target==targets_.end() || !target->second.attempted || target->second.stopped ||
         b.processEvidenceId!=target->second.identity.processEvidenceId || b.bindingId!=bindingId(request_.sessionId,b))
@@ -123,9 +147,15 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
         if (existing->second.registration==b) return {};
         return reject("Binding ID reused with different registration",b.processId,b.bindingId);
     }
-    const auto count=std::count_if(bindings_.begin(),bindings_.end(),[&](const auto& row){return row.second.registration.processId==b.processId;});
-    const auto buffered=normalizedBufferBytes();constexpr std::size_t normalizedLimit=32*1024*1024-32*1024;
+    if(preparation){auto it=preparation->find(b.bindingId);if(it!=preparation->end()){
+        if(it->second.registration==b)return {};
+        return reject("Binding ID reused with different registration",b.processId,b.bindingId);}}
+    const auto count=std::count_if(bindings_.begin(),bindings_.end(),[&](const auto& row){return row.second.registration.processId==b.processId;})+
+        (preparation?std::count_if(preparation->begin(),preparation->end(),[&](const auto& row){return row.second.registration.processId==b.processId;}):0);
+    auto buffered=normalizedBufferBytes();constexpr std::size_t normalizedLimit=32*1024*1024-32*1024;
+    if(preparation)for(const auto& [id,b]:*preparation)buffered+=sizeof(b)+sizeof(id)+heap(b.registration)+heap(id)+256;
     if(count>=64 || buffered>=normalizedLimit || sizeof(BindingState)+sizeof(std::string)+heap(b)+heap(b.bindingId)+256>normalizedLimit-buffered) {
+        if(outputAdmission_)return outputBudget(b.processId,{},nullptr,"Binding/normalized owned-buffer limit reached");
         TraceFailure failure{FailureCode::trace_budget_exceeded,Stage::collect,b.processId,{},{},"Binding/normalized owned-buffer limit reached"};
         diagnostics_.push_back(failure);mark(b.processId,failure.code);requestStop(StopReason::budget);return failure;
     }
@@ -134,14 +164,23 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
         if (!old.terminal) return reject("Reload before prior generation closed",b.processId,b.bindingId);
         previous=previous?std::max(*previous,old.registration.generation):old.registration.generation;
     }
+    if(preparation)for(const auto& [id,old]:*preparation)if(sameLogicalBinding(old.registration,b)) {
+        if(!old.terminal)return reject("Reload before prior generation closed",b.processId,b.bindingId);
+        previous=previous?std::max(*previous,old.registration.generation):old.registration.generation;
+    }
     if (previous && (*previous==std::numeric_limits<std::uint64_t>::max() || b.generation!=*previous+1))
         return reject("Reload must use next generation",b.processId,b.bindingId);
-    if(outputAdmission_ && !outputAdmission_->binding(*this,b))return outputBudget(b.processId,{});
     // An unresolved description records availability, never a live generation.
     // Late load registers a new immutable description, including its actual path.
     BindingState state{b};
     state.terminal=b.resolution==Resolution::unresolved;
-    bindings_.emplace(b.bindingId,std::move(state));
+    if(preparation){preparation->emplace(b.bindingId,std::move(state));return {};}
+    if(outputAdmission_){
+        std::map<std::string,BindingState> allocation;allocation.emplace(b.bindingId,std::move(state));
+        if(!outputAdmission_->binding(*this,b))return outputBudget(b.processId,{});
+        if(normalizedBufferBytes()+sizeof(BindingState)+sizeof(std::string)+heap(b)+heap(b.bindingId)+256>normalizedLimit)return outputBudget(b.processId,{});
+        bindings_.insert(allocation.extract(allocation.begin()));
+    }else bindings_.emplace(b.bindingId,std::move(state));
     if(outputAdmission_)outputAdmission_->committed(*this);
     return {};
 }
@@ -159,7 +198,7 @@ std::optional<TraceFailure> SessionModel::startRecording(const std::vector<std::
 }
 std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,const std::string& receivedAt) {
     if (lifecycle_==Lifecycle::closed) return reject("Notice after close");
-    return std::visit([&](const auto& n)->std::optional<TraceFailure> {
+    try{return std::visit([&](const auto& n)->std::optional<TraceFailure> {
         using T=std::decay_t<decltype(n)>;
         if constexpr (std::is_same_v<T,SessionStopped>) {
             if (n.cleanupStatus==CleanupStatus::not_run) return reject("Stop has no cleanup result");
@@ -175,6 +214,19 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 auto it=targets_.find(*n.processId);
                 if (it==targets_.end()) return reject("Error outside frozen candidates",n.processId);
                 if (n.code==FailureCode::attach_denied && !it->second.attempted) return reject("ATTACH_DENIED before attach attempt",n.processId);
+            }
+            if(outputAdmission_){
+                PreparedAppend<TraceFailure> diagnostic(diagnostics_,n);
+                std::vector<std::pair<std::vector<FailureCode>*,std::vector<FailureCode>>> reasons;
+                for(const auto& id:order_)if((n.processId && id==*n.processId) || (!n.processId && !targets_.at(id).stopped)){
+                    auto& r=targets_.at(id).reasons;auto copy=r;if(std::find(copy.begin(),copy.end(),n.code)==copy.end())copy.push_back(n.code);
+                    reasons.emplace_back(&r,std::move(copy));}
+                if(!outputAdmission_->notice(*this,notice))return outputBudget(n.processId.value_or(request_.rootProcessId),{});
+                if(normalizedBufferBytes()+sizeof(n)+heap(n.message)+heap(n.processId)+heap(n.bindingId)+256>32*1024*1024-32*1024)return outputBudget(n.processId.value_or(request_.rootProcessId),{});
+                if(bindingFailure){auto& b=bindings_.at(*n.bindingId);b.status=BindingStatus::failed;b.terminal=true;b.recording=false;}
+                for(auto& [destination,value]:reasons)destination->swap(value);
+                if(n.processId && !bindingFailure)targets_.at(*n.processId).stopped=true;
+                diagnostic.commit();incomplete_=true;outputAdmission_->committed(*this);return {};
             }
             if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId.value_or(request_.rootProcessId),{});
             if(bindingFailure){auto& b=bindings_.at(*n.bindingId);b.status=BindingStatus::failed;b.terminal=true;b.recording=false;}
@@ -195,11 +247,24 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
             } else if constexpr (std::is_same_v<T,Ready>) {
                 if (!t.attempted || t.ready || t.stopped || !n.identityVerified || lifecycle_!=Lifecycle::attaching)
                     return reject("Invalid or repeated ready",n.processId);
+                if(outputAdmission_) {
+                    // One original Ready transaction. Only not-yet-owned nodes
+                    // are staged; no accepted registry/history is copied.
+                    std::map<std::string,BindingState> allocation;
+                    for(const auto& b:n.bindings){
+                        if(b.processId!=n.processId)return reject("Ready process mismatch",n.processId);
+                        if(auto error=registerBinding(b,&allocation))return error;
+                    }
+                    std::size_t owned=0;for(const auto& [id,b]:allocation)owned+=sizeof(b)+sizeof(id)+heap(b.registration)+heap(id)+256;
+                    if(!outputAdmission_->ready(*this,n.bindings))return outputBudget(n.processId,{});
+                    if(normalizedBufferBytes()+owned>32*1024*1024-32*1024)return outputBudget(n.processId,{});
+                    bindings_.merge(allocation);t.ready=true;outputAdmission_->committed(*this);return {};
+                }
                 // A rejected ready must not leave a partially accepted initial registry.
                 const auto before=bindings_;
                 for (const auto& b:n.bindings) {
-                    if (b.processId!=n.processId) { bindings_=before;if(outputAdmission_)outputAdmission_->reset(*this);return reject("Ready process mismatch",n.processId); }
-                    if (auto error=registerBinding(b)) { bindings_=before;if(outputAdmission_)outputAdmission_->reset(*this);return error; }
+                    if (b.processId!=n.processId) { bindings_=before;return reject("Ready process mismatch",n.processId); }
+                    if (auto error=registerBinding(b)) { bindings_=before;return error; }
                 }
                 t.ready=true; return {};
             } else if constexpr (std::is_same_v<T,BindingRegistered>) {
@@ -215,26 +280,43 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                     return reject("Unknown binding status",n.processId,n.bindingId);
                 if (!t.acknowledged || t.stopped || state.terminal || state.registration.resolution==Resolution::unresolved || n.window.activeFrom.empty())
                     return reject("Coverage outside active generation",n.processId,n.bindingId);
+                std::vector<FailureCode> preparedReasons;
+                if(outputAdmission_) {
+                    preparedReasons=t.reasons;
+                    for(auto reason:n.reasonCodes)if(std::find(preparedReasons.begin(),preparedReasons.end(),reason)==preparedReasons.end())preparedReasons.push_back(reason);
+                }
                 if (!state.recording) {
                     if (lifecycle_!=Lifecycle::recording || n.window.activeUntil || n.window.complete || n.window.sequenceFirst || n.window.sequenceLast)
                         return reject("Invalid coverage opening",n.processId,n.bindingId);
-                    if(outputAdmission_ && !outputAdmission_->coverage(*this,n))return outputBudget(n.processId,n.bindingId);
-                    state.windows.push_back(n.window); state.recording=true; t.recorded=true;
+                    if(outputAdmission_){
+                        PreparedAppend<CoverageWindow> window(state.windows,n.window);
+                        if(!outputAdmission_->coverage(*this,n))return outputBudget(n.processId,n.bindingId);
+                        if(normalizedBufferBytes()+sizeof(CoverageWindow)+heap(n.window.activeFrom)+128>32*1024*1024-32*1024)return outputBudget(n.processId,n.bindingId);
+                        window.commit();
+                    }else state.windows.push_back(n.window);
+                    state.recording=true; t.recorded=true;
                 } else {
                     if (!n.window.activeUntil || n.window.activeFrom!=state.windows.back().activeFrom)
                         return reject("Invalid coverage closing",n.processId,n.bindingId);
                     std::optional<std::string> first,last;
                     for (const auto& e:events_) if (e.entry.bindingId==n.bindingId) { if (!first) first=e.entry.sequence; last=e.entry.sequence; }
                     if (first!=n.window.sequenceFirst || last!=n.window.sequenceLast) return reject("Coverage sequence range mismatch",n.processId,n.bindingId);
-                    if(outputAdmission_ && !outputAdmission_->coverage(*this,n))return outputBudget(n.processId,n.bindingId);
-                    state.windows.back()=n.window; state.recording=false; state.terminal=true;
+                    if(outputAdmission_){
+                        CoverageWindow window=n.window;
+                        if(!n.window.complete || n.status!=BindingStatus::active_window)if(n.reasonCodes.empty() && std::find(preparedReasons.begin(),preparedReasons.end(),FailureCode::api_unavailable)==preparedReasons.end())preparedReasons.push_back(FailureCode::api_unavailable);
+                        if(!outputAdmission_->coverage(*this,n))return outputBudget(n.processId,n.bindingId);
+                        if(normalizedBufferBytes()+heap(n.window.activeUntil)+heap(n.window.sequenceFirst)+heap(n.window.sequenceLast)>32*1024*1024-32*1024)return outputBudget(n.processId,n.bindingId);
+                        std::swap(state.windows.back(),window);
+                    }else state.windows.back()=n.window;
+                    state.recording=false; state.terminal=true;
                     if (!n.window.complete || n.status!=BindingStatus::active_window) {
                         incomplete_=true;
-                        if (n.reasonCodes.empty()) mark(n.processId,FailureCode::api_unavailable);
+                        if (n.reasonCodes.empty() && !outputAdmission_) mark(n.processId,FailureCode::api_unavailable);
                     }
                 }
                 state.status=n.status;
-                for (auto reason:n.reasonCodes) mark(n.processId,reason);
+                if(outputAdmission_)t.reasons.swap(preparedReasons);
+                else for (auto reason:n.reasonCodes) mark(n.processId,reason);
                 if(outputAdmission_)outputAdmission_->committed(*this);
                 return {};
             } else if constexpr (std::is_same_v<T,EventBatch>) {
@@ -255,7 +337,8 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                         e.timezoneContext!=TimezoneContext::not_applicable && e.timezoneContext!=TimezoneContext::unknown))
                         return reject("Unknown event enum",n.processId,e.bindingId);
                     std::uint64_t sequence=0;
-                    if (!decimal(e.sequence,sequence) || !sequence || sequence<=lastSequence_[n.processId] || !e.tid ||
+                    const auto priorSequence=outputAdmission_?(lastSequence_.contains(n.processId)?lastSequence_.at(n.processId):0):lastSequence_[n.processId];
+                    if (!decimal(e.sequence,sequence) || !sequence || sequence<=priorSequence || !e.tid ||
                         e.eventId!="te:"+request_.sessionId.substr(6)+":"+n.processId+":"+e.sequence || e.sessionId!=request_.sessionId ||
                         e.processId!=identity.processId || e.pid!=identity.pid || e.creationTimeTicks!=identity.creationTimeTicks ||
                         e.processPath!=identity.path || e.processEvidenceId!=identity.processEvidenceId || e.runtimeArchitecture!=identity.runtimeArchitecture ||
@@ -278,6 +361,7 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                     const auto buffered=normalizedBufferBytes();constexpr std::size_t normalizedLimit=32*1024*1024-32*1024;
                     if (events_.size()>=request_.limits.maxEvents || rawBytes>16*1024 || charge>16*1024*1024-rawBytes_ ||
                         buffered>=normalizedLimit || owned>normalizedLimit-buffered) {
+                        if(outputAdmission_)return outputBudget(n.processId,e.bindingId,&e,"Raw event count/UTF8 byte or normalized owned-buffer limit reached");
                         TraceFailure failure{FailureCode::trace_budget_exceeded,Stage::collect,n.processId,e.bindingId,{},"Raw event count/UTF8 byte limit reached"};
                         // This validated record was refused; additional records
                         // outside the retained prefix are not presumed exact.
@@ -285,13 +369,35 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                         else losses_.push_back(Loss{n.processId,1,true,0,{failure.code}});
                         diagnostics_.push_back(failure); mark(n.processId,failure.code); requestStop(StopReason::budget); return failure;
                     }
-                    if(outputAdmission_ && !outputAdmission_->event(*this,TraceEvent{e,receivedAt}))return outputBudget(n.processId,e.bindingId,&e);
-                    eventIndex_.emplace(e.eventId,events_.size()); events_.push_back({e,receivedAt});rawBytes_+=charge; lastSequence_[n.processId]=sequence;
+                    if(outputAdmission_ && PreparedAppend<TraceEvent>::allocationBytes(events_)+owned>normalizedLimit-buffered)
+                        return outputBudget(n.processId,e.bindingId,&e,"Raw event count/UTF8 byte or normalized owned-buffer limit reached");
+                    if(outputAdmission_){
+                        TraceEvent event{e,receivedAt};PreparedAppend<TraceEvent> storage(events_,event);
+                        std::map<std::string,std::size_t> indexAllocation;indexAllocation.emplace(e.eventId,events_.size());
+                        std::map<std::string,std::uint64_t> sequenceAllocation;
+                        if(!lastSequence_.contains(n.processId))sequenceAllocation.emplace(n.processId,sequence);
+                        if(!outputAdmission_->event(*this,event))return outputBudget(n.processId,e.bindingId,&e);
+                        if(normalizedBufferBytes()+owned>normalizedLimit)return outputBudget(n.processId,e.bindingId,&e);
+                        eventIndex_.insert(indexAllocation.extract(indexAllocation.begin()));
+                        if(!sequenceAllocation.empty())lastSequence_.insert(sequenceAllocation.extract(sequenceAllocation.begin()));
+                        else lastSequence_.at(n.processId)=sequence;
+                        storage.commit();rawBytes_+=charge;
+                    }else{eventIndex_.emplace(e.eventId,events_.size()); events_.push_back({e,receivedAt});rawBytes_+=charge; lastSequence_[n.processId]=sequence;}
                     if(outputAdmission_)outputAdmission_->committed(*this);
                 }
                 return {};
             } else if constexpr (std::is_same_v<T,Loss>) {
                 if (!t.attempted) return reject("Loss before attempt",n.processId);
+                if(outputAdmission_){
+                    PreparedAppend<Loss> loss(losses_,n);auto reasons=t.reasons;
+                    const auto add=[&](FailureCode c){if(std::find(reasons.begin(),reasons.end(),c)==reasons.end())reasons.push_back(c);};
+                    const bool incomplete=n.lossUnknown || n.droppedKnown.value_or(0);
+                    if(incomplete && n.reasonCodes.empty())add(FailureCode::protocol_error);
+                    for(auto code:n.reasonCodes)add(code);
+                    if(!outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
+                    if(normalizedBufferBytes()+sizeof(n)+heap(n.processId)+n.reasonCodes.capacity()*sizeof(FailureCode)+256>32*1024*1024-32*1024)return outputBudget(n.processId,{});
+                    loss.commit();t.reasons.swap(reasons);incomplete_|=incomplete;outputAdmission_->committed(*this);return {};
+                }
                 if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
                 losses_.push_back(n);
                 if (n.lossUnknown || n.droppedKnown.value_or(0)) {
@@ -302,24 +408,48 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 if(outputAdmission_)outputAdmission_->committed(*this);
                 return {};
             } else if constexpr (std::is_same_v<T,ProcessStopped>) {
+                if(outputAdmission_){auto reasons=t.reasons;if(std::find(reasons.begin(),reasons.end(),n.reasonCode)==reasons.end())reasons.push_back(n.reasonCode);
+                    if(!outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
+                    t.reasons.swap(reasons);t.stopped=true;incomplete_=true;outputAdmission_->committed(*this);return {};
+                }
                 if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
                 mark(n.processId,n.reasonCode); t.stopped=true; incomplete_=true;if(outputAdmission_)outputAdmission_->committed(*this);return {};
             }
         }
-    },notice);
+    },notice);}catch(...){if(outputAdmission_)outputAdmission_->discard();throw;}
 }
 void SessionModel::requestStop(StopReason reason) {
     if (lifecycle_==Lifecycle::closed || lifecycle_==Lifecycle::stopping) return;
-    lifecycle_=Lifecycle::stopping;
     const auto code=reason==StopReason::cancelled?FailureCode::trace_cancelled:
         reason==StopReason::budget?FailureCode::trace_budget_exceeded:
         reason==StopReason::parent_exit?FailureCode::process_exited:FailureCode::backend_unavailable;
+    if(outputAdmission_){
+        std::vector<std::pair<std::vector<FailureCode>*,std::vector<FailureCode>>> reasons;
+        for(const auto& id:order_)if(!targets_.at(id).attempted || reason!=StopReason::duration_elapsed){auto& r=targets_.at(id).reasons;auto copy=r;
+            if(std::find(copy.begin(),copy.end(),code)==copy.end())copy.push_back(code);reasons.emplace_back(&r,std::move(copy));}
+        for(auto& [destination,value]:reasons)destination->swap(value);
+        lifecycle_=Lifecycle::stopping;incomplete_|=reason!=StopReason::duration_elapsed;outputAdmission_->changed(*this);return;
+    }
+    lifecycle_=Lifecycle::stopping;
     for (const auto& id:order_) if (!targets_.at(id).attempted || reason!=StopReason::duration_elapsed) mark(id,code);
     if (reason!=StopReason::duration_elapsed) incomplete_=true;
     if(outputAdmission_)outputAdmission_->changed(*this);
 }
 void SessionModel::finish(CleanupStatus cleanup) {
     if (lifecycle_==Lifecycle::closed) return;
+    if(outputAdmission_){
+        std::vector<std::pair<std::vector<FailureCode>*,std::vector<FailureCode>>> reasons;
+        bool incomplete=cleanup!=CleanupStatus::complete;
+        for(const auto& id:order_){auto& t=targets_.at(id);auto copy=t.reasons;
+            const auto add=[&](FailureCode c){if(std::find(copy.begin(),copy.end(),c)==copy.end())copy.push_back(c);};
+            if(!t.attempted && copy.empty())add(FailureCode::backend_unavailable);
+            if(cleanup!=CleanupStatus::complete && t.attempted)add(FailureCode::cleanup_unconfirmed);
+            for(const auto& [bid,b]:bindings_)if(b.registration.processId==id && !b.terminal && b.recording){add(FailureCode::cleanup_unconfirmed);incomplete=true;}
+            reasons.emplace_back(&t.reasons,std::move(copy));}
+        for(auto& [destination,value]:reasons)destination->swap(value);
+        for(auto& [id,b]:bindings_)if(!b.terminal && b.recording){b.recording=false;b.terminal=true;b.status=BindingStatus::partial;}
+        incomplete_|=incomplete;lifecycle_=Lifecycle::closed;outputAdmission_->changed(*this);return;
+    }
     for (auto& [id,b]:bindings_) if (!b.terminal && b.recording) {
         b.recording=false; b.terminal=true; b.status=BindingStatus::partial;
         mark(b.registration.processId,FailureCode::cleanup_unconfirmed); incomplete_=true;

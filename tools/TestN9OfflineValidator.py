@@ -11,6 +11,8 @@ build_id, focused_id, run_id = sys.argv[1:4]
 out = root / 'artifacts/v0.3/n9-20261003' / run_id
 out.mkdir(parents=True, exist_ok=False)
 binary = root / 'build/v0.3/n9-20261003' / build_id / 'Release/trace_report_validate.exe'
+build_manifest = json.loads((root / 'artifacts/v0.3/n9-20261003' / build_id / 'result.json').read_text())
+binary = Path(build_manifest['buildDirectory']) / 'Release/trace_report_validate.exe'
 source = root / 'artifacts/v0.3/n9-20261003' / focused_id / 'producer/model-report.json'
 base = json.loads(source.read_text())
 schema = root / 'tests/data/trace_report.schema.json'

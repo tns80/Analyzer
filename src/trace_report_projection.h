@@ -22,6 +22,8 @@ Json frame(const TraceReportContext&,Json bindings,Json events,Json aggregates,
 Json findingValue(const Json& prior,const TraceReportContext&,const Json& trace,
     const std::vector<const BindingState*>&,bool entries,Json evidenceIds);
 Json scopes(const Json& prior,const Json& trace);
-Json additions(const Json& report);
+std::uint64_t traceEvidenceArrayBytes(const Json& report);
+std::uint64_t additionsBytes(const Json& trace,const Json& findings,const Json& scopes,
+    std::uint64_t evidenceArrayBytes,std::uint64_t diagnosticArrayBytes,const Json& analysis);
 std::uint64_t appendedBytes(const Json& report);
 }

@@ -7,6 +7,7 @@
 #include "trace_initial_barrier.h"
 #include "trace_driver_failure.h"
 #include "trace_backend_asset.h"
+#include "trace_report_admission.h"
 #include <memory>
 
 namespace analyzer::trace {
@@ -20,7 +21,7 @@ struct GroupHostTestHooks {
 class TraceGroupHost {
 public:
     TraceGroupHost(FrozenSelection frozen,Scope scope,const std::wstring& workerBinary,const std::filesystem::path& evidence,Limits limits={},
-                   std::function<bool()> cancelled={},std::function<void(const std::string&)> ready={})
+                   std::function<bool()> cancelled={},std::function<void(const std::string&)> ready={},const Json* reportPrior=nullptr)
         :frozen_(std::move(frozen)),evidence_(evidence),cancelled_(std::move(cancelled)),readyCallback_(std::move(ready)),startedAt_(now()) {
         using namespace workerclient;
         for(const auto& lease:frozen_.leases)held_.emplace(lease.identity->id,lease.identity);
@@ -39,6 +40,11 @@ public:
         descriptor_={"frida",d.at("version").get<std::string>(),digest(workerBinary),"analyzer-observe-only-1","x64",
                      {Architecture::x64},{Architecture::x64,Architecture::x86},{"api_entry","caller_module","existing_targets"},d.at("agentSourceHash").get<std::string>()};
         model_=std::make_unique<SessionModel>(request_,frozen_.candidates,descriptor_);worker_->ack();
+        if(reportPrior){
+            TraceReportContext c;c.model=model_.get();c.request=&request_;c.backend=&descriptor_;c.frozen=&frozen_;c.startedAt=startedAt_;
+            for(const auto& cycle:reportPrior->at("runtimeObservation").at("cycles"))if(cycle.at("index")==frozen_.observerCycle)c.selectionIncomplete=cycle.at("status")!="complete";
+            reportAdmission_=installN9ReportAdmission(*model_,*reportPrior,c);
+        }
         worker_->idle=[this] {
             if(!stopping_ && WaitForSingleObject(held_.at(request_.rootProcessId)->handle.h,0)==WAIT_OBJECT_0)stop(StopReason::parent_exit);
             if(!stopping_ && worker_->deadlines.durationDue(workerclient::Clock::now(),request_.limits.durationMs))stop(StopReason::duration_elapsed);
@@ -69,6 +75,8 @@ public:
     }
     DWORD workerPid()const{return GetProcessId(worker_->process.h);}
     bool closed()const{return closed_;}
+    bool publicReportPolicyEnabled()const noexcept{return model_->outputAdmissionEnabled();}
+    void reconcilePublicReport(const Json& report)const{if(reportAdmission_)reportAdmission_->reconcile(report);}
     void prepare() {
         Json targets=Json::array();
         for(const auto& t:request_.targets) {
@@ -121,7 +129,7 @@ public:
             }
             try{verifyIdentityLease(*held_.at(id));}
             catch(const Error& e){rejectPreflight(id,e,false);worker_->ack({{"skipReason",skipCode(id,e)}});if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}return;}
-            accepted(model_->accept(AttachAttemptStarted{id},received));
+            if(!acceptNotice(AttachAttemptStarted{id},received)){worker_->ack();return;}
 #ifdef ANALYZER_TESTING
             if(hooks.afterAttemptBeforeAck)hooks.afterAttemptBeforeAck(target);
 #endif
@@ -143,13 +151,20 @@ public:
                 acknowledgments.push_back({{"token",item.at("token")},{"bindingId",b.bindingId}});
                 if(b.resolution!=Resolution::unresolved)resolved.insert(b.bindingId);
             }
-            accepted(model_->accept(Ready{id,true,registrations},received));initialBarrier_.initialAccepted(id,resolved);worker_->ack({{"bindings",acknowledgments}});
+            if(!acceptNotice(Ready{id,true,registrations},received)){
+                settled_.insert(id);worker_->ack({{"bindings",Json::array()}});return;
+            }
+            initialBarrier_.initialAccepted(id,resolved);worker_->ack({{"bindings",acknowledgments}});
             settled_.insert(id);ready_.insert(id);
         } else if(op=="bindingRegistered") {
             const auto b=registration(body.at("binding"),request_.sessionId);
-            accepted(model_->accept(BindingRegistered{id,b},received));worker_->ack({{"token",body.at("token")},{"bindingId",b.bindingId}});
+            acceptNotice(BindingRegistered{id,b},received);
+            // stop is enqueued BEFORE the existing late control ACK on refusal.
+            // The pinned engine's stopRequested gate cannot accept/post a binding.
+            worker_->ack({{"token",body.at("token")},{"bindingId",b.bindingId}});
         } else if(op=="coverage") {
-            const auto c=normalizedCoverage(body);accepted(model_->accept(c,received));worker_->ack();
+            const auto c=normalizedCoverage(body);const bool acceptedCoverage=acceptNotice(c,received);worker_->ack();
+            if(!acceptedCoverage)return;
             initialBarrier_.windowAccepted(id,c.bindingId,!c.window.activeUntil);
             announceRecording();
         } else if(op=="eventBatch") {
@@ -179,9 +194,10 @@ public:
             const auto known=body.at("droppedKnown").is_null()?std::optional<std::uint64_t>{}:std::optional(body.at("droppedKnown").get<std::uint64_t>());
             std::vector<FailureCode> reasons;
             if(body.contains("reasonCodes"))for(const auto& code:body.at("reasonCodes"))reasons.push_back(failure({{"code",code},{"stage","collect"},{"processId",id},{"message","actual loss reason"}}).code);
-            accepted(model_->accept(Loss{id,known,body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),reasons},received));worker_->ack();
+            acceptNotice(Loss{id,known,body.at("lossUnknown").get<bool>(),body.at("internalSuppressed").get<std::uint64_t>(),reasons},received);worker_->ack();
         } else if(op=="error") {
-            const auto error=failure(body);accepted(model_->accept(error,received));settled_.insert(id);
+            const auto error=failure(body);const bool acceptedError=acceptNotice(error,received);settled_.insert(id);
+            if(!acceptedError){worker_->ack();return;}
             if(error.bindingId && (error.code==FailureCode::hook_install_failed || error.code==FailureCode::api_unavailable))initialBarrier_.bindingFailed(id,*error.bindingId);
             else ready_.erase(id);
             worker_->ack();
@@ -190,7 +206,7 @@ public:
             if(body.at("message").get<std::string>().find("Target crash observed")!=std::string::npos)stop(StopReason::backend_error);
         } else if(op=="processStopped") {
             check(body.at("reasonCode")=="PROCESS_EXITED","process stop reason");
-            accepted(model_->accept(ProcessStopped{id,FailureCode::process_exited},received));
+            acceptNotice(ProcessStopped{id,FailureCode::process_exited},received);
             settled_.insert(id);ready_.erase(id);worker_->ack();if(id==request_.rootProcessId){rootStopped_=true;stop(StopReason::parent_exit);}
             announceRecording();
         } else throw std::runtime_error("PROTOCOL_ERROR: unknown normalized notice");
@@ -279,6 +295,11 @@ public:
         if(requireComplete)check(exit==0 && cleanup_.at("cleanupStatus")=="complete","cleanup unconfirmed");return out;
     }
 private:
+    bool acceptNotice(const BackendNotice& notice,const std::string& received){
+        const auto error=model_->accept(notice,received);
+        if(error && error->code==FailureCode::trace_budget_exceeded && reportAdmission_){stop(StopReason::budget);return false;}
+        workerclient::accepted(error);return true;
+    }
     const TargetIdentity& targetFor(const std::string& id)const {
         const auto t=std::find_if(request_.targets.begin(),request_.targets.end(),[&](const auto& t){return t.processId==id;});
         workerclient::check(t!=request_.targets.end(),"PROTOCOL_ERROR: notice outside frozen attempt queue");return *t;
@@ -302,6 +323,7 @@ private:
     }
     FrozenSelection frozen_;std::filesystem::path evidence_;SessionRequest request_;BackendDescriptor descriptor_;
     std::unique_ptr<workerclient::Worker> worker_;std::unique_ptr<SessionModel> model_;
+    std::shared_ptr<ReportAdmission> reportAdmission_;
     std::map<std::string,std::shared_ptr<const ProcessIdentityLease>> held_;
     std::set<std::string> settled_,ready_;InitialCoverageBarrier initialBarrier_;
     bool stopping_=false,recorded_=false,closed_=false,announced_=false;
