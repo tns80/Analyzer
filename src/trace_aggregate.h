@@ -24,4 +24,9 @@ struct TraceAggregate {
 // Derive exclusively from accepted raw events; never add counts from backend summaries.
 // Output is sorted by aggregateId; references within each group are numeric sequence order.
 std::vector<TraceAggregate> aggregateTrace(const SessionModel&);
+// Same immutable recipe for N9 accounting; no extra aggregate truth/store.
+std::string aggregateCanonicalKey(const EventEntry&);
+AggregateCoverage aggregateCoverage(const SessionModel&,const EventEntry&,const BindingState* replacement=nullptr,
+    const SelectionProjection* selection=nullptr,const Loss* extraLoss=nullptr,const TraceFailure* extraFailure=nullptr);
+TraceAggregate aggregateHeader(const EventEntry&);
 }

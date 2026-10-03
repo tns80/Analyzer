@@ -87,11 +87,24 @@ void SessionModel::mark(std::string process,FailureCode code) {
     if (it!=targets_.end() && std::find(it->second.reasons.begin(),it->second.reasons.end(),code)==it->second.reasons.end())
         it->second.reasons.push_back(code);
 }
+void SessionModel::outputAdmission(std::shared_ptr<OutputAdmission> admission) {
+    if(lifecycle_!=Lifecycle::preparing || !bindings_.empty() || !events_.empty())throw std::logic_error("Output policy must precede the first attempt");
+    outputAdmission_=std::move(admission);if(outputAdmission_)outputAdmission_->reset(*this);
+}
+std::optional<TraceFailure> SessionModel::outputBudget(std::string process,std::optional<std::string> binding,const EventEntry* event) {
+    TraceFailure f{FailureCode::trace_budget_exceeded,Stage::collect,process,binding,{},"Revision4 derived-output admission ceiling reached"};
+    if(event)if(const auto known=outputAdmission_->refusedEvent(*event))losses_.push_back(Loss{process,*known,true,0,{f.code}});
+    // A refusal receipt is accounting only, never retained raw or a registration.
+    if(std::find(diagnostics_.begin(),diagnostics_.end(),f)==diagnostics_.end())diagnostics_.push_back(f);
+    mark(process,f.code);requestStop(StopReason::budget);
+    if(outputAdmission_)outputAdmission_->changed(*this);return f;
+}
 std::optional<TraceFailure> SessionModel::reject(std::string message,std::optional<std::string> process,std::optional<std::string> binding) {
     TraceFailure failure{FailureCode::protocol_error,Stage::collect,process,binding,{},std::move(message)};
     incomplete_=true;
     if (process) mark(*process,failure.code);
     diagnostics_.push_back(failure);
+    if(outputAdmission_)outputAdmission_->changed(*this);
     return failure;
 }
 std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistration& b) {
@@ -123,11 +136,13 @@ std::optional<TraceFailure> SessionModel::registerBinding(const BindingRegistrat
     }
     if (previous && (*previous==std::numeric_limits<std::uint64_t>::max() || b.generation!=*previous+1))
         return reject("Reload must use next generation",b.processId,b.bindingId);
+    if(outputAdmission_ && !outputAdmission_->binding(*this,b))return outputBudget(b.processId,{});
     // An unresolved description records availability, never a live generation.
     // Late load registers a new immutable description, including its actual path.
     BindingState state{b};
     state.terminal=b.resolution==Resolution::unresolved;
     bindings_.emplace(b.bindingId,std::move(state));
+    if(outputAdmission_)outputAdmission_->committed(*this);
     return {};
 }
 std::optional<TraceFailure> SessionModel::startRecording(const std::vector<std::string>& ids) {
@@ -155,15 +170,17 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 const auto b=bindings_.find(*n.bindingId);
                 if(!n.processId || b==bindings_.end() || b->second.registration.processId!=*n.processId)
                     return reject("Binding failure outside accepted registration",n.processId,n.bindingId);
-                b->second.status=BindingStatus::failed;b->second.terminal=true;b->second.recording=false;
             }
             if (n.processId) {
                 auto it=targets_.find(*n.processId);
                 if (it==targets_.end()) return reject("Error outside frozen candidates",n.processId);
                 if (n.code==FailureCode::attach_denied && !it->second.attempted) return reject("ATTACH_DENIED before attach attempt",n.processId);
-                mark(*n.processId,n.code); if(!bindingFailure)it->second.stopped=true;
-            } else for (const auto& id:order_) if (!targets_.at(id).stopped) mark(id,n.code);
-            diagnostics_.push_back(n); incomplete_=true; return {};
+            }
+            if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId.value_or(request_.rootProcessId),{});
+            if(bindingFailure){auto& b=bindings_.at(*n.bindingId);b.status=BindingStatus::failed;b.terminal=true;b.recording=false;}
+            if(n.processId){mark(*n.processId,n.code);if(!bindingFailure)targets_.at(*n.processId).stopped=true;}
+            else for(const auto& id:order_)if(!targets_.at(id).stopped)mark(id,n.code);
+            diagnostics_.push_back(n); incomplete_=true;if(outputAdmission_)outputAdmission_->committed(*this);return {};
         } else {
             auto it=targets_.find(n.processId);
             if (it==targets_.end()) return reject("Notice outside frozen candidates",n.processId);
@@ -173,15 +190,16 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 if (t.attempted || t.stopped || !t.reasons.empty()) return reject("Target not eligible for attempt",n.processId);
                 if (t.identity.runtimeArchitecture!=Architecture::x64 && t.identity.runtimeArchitecture!=Architecture::x86)
                     return reject("Unverified architecture before attempt",n.processId);
-                t.attempted=true; lifecycle_=Lifecycle::attaching; return {};
+                if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
+                t.attempted=true; lifecycle_=Lifecycle::attaching;if(outputAdmission_)outputAdmission_->committed(*this);return {};
             } else if constexpr (std::is_same_v<T,Ready>) {
                 if (!t.attempted || t.ready || t.stopped || !n.identityVerified || lifecycle_!=Lifecycle::attaching)
                     return reject("Invalid or repeated ready",n.processId);
                 // A rejected ready must not leave a partially accepted initial registry.
                 const auto before=bindings_;
                 for (const auto& b:n.bindings) {
-                    if (b.processId!=n.processId) { bindings_=before; return reject("Ready process mismatch",n.processId); }
-                    if (auto error=registerBinding(b)) { bindings_=before; return error; }
+                    if (b.processId!=n.processId) { bindings_=before;if(outputAdmission_)outputAdmission_->reset(*this);return reject("Ready process mismatch",n.processId); }
+                    if (auto error=registerBinding(b)) { bindings_=before;if(outputAdmission_)outputAdmission_->reset(*this);return error; }
                 }
                 t.ready=true; return {};
             } else if constexpr (std::is_same_v<T,BindingRegistered>) {
@@ -200,6 +218,7 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 if (!state.recording) {
                     if (lifecycle_!=Lifecycle::recording || n.window.activeUntil || n.window.complete || n.window.sequenceFirst || n.window.sequenceLast)
                         return reject("Invalid coverage opening",n.processId,n.bindingId);
+                    if(outputAdmission_ && !outputAdmission_->coverage(*this,n))return outputBudget(n.processId,n.bindingId);
                     state.windows.push_back(n.window); state.recording=true; t.recorded=true;
                 } else {
                     if (!n.window.activeUntil || n.window.activeFrom!=state.windows.back().activeFrom)
@@ -207,6 +226,7 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                     std::optional<std::string> first,last;
                     for (const auto& e:events_) if (e.entry.bindingId==n.bindingId) { if (!first) first=e.entry.sequence; last=e.entry.sequence; }
                     if (first!=n.window.sequenceFirst || last!=n.window.sequenceLast) return reject("Coverage sequence range mismatch",n.processId,n.bindingId);
+                    if(outputAdmission_ && !outputAdmission_->coverage(*this,n))return outputBudget(n.processId,n.bindingId);
                     state.windows.back()=n.window; state.recording=false; state.terminal=true;
                     if (!n.window.complete || n.status!=BindingStatus::active_window) {
                         incomplete_=true;
@@ -215,6 +235,7 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 }
                 state.status=n.status;
                 for (auto reason:n.reasonCodes) mark(n.processId,reason);
+                if(outputAdmission_)outputAdmission_->committed(*this);
                 return {};
             } else if constexpr (std::is_same_v<T,EventBatch>) {
                 if (n.events.size()>256 || !n.batchSequence) return reject("Invalid normalized batch bounds",n.processId);
@@ -260,23 +281,29 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                         TraceFailure failure{FailureCode::trace_budget_exceeded,Stage::collect,n.processId,e.bindingId,{},"Raw event count/UTF8 byte limit reached"};
                         // This validated record was refused; additional records
                         // outside the retained prefix are not presumed exact.
-                        losses_.push_back(Loss{n.processId,1,true,0,{failure.code}});
+                        if(outputAdmission_){if(const auto known=outputAdmission_->refusedEvent(e))losses_.push_back(Loss{n.processId,*known,true,0,{failure.code}});}
+                        else losses_.push_back(Loss{n.processId,1,true,0,{failure.code}});
                         diagnostics_.push_back(failure); mark(n.processId,failure.code); requestStop(StopReason::budget); return failure;
                     }
+                    if(outputAdmission_ && !outputAdmission_->event(*this,TraceEvent{e,receivedAt}))return outputBudget(n.processId,e.bindingId,&e);
                     eventIndex_.emplace(e.eventId,events_.size()); events_.push_back({e,receivedAt});rawBytes_+=charge; lastSequence_[n.processId]=sequence;
+                    if(outputAdmission_)outputAdmission_->committed(*this);
                 }
                 return {};
             } else if constexpr (std::is_same_v<T,Loss>) {
                 if (!t.attempted) return reject("Loss before attempt",n.processId);
+                if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
                 losses_.push_back(n);
                 if (n.lossUnknown || n.droppedKnown.value_or(0)) {
                     incomplete_=true;
                     if (n.reasonCodes.empty()) mark(n.processId,FailureCode::protocol_error);
                 }
                 for (auto reason:n.reasonCodes) mark(n.processId,reason);
+                if(outputAdmission_)outputAdmission_->committed(*this);
                 return {};
             } else if constexpr (std::is_same_v<T,ProcessStopped>) {
-                mark(n.processId,n.reasonCode); t.stopped=true; incomplete_=true; return {};
+                if(outputAdmission_ && !outputAdmission_->notice(*this,notice))return outputBudget(n.processId,{});
+                mark(n.processId,n.reasonCode); t.stopped=true; incomplete_=true;if(outputAdmission_)outputAdmission_->committed(*this);return {};
             }
         }
     },notice);
@@ -289,6 +316,7 @@ void SessionModel::requestStop(StopReason reason) {
         reason==StopReason::parent_exit?FailureCode::process_exited:FailureCode::backend_unavailable;
     for (const auto& id:order_) if (!targets_.at(id).attempted || reason!=StopReason::duration_elapsed) mark(id,code);
     if (reason!=StopReason::duration_elapsed) incomplete_=true;
+    if(outputAdmission_)outputAdmission_->changed(*this);
 }
 void SessionModel::finish(CleanupStatus cleanup) {
     if (lifecycle_==Lifecycle::closed) return;
@@ -303,6 +331,26 @@ void SessionModel::finish(CleanupStatus cleanup) {
     }
     if (cleanup!=CleanupStatus::complete) incomplete_=true;
     lifecycle_=Lifecycle::closed;
+    if(outputAdmission_)outputAdmission_->changed(*this);
+}
+SelectionProjection SessionModel::selectionProjection(const BackendNotice* candidate) const {
+    SelectionProjection out;bool any=false,partial=incomplete_;
+    for(const auto& id:order_){auto t=targets_.at(id);
+        if(candidate)std::visit([&](const auto& n){using T=std::decay_t<decltype(n)>;
+            const auto add=[&](FailureCode c){if(std::find(t.reasons.begin(),t.reasons.end(),c)==t.reasons.end())t.reasons.push_back(c);};
+            if constexpr(std::is_same_v<T,TraceFailure>){if((n.processId && *n.processId==id) || (!n.processId && !t.stopped)){add(n.code);partial=true;}}
+            else if constexpr(std::is_same_v<T,AttachAttemptStarted>){if(n.processId==id)t.attempted=true;}
+            else if constexpr(std::is_same_v<T,Coverage>){if(n.processId==id){if(!bindings_.at(n.bindingId).recording)t.recorded=true;
+                else if(!n.window.complete || n.status!=BindingStatus::active_window){partial=true;if(n.reasonCodes.empty())add(FailureCode::api_unavailable);}
+                for(auto c:n.reasonCodes)add(c);}}
+            else if constexpr(std::is_same_v<T,Loss>){if(n.processId==id){if(n.lossUnknown || n.droppedKnown.value_or(0)){partial=true;if(n.reasonCodes.empty())add(FailureCode::protocol_error);}for(auto c:n.reasonCodes)add(c);}}
+            else if constexpr(std::is_same_v<T,ProcessStopped>){if(n.processId==id){add(n.reasonCode);partial=true;}}
+        },*candidate);
+        any|=t.recorded;partial|=!t.recorded || !t.reasons.empty();
+        if(t.attempted)out.targets.push_back({t.identity,!t.recorded?TargetStatus::failed:t.reasons.empty()?TargetStatus::recorded:TargetStatus::partial,t.reasons});
+        else out.excluded.push_back({t.identity,t.reasons.empty()?FailureCode::backend_unavailable:t.reasons.front()});
+    }
+    out.status=!any?SessionStatus::failed:partial?SessionStatus::partial:SessionStatus::complete;return out;
 }
 std::vector<TargetResult> SessionModel::targets() const {
     std::vector<TargetResult> result;

@@ -1,0 +1,2031 @@
+{
+  "kind": "N9_FIXED_STATIC_VERSION_PROVISION",
+  "status": "PASS",
+  "runRoot": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01",
+  "sources": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+      "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d",
+      "sealedGitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "sealedGitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\metadata.rc",
+      "sha256": "c88f83edea9343f5fb97fbbd6398251ab063f07436f8541300dba5e6ceeabdb7",
+      "sealedGitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixed.rc",
+      "sha256": "bcba9502ad5c7cf282e7dc1581a253bb06c8814e07966744ac73d8f9cf20bccb",
+      "sealedGitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party\\frida-policy\\build-toolchain.json",
+      "sha256": "3cde69a0090b2aae3d5898d83925cc9e40fa4ae1062ece1a835dece256e00d02",
+      "sealedGitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01"
+    }
+  ],
+  "toolchain": {
+    "id": "MSVC14.44.35207-SDK10.0.26100.0",
+    "version": "MSVC19.44.35229.0",
+    "sdkVersion": "10.0.26100.0",
+    "files": [
+      {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+        "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x86\\cl.exe",
+        "sha256": "303bfbe5523af2e925871a1bc7fd2ec5f199a69208a3b6716724c3e6d6b6962d"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe",
+        "sha256": "a364af801a8539e4324d9489313dbf001d959128451fc99a27b24676bbac058f"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe",
+        "sha256": "43da1503c262c30894c851589bf0155f8365d77e63a5f7bc13982320e3a6b42d"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x86\\link.exe",
+        "sha256": "83b11a6a9b1674472fe069a8d315a6ac6d6dfe3670d39cb55c2cda303544b1d6"
+      },
+      {
+        "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+        "sha256": "ab8247ca4554871e5d75c0ee118ee8663727bd6fdf37ad76b17e9cc8d5f286a8"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\windows.h",
+        "sha256": "b337d661d03a4abefb7b86a2742ce1ad5d19b57cd8b858bd13e7bbcc1dbeeaaa"
+      },
+      {
+        "path": "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\winver.h",
+        "sha256": "c60e137e7ff88582f72e50fe74904f5773502d229f78234ea83abb2688f6e8ae"
+      }
+    ],
+    "approvedEvidence": {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\complete-gate-09\\pre-attach-gate.json",
+      "sha256": "57a67559343926cb066ff8ce20db29d94bf924b4338c17600048bbfe2a9971cb"
+    },
+    "cmake": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe"
+  },
+  "requiredTargets": [
+    "native_no_tz",
+    "native_tz",
+    "metadata",
+    "fixed_metadata"
+  ],
+  "configuration": "Release",
+  "fixtures": [
+    {
+      "logicalName": "native_no_tz.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x64",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_no_tz.vcxproj",
+          "sha256": "54556ac1f3bb2c82087f7f751fc6cbaea83104913843ace07a2ffc96e8d5f176"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_no_tz.dir\\Release\\native_no_tz.tlog\\CL.command.1.tlog",
+          "sha256": "bc0742fea11a8f27cf5d4409c70487e08197b5858cab4c38c7d6af2a719c6a00"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_no_tz.dir\\Release\\native_no_tz.tlog\\link.command.1.tlog",
+          "sha256": "92780c063629214b8e4bd944cbea516f97b7dcf36466ab9a9448d6aa98524cd3"
+        }
+      ],
+      "resourceInputs": [],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_no_tz.dir\\Release\\native.obj",
+          "sha256": "848d9511df9ae46f47cca011fe44a37a5bcb40e102d538ec8b127093ec8f67b2"
+        }
+      ],
+      "binarySha256": "6dec5f6f64951b5eb1e58eacb81399dd4b56ea0c9082d581fe2c5874180e4233",
+      "peMachine": 34404,
+      "PE": {
+        "machine": 34404,
+        "optionalMagic": 523,
+        "normalImports": [
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__C_specific_handler"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memcpy"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlCaptureContext"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlVirtualUnwind"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlLookupFunctionEntry"
+          }
+        ]
+      },
+      "versionResourceFields": null,
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\Release\\native_no_tz.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "native_tz.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x64",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [
+        "WITH_TIMEZONE"
+      ],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;WITH_TIMEZONE;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WITH_TIMEZONE;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WITH_TIMEZONE;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WITH_TIMEZONE;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_tz.vcxproj",
+          "sha256": "c9c8139dcc5387942825749680d070856dd4883deca0ba402f834a62101797d5"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_tz.dir\\Release\\native_tz.tlog\\CL.command.1.tlog",
+          "sha256": "537942e939f1121077b88d4fbf9672ab7d5c8264a9ac75352cae32750eff3b89"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_tz.dir\\Release\\native_tz.tlog\\link.command.1.tlog",
+          "sha256": "9f7879d7995a32f70638db236b58b7bdadeaa5ebf37970c573df36aaa83a3e91"
+        }
+      ],
+      "resourceInputs": [],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\native_tz.dir\\Release\\native.obj",
+          "sha256": "c72faebe1dfc165de224003e550b2c7d873e4570f04fa3527492d3073b174b45"
+        }
+      ],
+      "binarySha256": "e2f8de3a10888036cb76388ebbef755c981c5553785ea98be2371db827109cd9",
+      "peMachine": 34404,
+      "PE": {
+        "machine": 34404,
+        "optionalMagic": 523,
+        "normalImports": [
+          {
+            "module": "kernel32.dll",
+            "name": "GetLocalTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlLookupFunctionEntry"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlVirtualUnwind"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "TerminateProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlCaptureContext"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__C_specific_handler"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memcpy"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          }
+        ]
+      },
+      "versionResourceFields": null,
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\Release\\native_tz.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "metadata.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x64",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\metadata.vcxproj",
+          "sha256": "b6bd55809bea550189ae0fae5e560d66ac263aaf83f140004ee65711c1177700"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\metadata.dir\\Release\\metadata.tlog\\CL.command.1.tlog",
+          "sha256": "bcc1902d446ce04aae471c6dc4206bfa5d3776ec8ccaec29c274913aec609dd5"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\metadata.dir\\Release\\metadata.tlog\\link.command.1.tlog",
+          "sha256": "572ab8a654d278c5bf30362b1f84fc7a22b6a91ccf4dc0c1714ab5e25c34c66e"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\metadata.dir\\Release\\metadata.tlog\\rc.command.1.tlog",
+          "sha256": "2da330978db8104ece026aa04e9b69856c159d0905cdfcbd25d6a10f03775cb1"
+        }
+      ],
+      "resourceInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\metadata.rc",
+          "sha256": "c88f83edea9343f5fb97fbbd6398251ab063f07436f8541300dba5e6ceeabdb7"
+        }
+      ],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\metadata.dir\\Release\\native.obj",
+          "sha256": "ab45c52c3af35392f34fe7040ba2e33e09a654bfeb45f25b718231ba3ffd2f30"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\metadata.dir\\Release\\metadata.res",
+          "sha256": "384174077d8e565449fa9371b6555826f70c690c3c3e6d43db9218496e40b010"
+        }
+      ],
+      "binarySha256": "b85b12666f33ccf083558770f663efc983a49b0186c386805a8381c06eb011fd",
+      "peMachine": 34404,
+      "PE": {
+        "machine": 34404,
+        "optionalMagic": 523,
+        "normalImports": [
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__C_specific_handler"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memcpy"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlCaptureContext"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlVirtualUnwind"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlLookupFunctionEntry"
+          }
+        ]
+      },
+      "versionResourceFields": {
+        "fixedFileVersion": "1.2.3.4",
+        "fileVersionString": "9.8.7.6",
+        "productName": "Analyzer controlled fixture",
+        "companyName": "Local tests",
+        "languageCodePage": "040904b0"
+      },
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\Release\\metadata.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "fixed_metadata.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x64",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\fixed_metadata.vcxproj",
+          "sha256": "ef23e992be3a968d5c63c3569d102cab58eb9dfaeaca80ef8ffe342ac1252cbb"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\fixed_metadata.dir\\Release\\fixed_metadata.tlog\\CL.command.1.tlog",
+          "sha256": "ac24d697a586fbb6361df0bfae60b02d1b68dea0e8a041e9f0c381b5b9d4aee4"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\fixed_metadata.dir\\Release\\fixed_metadata.tlog\\link.command.1.tlog",
+          "sha256": "380bcc539f6774f0c956d20f33d43bdc7b00f8fc8d1f556b6cf776d9cf9e3ce2"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\fixed_metadata.dir\\Release\\fixed_metadata.tlog\\rc.command.1.tlog",
+          "sha256": "ad2de8926d26a3ed47b7a29b1ed0602e1e71826cbec6cff782de4d0c034bf352"
+        }
+      ],
+      "resourceInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixed.rc",
+          "sha256": "bcba9502ad5c7cf282e7dc1581a253bb06c8814e07966744ac73d8f9cf20bccb"
+        }
+      ],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\fixed_metadata.dir\\Release\\native.obj",
+          "sha256": "d8fe6748d787e34631f35e3b2bdfdb6998c5be86c1a394e75fa451f264f4a2f1"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\fixed_metadata.dir\\Release\\fixed.res",
+          "sha256": "877ad1d0700e49131a240cccc76b97585099c38b98278554c9cb34e078cd19cb"
+        }
+      ],
+      "binarySha256": "5b98348c4fd9a96876f46ea7e655bedef736086e32b4dd5dcc4b2f5873254d1a",
+      "peMachine": 34404,
+      "PE": {
+        "machine": 34404,
+        "optionalMagic": 523,
+        "normalImports": [
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__C_specific_handler"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memcpy"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlCaptureContext"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlVirtualUnwind"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "RtlLookupFunctionEntry"
+          }
+        ]
+      },
+      "versionResourceFields": {
+        "fixedFileVersion": "1.2.3.4",
+        "fileVersionString": null,
+        "productName": null,
+        "companyName": "Control\tQuote\"Slash\\",
+        "languageCodePage": "040904b0"
+      },
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64\\Release\\fixed_metadata.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "native_no_tz.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x86",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_no_tz.vcxproj",
+          "sha256": "f8f2e5582df9aa2632b33ecf319c8c4254d8bf76454dfc38a737769ba47e810b"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_no_tz.dir\\Release\\native_no_tz.tlog\\CL.command.1.tlog",
+          "sha256": "7e3de1cf347be4f7abfbed396a88e3a04eae156c9549dc72befdecfe444e083b"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_no_tz.dir\\Release\\native_no_tz.tlog\\link.command.1.tlog",
+          "sha256": "86ec7f939d4f6f2f9be313c47dd3de4980e0c234d60b40f6f158119cdadcc44e"
+        }
+      ],
+      "resourceInputs": [],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_no_tz.dir\\Release\\native.obj",
+          "sha256": "c0ff430fed16aa90764dd34db513cf644e7e97febe91e960d587b269525fa37d"
+        }
+      ],
+      "binarySha256": "abf82b8dd2a1836f4e9449af30b401b77ebecdac7b39da31f67fb1d7605f348b",
+      "peMachine": 332,
+      "PE": {
+        "machine": 332,
+        "optionalMagic": 267,
+        "normalImports": [
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "_except_handler4_common"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_controlfp_s"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "TerminateProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          }
+        ]
+      },
+      "versionResourceFields": null,
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\Release\\native_no_tz.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "native_tz.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x86",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [
+        "WITH_TIMEZONE"
+      ],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;WITH_TIMEZONE;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WITH_TIMEZONE;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WITH_TIMEZONE;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;WITH_TIMEZONE;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_tz.vcxproj",
+          "sha256": "e845c3c43c00ccad49f5498ac13498afed8bd1018f7e4f243bd3e4834d0b7381"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_tz.dir\\Release\\native_tz.tlog\\CL.command.1.tlog",
+          "sha256": "d4895565310b7f6a9f0627efa6588f0c63deb46fca94aa1b4f86333df7e5f098"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_tz.dir\\Release\\native_tz.tlog\\link.command.1.tlog",
+          "sha256": "9cd283fc5bb857b5c09c41e2a8112fdacd9c07204a97dcefa8e6658a0f1bbeeb"
+        }
+      ],
+      "resourceInputs": [],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\native_tz.dir\\Release\\native.obj",
+          "sha256": "e4ebcf493cfbedeb454eff38e05f375dc847caae14ea056c17cf45c2070f5eb7"
+        }
+      ],
+      "binarySha256": "b71b13379091bf6b24d7e1a6a594ac0737ea649bc401f22f0ea9e1fb5a1ab1a0",
+      "peMachine": 332,
+      "PE": {
+        "machine": 332,
+        "optionalMagic": 267,
+        "normalImports": [
+          {
+            "module": "kernel32.dll",
+            "name": "GetLocalTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "TerminateProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "_except_handler4_common"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_controlfp_s"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          }
+        ]
+      },
+      "versionResourceFields": null,
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\Release\\native_tz.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "metadata.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x86",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\metadata.vcxproj",
+          "sha256": "1bbd3195e036c5b6c5147fc3cb0ac12a285a936eaeedc3e7b6ed3ad0a94b00bb"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\metadata.dir\\Release\\metadata.tlog\\CL.command.1.tlog",
+          "sha256": "0d6d659783992050a0250c2270b2207a988cc1f94fbdb1c780b9f5ebb702b0dd"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\metadata.dir\\Release\\metadata.tlog\\link.command.1.tlog",
+          "sha256": "88002668fec994f4696d376adfdc734b2ede3fca9b4a3a9dd37891b143e3ec71"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\metadata.dir\\Release\\metadata.tlog\\rc.command.1.tlog",
+          "sha256": "2da330978db8104ece026aa04e9b69856c159d0905cdfcbd25d6a10f03775cb1"
+        }
+      ],
+      "resourceInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\metadata.rc",
+          "sha256": "c88f83edea9343f5fb97fbbd6398251ab063f07436f8541300dba5e6ceeabdb7"
+        }
+      ],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\metadata.dir\\Release\\native.obj",
+          "sha256": "4e47fd2ef88889278d10941866262a00d44cb22c2cc84ebc5f2b181352a37627"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\metadata.dir\\Release\\metadata.res",
+          "sha256": "384174077d8e565449fa9371b6555826f70c690c3c3e6d43db9218496e40b010"
+        }
+      ],
+      "binarySha256": "2cb4b591c944f76b9c8319432dc52234b5c543eea7181f9e965c1fd36008e7d1",
+      "peMachine": 332,
+      "PE": {
+        "machine": 332,
+        "optionalMagic": 267,
+        "normalImports": [
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "_except_handler4_common"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_controlfp_s"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "TerminateProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          }
+        ]
+      },
+      "versionResourceFields": {
+        "fixedFileVersion": "1.2.3.4",
+        "fileVersionString": "9.8.7.6",
+        "productName": "Analyzer controlled fixture",
+        "companyName": "Local tests",
+        "languageCodePage": "040904b0"
+      },
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\Release\\metadata.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    },
+    {
+      "logicalName": "fixed_metadata.exe",
+      "sourceKind": "fixed_source_rebuild",
+      "sourcePath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+      "sourceSha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f",
+      "architecture": "x86",
+      "toolchain": "MSVC14.44.35207-SDK10.0.26100.0",
+      "toolchainVersion": "MSVC19.44.35229.0",
+      "configuration": "Release",
+      "compileDefinitions": [],
+      "actualProjectCompileDefinitions": [
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR=\"Debug\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"",
+        "%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\""
+      ],
+      "compileInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\native.cpp",
+          "sha256": "14b37cbbcb9a0595515c47ec479810fef1ad326e336c2c377a9acf1f2568f01f"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project\\CMakeLists.txt",
+          "sha256": "67ba4e111f52253881ee9e9faf95d5837f5bc4a27d8f3d65c5b998d505a93a2d"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\fixed_metadata.vcxproj",
+          "sha256": "51cfed277a3a06c3760dbb06f0658b94e0827e0732d9fa771db26214bd966466"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\fixed_metadata.dir\\Release\\fixed_metadata.tlog\\CL.command.1.tlog",
+          "sha256": "e0da9f86e3563dfd342f6eccd5046bc0ad6482a144e9377122a4f397ce768b58"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\fixed_metadata.dir\\Release\\fixed_metadata.tlog\\link.command.1.tlog",
+          "sha256": "c10d41364eb72a040a23a5fafd935d27e6c7af5601262c90da2492595a8e3a37"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\fixed_metadata.dir\\Release\\fixed_metadata.tlog\\rc.command.1.tlog",
+          "sha256": "ad2de8926d26a3ed47b7a29b1ed0602e1e71826cbec6cff782de4d0c034bf352"
+        }
+      ],
+      "resourceInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixed.rc",
+          "sha256": "bcba9502ad5c7cf282e7dc1581a253bb06c8814e07966744ac73d8f9cf20bccb"
+        }
+      ],
+      "linkerInputs": [
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\fixed_metadata.dir\\Release\\native.obj",
+          "sha256": "bc8b977760a0b61b98e27034a38ee9848e919f84f91556bf30903bda2ab437aa"
+        },
+        {
+          "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\fixed_metadata.dir\\Release\\fixed.res",
+          "sha256": "877ad1d0700e49131a240cccc76b97585099c38b98278554c9cb34e078cd19cb"
+        }
+      ],
+      "binarySha256": "0817dfbc4b8a50e463a9da5d1049a63985289b6cfa56e9918e4c1ad795d23b77",
+      "peMachine": 332,
+      "PE": {
+        "machine": 332,
+        "optionalMagic": 267,
+        "normalImports": [
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception_context"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "__current_exception"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "memset"
+          },
+          {
+            "module": "vcruntime140.dll",
+            "name": "_except_handler4_common"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_onexit_function"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_register_thread_local_exe_atexit_callback"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_crt_atexit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_controlfp_s"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "terminate"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_seh_filter_exe"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_onexit_table"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_c_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "__p___argc"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_set_app_type"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "exit"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm_e"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initterm"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_get_initial_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_initialize_narrow_environment"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_configure_narrow_argv"
+          },
+          {
+            "module": "api-ms-win-crt-runtime-l1-1-0.dll",
+            "name": "_cexit"
+          },
+          {
+            "module": "api-ms-win-crt-math-l1-1-0.dll",
+            "name": "__setusermatherr"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "__p__commode"
+          },
+          {
+            "module": "api-ms-win-crt-stdio-l1-1-0.dll",
+            "name": "_set_fmode"
+          },
+          {
+            "module": "api-ms-win-crt-locale-l1-1-0.dll",
+            "name": "_configthreadlocale"
+          },
+          {
+            "module": "api-ms-win-crt-heap-l1-1-0.dll",
+            "name": "_set_new_mode"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcessId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentThreadId"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetSystemTimeAsFileTime"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "InitializeSListHead"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "TerminateProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetCurrentProcess"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "GetModuleHandleW"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsProcessorFeaturePresent"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "QueryPerformanceCounter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "SetUnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "UnhandledExceptionFilter"
+          },
+          {
+            "module": "kernel32.dll",
+            "name": "IsDebuggerPresent"
+          }
+        ]
+      },
+      "versionResourceFields": {
+        "fixedFileVersion": "1.2.3.4",
+        "fileVersionString": null,
+        "productName": null,
+        "companyName": "Control\tQuote\"Slash\\",
+        "languageCodePage": "040904b0"
+      },
+      "destinationPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86\\Release\\fixed_metadata.exe",
+      "approvedSourceEvidence": {
+        "gitCommit": "9320d99255e6bf50adf9aa4c968ccfb3f8c3fb01",
+        "historicalManifest": "artifacts/v0.3/n4-completion-20260930/regression/fixture-manifest.csv",
+        "historicalManifestSHA256": "6860fdb63832fd225354142dc64927e49e3671b50d72eee179ab72f296c87644"
+      }
+    }
+  ],
+  "commands": [
+    [
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+      "-S",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project",
+      "-B",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64",
+      "-G",
+      "Visual Studio 17 2022",
+      "-A",
+      "x64",
+      "-T",
+      "version=14.44.35207",
+      "-DCMAKE_SYSTEM_VERSION=10.0.26100.0",
+      "-DANALYZER_CALLER_FIXTURE=OFF",
+      "-DANALYZER_TREE_FIXTURE=OFF"
+    ],
+    [
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+      "--build",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x64",
+      "--config",
+      "Release",
+      "--target",
+      "native_no_tz",
+      "native_tz",
+      "metadata",
+      "fixed_metadata",
+      "--",
+      "/v:detailed"
+    ],
+    [
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+      "-S",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\fixture-project",
+      "-B",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86",
+      "-G",
+      "Visual Studio 17 2022",
+      "-A",
+      "Win32",
+      "-T",
+      "version=14.44.35207",
+      "-DCMAKE_SYSTEM_VERSION=10.0.26100.0",
+      "-DANALYZER_CALLER_FIXTURE=OFF",
+      "-DANALYZER_TREE_FIXTURE=OFF"
+    ],
+    [
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\toolchain\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe",
+      "--build",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\fixtures-x86",
+      "--config",
+      "Release",
+      "--target",
+      "native_no_tz",
+      "native_tz",
+      "metadata",
+      "fixed_metadata",
+      "--",
+      "/v:detailed"
+    ]
+  ],
+  "before": {
+    "x64": false,
+    "x86": false
+  }
+}
