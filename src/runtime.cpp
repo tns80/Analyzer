@@ -143,7 +143,7 @@ static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases){
   }else if(!options.exe.empty()){
    auto stat=analyze(options.exe);if(stat.exitCode)return stat;r=std::move(stat.report);hasStatic=true;expected=wide(r["application"]["path"]);r["staticBaseline"]=nullptr;
   }
-  r["schemaRevision"]=3;r["analyzerVersion"]="0.2.0";r["capabilities"]["runtimeAnalysis"]=true;
+  r["schemaRevision"]=3;r["analyzerVersion"]="0.3.0";r["capabilities"]["runtimeAnalysis"]=true;r["capabilities"]["apiTrace"]=true;
   r["analysis"]["mode"]=hasStatic?"static_runtime":"runtime_observation";r["analysis"]["startedAt"]=now();
   r["runtimeObservation"]=runtimeEmpty();auto& rt=r["runtimeObservation"];rt["sessionId"]=session();rt["startedAt"]=now();rt["status"]="complete";rt["selection"]={{"pid",options.pid?Json(options.pid):Json(nullptr)},{"exe",expected.empty()?Json(nullptr):Json(utf8(expected))}};
 #ifdef ANALYZER_TESTING

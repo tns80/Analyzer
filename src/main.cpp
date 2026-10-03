@@ -1,8 +1,13 @@
 #include "runtime.h"
+#include "trace_cli.h"
+#include <atomic>
 #include <iostream>
 #include <fcntl.h>
 #include <io.h>
 namespace {
+std::atomic<bool> cancelled=false;
+BOOL WINAPI cancellation(DWORD code){if(code==CTRL_C_EVENT || code==CTRL_BREAK_EVENT){cancelled.store(true);return TRUE;}return FALSE;}
+struct CancellationScope {CancellationScope(){cancelled=false;if(!SetConsoleCtrlHandler(cancellation,TRUE))throw analyzer::Error(5,"INTERNAL_ERROR","trace","Cannot register cancellation handler",GetLastError());}~CancellationScope(){SetConsoleCtrlHandler(cancellation,FALSE);}};
 bool emit(DWORD stream,const std::string& text){
  HANDLE h=GetStdHandle(stream);DWORD mode=0;
  if(GetConsoleMode(h,&mode)){
@@ -19,10 +24,22 @@ int wmain(int argc,wchar_t** argv){
  if(argc==2&&std::wstring(argv[1])==L"--help"){
   emit(STD_OUTPUT_HANDLE,"analyzer analyze <local.exe> [--json] [--output <new.json>] [--verbose]\n"
    "analyzer observe (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--cycles 1..20] [--interval-ms 0..1000] [--json] [--output <new.json>] [--verbose]\n"
-   "Static-only analyze; read-only Tool Help observe. No target execution or API trace.\n"
+   "analyzer trace (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--scope root|existing-tree] [--duration-ms 1..30000] [--max-events 1..20000] [--json] [--output <new.json>] [--verbose]\n"
+   "Static-only analyze; read-only Tool Help observe; fixed tz-core-1 instrumented trace of existing targets.\n"
+   "Trace defaults: duration 5000ms, max-events 20000, scope root. No target launch or timezone changes.\n"
    "Multiple exact-path instances require PID. Output never overwrites existing files.\n");return 0;
  }
- if(argc==2&&std::wstring(argv[1])==L"--version"){emit(STD_OUTPUT_HANDLE,"Analyzer 0.2.0 / schema 1 revision 3 / rules 0.1-r2\n");return 0;}
+ if(argc==2&&std::wstring(argv[1])==L"--version"){emit(STD_OUTPUT_HANDLE,"Analyzer 0.3.0 / schema 1 revisions 3 (analyze/observe), 4 (trace) / rules 0.1-r2\n");return 0;}
+ if(argc>=2 && std::wstring(argv[1])==L"trace") {
+  try {const auto options=trace::parseTraceOptions({argv+2,argv+argc});CancellationScope handler;
+   auto out=trace::trace(options,[]{return cancelled.load();},[&](const std::string& session){if(options.verbose)emit(STD_ERROR_HANDLE,"trace-ready "+session+"\n");});
+   const auto serialized=out.report.dump()+"\n";if(!options.output.empty())exportReport(options.output,out.report,serialized);
+   if(options.verbose || out.exitCode)emit(STD_ERROR_HANDLE,out.report.at("diagnostics").dump()+"\n");
+   const auto display="Instrumented trace: "+out.report.at("trace").at("status").dump()+"\nFindings: "+out.report.at("traceFindings").dump(2)+"\nLimitations: "+out.report.at("limitations").dump()+"\n";
+   if(!emit(STD_OUTPUT_HANDLE,options.json?serialized:display))return 6;return out.exitCode;
+  }catch(const Error& e){emit(STD_ERROR_HANDLE,Json({{"code",e.code},{"message",e.what()},{"nativeError",e.native}}).dump()+"\n");return e.exitCode;}
+   catch(const std::exception& e){emit(STD_ERROR_HANDLE,Json({{"code","INTERNAL_ERROR"},{"message",e.what()}}).dump()+"\n");return 5;}
+ }
  if(argc<3||(std::wstring(argv[1])!=L"analyze"&&std::wstring(argv[1])!=L"observe")){emit(STD_ERROR_HANDLE,"Expected analyze or observe; see --help\n");return 2;}
  bool runtime=std::wstring(argv[1])==L"observe",json=false,verbose=false;std::wstring output;ObserveOptions opts;std::vector<std::wstring> seen;
  try{

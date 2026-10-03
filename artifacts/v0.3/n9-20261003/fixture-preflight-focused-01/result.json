@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "actual-eight-fixture-preflight",
+      "status": "PASS",
+      "level": "BINARY_VERSION_RESOURCE_SOURCE_INSPECTION"
+    },
+    {
+      "case": "idempotent-same-root-no-rebuild",
+      "status": "PASS",
+      "level": "ACTUAL_WORKFLOW_REUSE"
+    },
+    {
+      "case": "wrong-binary-hash",
+      "expected": "REJECT",
+      "actualReason": "Fixture hash/PE mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "wrong-pe-machine",
+      "expected": "REJECT",
+      "actualReason": "Fixture architecture mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "unknown-source-kind",
+      "expected": "REJECT",
+      "actualReason": "Fixture provenance mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "wrong-source-sha",
+      "expected": "REJECT",
+      "actualReason": "Fixture provenance mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "missing-required-fixture-row",
+      "expected": "REJECT",
+      "actualReason": "",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "wrong-version-resource-oracle",
+      "expected": "REJECT",
+      "actualReason": "Version resource mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "wrong-output-path",
+      "expected": "REJECT",
+      "actualReason": "Fixture layout missing/mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "wrong-version-query-result",
+      "expected": "REJECT",
+      "actualReason": "Version resource mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    },
+    {
+      "case": "missing-destination-file",
+      "expected": "REJECT",
+      "actualReason": "Fixture layout missing/mismatch",
+      "status": "PASS",
+      "level": "TEST_SEAM_MANIFEST_MUTATION"
+    }
+  ],
+  "assetBytesUnchanged": true,
+  "targetAttach": "NOT_RUN",
+  "manifestSHA256": "0404b976f651910fe3965fa900a9724755c0a7d9ff610285ffb1e3931f57e667",
+  "helperSHA256": "731db758ad086178dd513c00ca01affea0ab9189b4f25d621ba0a27222a36201",
+  "testSHA256": "de97cc01dff89076674c0432a24fb2692cc21ff4d5496e13689f1a575ffcbc9b"
+}

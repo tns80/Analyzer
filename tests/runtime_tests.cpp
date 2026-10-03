@@ -38,7 +38,7 @@ TEST_CASE("RT-002 RT-027 preserved baseline validation and malformed references"
   std::ifstream in(f.path());Json r;in>>r;CHECK_NOTHROW(validateBaseline(r));auto copy=r;copy["evidence"].push_back(copy["evidence"][0]);CHECK_THROWS_AS(validateBaseline(copy),Error);copy=r;copy["framework"]["evidenceIds"].push_back("s:missing");CHECK_THROWS_AS(validateBaseline(copy),Error);copy=r;copy["evidence"][0]["source"]="runtime";CHECK_THROWS_AS(validateBaseline(copy),Error);
  }
 }
-TEST_CASE("RT-028 static envelope contains no runtime facts"){auto r=envelope(L"");CHECK(r["runtimeObservation"]["status"]=="not_run");CHECK(r["runtimeObservation"]["events"].empty());CHECK(r["capabilities"]["runtimeAnalysis"]==true);CHECK(r["capabilities"]["apiTrace"]==false);}
+TEST_CASE("RT-028 static envelope contains no runtime facts"){auto r=envelope(L"");CHECK(r["runtimeObservation"]["status"]=="not_run");CHECK(r["runtimeObservation"]["events"].empty());CHECK(r["capabilities"]["runtimeAnalysis"]==true);CHECK(r["capabilities"]["apiTrace"]==true);}
 
 TEST_CASE("RT-013 UNKNOWN architecture is not fabricated from static or native assumption"){
  Reset reset;runtimeFaults().unknownArchitecture=true;auto r=own();CHECK(r.report["application"]["runtimeArchitecture"]=="unknown");CHECK(r.report["runtimeObservation"]["status"]=="partial");CHECK(code(r.report,"UNKNOWN"));CHECK_FALSE(r.report["runtimeObservation"]["processes"].empty());

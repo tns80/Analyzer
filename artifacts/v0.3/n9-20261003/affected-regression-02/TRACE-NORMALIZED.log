@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctest binary="trace_tests" version="2.4.12">
+  <Options order_by="file" rand_seed="0" first="0" last="4294967295" abort_after="0" subcase_filter_levels="2147483647" case_sensitive="false" no_throw="false" no_skip="false"/>
+  <TestSuite>
+    <TestCase name="TR-017 TR-018 retained raw aggregation dedup sequence and stable identity" filename="trace_tests.cpp" line="49">
+      <OverallResultsAsserts successes="27" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-016 TR-017 aggregate key separates thread caller generation status and context" filename="trace_tests.cpp" line="70">
+      <OverallResultsAsserts successes="22" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-017 conflicting duplicate never adds raw or aggregate count" filename="trace_tests.cpp" line="89">
+      <OverallResultsAsserts successes="10" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-013 alias ambiguity and loss remain visible in aggregates" filename="trace_tests.cpp" line="96">
+      <OverallResultsAsserts successes="13" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 TEST_SEAM bounded interface start poll stop close cancel" filename="trace_tests.cpp" line="105">
+      <OverallResultsAsserts successes="15" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 request rejects malformed identities profiles budgets and scope" filename="trace_tests.cpp" line="117">
+      <SubCase name="nonce" filename="trace_tests.cpp" line="119">
+      </SubCase>
+      <SubCase name="session" filename="trace_tests.cpp" line="119">
+      </SubCase>
+      <SubCase name="PID" filename="trace_tests.cpp" line="120">
+      </SubCase>
+      <SubCase name="ticks leading zero" filename="trace_tests.cpp" line="120">
+      </SubCase>
+      <SubCase name="ticks overflow" filename="trace_tests.cpp" line="121">
+      </SubCase>
+      <SubCase name="invalid UTF8" filename="trace_tests.cpp" line="122">
+      </SubCase>
+      <SubCase name="arbitrary profile" filename="trace_tests.cpp" line="123">
+      </SubCase>
+      <SubCase name="event budget" filename="trace_tests.cpp" line="123">
+      </SubCase>
+      <SubCase name="root scope" filename="trace_tests.cpp" line="124">
+      </SubCase>
+      <SubCase name="evidence" filename="trace_tests.cpp" line="124">
+      </SubCase>
+      <OverallResultsAsserts successes="30" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 ready initial and late registration precede references" filename="trace_tests.cpp" line="128">
+      <OverallResultsAsserts successes="13" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 registration identity and immutable fields cannot be overwritten" filename="trace_tests.cpp" line="138">
+      <SubCase name="different stable field" filename="trace_tests.cpp" line="141">
+      </SubCase>
+      <SubCase name="wrong evidence" filename="trace_tests.cpp" line="142">
+      </SubCase>
+      <SubCase name="wrong ID" filename="trace_tests.cpp" line="143">
+      </SubCase>
+      <SubCase name="new generation while old live" filename="trace_tests.cpp" line="144">
+      </SubCase>
+      <OverallResultsAsserts successes="28" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-034 normalized unload reload retains generations and rejects late old events" filename="trace_tests.cpp" line="148">
+      <OverallResultsAsserts successes="15" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-007 TR-034 initially missing UCRT has no window and permits a new late registration" filename="trace_tests.cpp" line="157">
+      <SubCase name="generation cannot restart at zero" filename="trace_tests.cpp" line="173">
+      </SubCase>
+      <SubCase name="late load then unload and reload" filename="trace_tests.cpp" line="177">
+      </SubCase>
+      <OverallResultsAsserts successes="33" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-017 normalized event dedup freezes receivedAt and detects semantic conflict" filename="trace_tests.cpp" line="194">
+      <OverallResultsAsserts successes="11" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-039 normalized cross-reference mismatches never create events" filename="trace_tests.cpp" line="201">
+      <SubCase name="session" filename="trace_tests.cpp" line="203">
+      </SubCase>
+      <SubCase name="process" filename="trace_tests.cpp" line="203">
+      </SubCase>
+      <SubCase name="module" filename="trace_tests.cpp" line="204">
+      </SubCase>
+      <SubCase name="evidence" filename="trace_tests.cpp" line="204">
+      </SubCase>
+      <SubCase name="backend" filename="trace_tests.cpp" line="205">
+      </SubCase>
+      <SubCase name="sequence" filename="trace_tests.cpp" line="205">
+      </SubCase>
+      <SubCase name="caller" filename="trace_tests.cpp" line="206">
+      </SubCase>
+      <SubCase name="binding" filename="trace_tests.cpp" line="206">
+      </SubCase>
+      <OverallResultsAsserts successes="48" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 zero-event complete window, cancellation and unconfirmed close" filename="trace_tests.cpp" line="209">
+      <SubCase name="complete zero events" filename="trace_tests.cpp" line="211">
+      </SubCase>
+      <SubCase name="cancel" filename="trace_tests.cpp" line="212">
+      </SubCase>
+      <SubCase name="missing window close" filename="trace_tests.cpp" line="213">
+      </SubCase>
+      <OverallResultsAsserts successes="21" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 fixed candidates are independent of notices and cancelled queue is excluded" filename="trace_tests.cpp" line="216">
+      <OverallResultsAsserts successes="8" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 identity failure is not attach denial" filename="trace_tests.cpp" line="224">
+      <OverallResultsAsserts successes="3" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 frozen budget never refills failed attempts" filename="trace_tests.cpp" line="229">
+      <OverallResultsAsserts successes="39" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 rejected ready leaves no registrations and requires one start ACK" filename="trace_tests.cpp" line="243">
+      <OverallResultsAsserts successes="11" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="TR-004 loss and all normalized lifecycle notices through FakeBackend" filename="trace_tests.cpp" line="253">
+      <OverallResultsAsserts successes="14" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N2 REAL_OS own Observer lease shares handle across cycles and preserves revision3" filename="trace_tests.cpp" line="264">
+      <OverallResultsAsserts successes="14" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N7 real normalized acceptance drives only initial barrier; unavailable/dynamic/duplicate keep semantics" filename="trace_tests.cpp" line="272">
+      <OverallResultsAsserts successes="15" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N7 failure finalization preserves real cause, accepted facts and frozen partition" filename="trace_tests.cpp" line="292">
+      <SubCase name="A sixteen success with C18 remains partial due only budget" filename="trace_tests.cpp" line="297">
+      </SubCase>
+      <SubCase name="B failed prefix target with real windows on remaining ready targets" filename="trace_tests.cpp" line="298">
+      </SubCase>
+      <SubCase name="C all attempted failed" filename="trace_tests.cpp" line="299">
+      </SubCase>
+      <SubCase name="D unattempted cancelled queue" filename="trace_tests.cpp" line="300">
+      </SubCase>
+      <SubCase name="F missing shutdown notice unconfirmed terminal" filename="trace_tests.cpp" line="301">
+      </SubCase>
+      <OverallResultsAsserts successes="464" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N7 first transport failure cause is not overwritten by stop or cleanup" filename="trace_tests.cpp" line="332">
+      <OverallResultsAsserts successes="11" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 TR-035 actual transport failure preserves prefix and nullable unknown loss" filename="trace_tests.cpp" line="342">
+      <SubCase name="protocol" filename="trace_tests.cpp" line="347">
+      </SubCase>
+      <OverallResultsAsserts successes="17" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 transport error before recording never invents loss or windows" filename="trace_tests.cpp" line="357">
+      <OverallResultsAsserts successes="5" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 gap after start authorization before first window has unknown loss without fake coverage" filename="trace_tests.cpp" line="363">
+      <OverallResultsAsserts successes="9" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 TR-037 raw count/UTF8 cap preserves prefix and counts proved refusal" filename="trace_tests.cpp" line="369">
+      <OverallResultsAsserts successes="29" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 TR-034 scoped hook failure leaves other bindings usable without fake windows" filename="trace_tests.cpp" line="387">
+      <OverallResultsAsserts successes="26" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 TR-033 unsupported architecture model rejects trace without guessing or attempts" filename="trace_tests.cpp" line="404">
+      <OverallResultsAsserts successes="8" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 TR-037 binding64 cap includes prior generations, exact duplicate costs nothing" filename="trace_tests.cpp" line="413">
+      <OverallResultsAsserts successes="74" failures="0" test_case_success="true"/>
+    </TestCase>
+    <TestCase name="N8 TR-037 normalized owned-buffer upper charge rejects before32MiB and preserves earlier bindings" filename="trace_tests.cpp" line="426">
+      <OverallResultsAsserts successes="1059" failures="0" test_case_success="true"/>
+    </TestCase>
+  </TestSuite>
+  <OverallResultsAsserts successes="2092" failures="0"/>
+  <OverallResultsTestCases successes="30" failures="0" skipped="0"/>
+</doctest>

@@ -31,7 +31,7 @@ $fatalOutput=Join-Path $testRoot 'fatal.json'
 Run 'TEST-CLI-011-fatal' @('analyze',(Join-Path $testRoot 'absent.exe'),'--json','--output',$fatalOutput) 3 {param($o,$e) ($o|ConvertFrom-Json).analysis.status -eq 'failed' -and -not (Test-Path -LiteralPath $fatalOutput)}
 Run 'TEST-CLI-010-bad' @('analyze',$inputPath,'--launch') 2 {param($o,$e) $o.Length -eq 0}
 Run 'TEST-CLI-010-help' @('--help') 0 {param($o,$e) $o.Contains('Static-only')}
-Run 'TEST-CLI-010-version' @('--version') 0 {param($o,$e) $o.Contains('0.2.0')}
+Run 'TEST-CLI-010-version' @('--version') 0 {param($o,$e) $o.Contains('0.3.0')}
 $ownDir=Join-Path $testRoot 'canary';[IO.Directory]::CreateDirectory($ownDir)|Out-Null
 $ownCanary=Join-Path $ownDir 'canary.exe';[IO.File]::Copy($Canary,$ownCanary);$marker=Join-Path $ownDir 'canary.marker'
 # Explicitly permitted self-test of project-owned canary only.

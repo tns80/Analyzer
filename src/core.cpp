@@ -119,9 +119,9 @@ Json envelope(const std::wstring& requested){
  Json tz={{"win32Api","unknown"},{"registry","unknown"},{"icu","unknown"},{"java","unknown"},{"node","unknown"}},te;
  for(auto it=tz.begin();it!=tz.end();++it)te[it.key()]=Json::array();
  return {
- {"schemaVersion",1},{"schemaRevision",3},{"analyzerVersion","0.2.0"},{"rulesetVersion","0.1-r2"},
+ {"schemaVersion",1},{"schemaRevision",3},{"analyzerVersion","0.3.0"},{"rulesetVersion","0.1-r2"},
  {"application",{{"requestedPath",utf8(requested)},{"path",nullptr},{"name",nullptr},{"sha256",nullptr},{"fileVersion",nullptr},{"productName",nullptr},{"companyName",nullptr},{"architecture","unknown"},{"runtimeArchitecture","unknown"},{"fileSize",nullptr},{"lastWriteTime",nullptr},{"identityStatus","unavailable"},{"metadataProvenance",nullptr},{"metadataLanguage",nullptr}}},
- {"capabilities",{{"staticAnalysis",true},{"runtimeAnalysis",true},{"apiTrace",false},{"registryTrace",false}}},
+ {"capabilities",{{"staticAnalysis",true},{"runtimeAnalysis",true},{"apiTrace",true},{"registryTrace",false}}},
  {"analysis",{{"mode","static"},{"status","complete"},{"startedAt",now()},{"durationMs",0},{"stageStatus",stage}}},
  {"framework",{{"type","unknown"},{"confidence",0.0},{"confidenceLevel","unknown"},{"scoreMeaning","heuristic_not_probability"},{"evidenceIds",Json::array()},{"components",Json::array()},{"candidates",Json::array()}}},
  {"staticBaseline",nullptr},{"runtimeObservation",runtimeEmpty()},{"processModel",{{"type","unknown"}}},{"timezoneSources",tz},{"timezoneSourceEvidence",te},{"recommendedAdapters",Json::array()},{"evidence",Json::array()},

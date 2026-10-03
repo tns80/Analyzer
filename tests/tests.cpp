@@ -48,8 +48,8 @@ static void validateTypes(const Json& r){
 static Result validatedAnalyze(const std::wstring& path){
  auto result=analyzer::analyze(path);const auto& r=result.report;validateTypes(r);
  for(const char* k:{"schemaVersion","schemaRevision","analyzerVersion","rulesetVersion","application","capabilities","analysis","framework","processModel","timezoneSources","timezoneSourceEvidence","recommendedAdapters","evidence","staticAnalysis","diagnostics","limitations"})CHECK(r.contains(k));
- CHECK(r["schemaVersion"]==1);CHECK(r["schemaRevision"]==3);CHECK(r["analyzerVersion"]=="0.2.0");CHECK(r["rulesetVersion"]=="0.1-r2");
- CHECK(r["capabilities"]==Json({{"staticAnalysis",true},{"runtimeAnalysis",true},{"apiTrace",false},{"registryTrace",false}}));
+ CHECK(r["schemaVersion"]==1);CHECK(r["schemaRevision"]==3);CHECK(r["analyzerVersion"]=="0.3.0");CHECK(r["rulesetVersion"]=="0.1-r2");
+ CHECK(r["capabilities"]==Json({{"staticAnalysis",true},{"runtimeAnalysis",true},{"apiTrace",true},{"registryTrace",false}}));
  CHECK(r["analysis"]["mode"]=="static");CHECK(r["analysis"]["durationMs"].is_number_integer());
  CHECK(r["application"]["runtimeArchitecture"]=="unknown");CHECK(r["processModel"]["type"]=="unknown");CHECK(r["recommendedAdapters"].empty());
  for(const char* k:{"requestedPath","path","name","sha256","fileVersion","productName","companyName","architecture","runtimeArchitecture","fileSize","lastWriteTime","identityStatus","metadataProvenance","metadataLanguage"})CHECK(r["application"].contains(k));

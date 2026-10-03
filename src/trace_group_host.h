@@ -19,8 +19,9 @@ struct GroupHostTestHooks {
 #endif
 class TraceGroupHost {
 public:
-    TraceGroupHost(FrozenSelection frozen,Scope scope,const std::wstring& workerBinary,const std::filesystem::path& evidence,Limits limits={})
-        :frozen_(std::move(frozen)),evidence_(evidence) {
+    TraceGroupHost(FrozenSelection frozen,Scope scope,const std::wstring& workerBinary,const std::filesystem::path& evidence,Limits limits={},
+                   std::function<bool()> cancelled={},std::function<void(const std::string&)> ready={})
+        :frozen_(std::move(frozen)),evidence_(evidence),cancelled_(std::move(cancelled)),readyCallback_(std::move(ready)),startedAt_(now()) {
         using namespace workerclient;
         for(const auto& lease:frozen_.leases)held_.emplace(lease.identity->id,lease.identity);
         const auto guid=randomHex();
@@ -41,6 +42,7 @@ public:
         worker_->idle=[this] {
             if(!stopping_ && WaitForSingleObject(held_.at(request_.rootProcessId)->handle.h,0)==WAIT_OBJECT_0)stop(StopReason::parent_exit);
             if(!stopping_ && worker_->deadlines.durationDue(workerclient::Clock::now(),request_.limits.durationMs))stop(StopReason::duration_elapsed);
+            if(!stopping_ && cancelled_ && cancelled_())stop(StopReason::cancelled);
 #ifdef ANALYZER_TESTING
             if(!stopping_ && hooks.stopRequested && hooks.stopRequested())stop(StopReason::cancelled);
 #endif
@@ -52,6 +54,19 @@ public:
     const SessionModel& model()const{return *model_;}
     const SessionRequest& request()const{return request_;}
     const FrozenSelection& frozen()const{return frozen_;}
+    const BackendDescriptor& descriptor()const{return descriptor_;}
+    const std::string& startedAt()const{return startedAt_;}
+    const std::optional<std::string>& completedAt()const{return completedAt_;}
+    const std::optional<std::string>& recordingStartedAt()const{return recordingStartedAt_;}
+    const std::optional<std::string>& recordingEndedAt()const{return recordingEndedAt_;}
+    CleanupResult cleanupResult()const {
+        CleanupResult result;
+        if(!completedAt_)return result;
+        result.status=cleanup_.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed;
+        for(const auto& t:model_->targets())result.affectedProcessIds.push_back(t.identity.processId);
+        if(result.status==CleanupStatus::unconfirmed)result.diagnostics.push_back({FailureCode::cleanup_unconfirmed,Stage::stop,{},{},{},"Owned worker cleanup was not confirmed within the absolute deadline"});
+        return result;
+    }
     DWORD workerPid()const{return GetProcessId(worker_->process.h);}
     bool closed()const{return closed_;}
     void prepare() {
@@ -68,13 +83,14 @@ public:
         while(!closed_ && settled_.size()<request_.targets.size())step();
     }
     void record() {
-        if(closed_)return;
+        if(closed_ || stopping_)return;
         if(ready_.empty()){stop(StopReason::backend_error);return;}
         workerclient::accepted(model_->startRecording({ready_.begin(),ready_.end()}));
         recorded_=true;worker_->send("start",{{"phase","record"}});
     }
     void stop(StopReason reason) {
         if(stopping_ || closed_)return;stopping_=true;worker_->deadlines.stopRequested(workerclient::Clock::now());model_->requestStop(reason);
+        if(recordingStartedAt_ && !recordingEndedAt_)recordingEndedAt_=now();
 #ifdef ANALYZER_TESTING
         if(hooks.milestone)hooks.milestone("stopRequested",{{"reason",reason==StopReason::duration_elapsed?"duration_elapsed":reason==StopReason::parent_exit?"parent_exit":reason==StopReason::cancelled?"cancelled":reason==StopReason::budget?"budget":"backend_error"}});
 #endif
@@ -217,6 +233,7 @@ public:
         DWORD exit=STILL_ACTIVE;check(GetExitCodeProcess(worker_->process.h,&exit),"worker exit query");
         if(!closed_)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
         if(model_->lifecycle()!=Lifecycle::closed && closed_)model_->finish(cleanup_.at("cleanupStatus")=="complete"?CleanupStatus::complete:CleanupStatus::unconfirmed);
+        if(model_->lifecycle()==Lifecycle::closed && !completedAt_)completedAt_=now();
         Json out{{"driverStatus","PASS"},{"snapshotIsFinal",model_->lifecycle()==Lifecycle::closed},{"workerPid",workerPid()},{"workerExitCode",exit},{"cleanup",cleanup_},
                  {"traceStatus",model_->status()==SessionStatus::complete?"complete":model_->status()==SessionStatus::partial?"partial":"failed"},
                  {"sessionId",request_.sessionId},{"targets",Json::array()},{"excluded",Json::array()},{"events",Json::array()},
@@ -278,6 +295,7 @@ private:
         if(announced_ || !recorded_ || ready_.empty())return;
         if(!initialBarrier_.complete(ready_))return;
         announced_=true;worker_->deadlines.barrierEstablished(workerclient::Clock::now());
+        recordingStartedAt_=now();if(readyCallback_)readyCallback_(request_.sessionId);
 #ifdef ANALYZER_TESTING
         if(hooks.milestone)hooks.milestone("recording",{{"workerPid",workerPid()},{"sessionId",request_.sessionId}});
 #endif
@@ -288,6 +306,10 @@ private:
     std::set<std::string> settled_,ready_;InitialCoverageBarrier initialBarrier_;
     bool stopping_=false,recorded_=false,closed_=false,announced_=false;
     bool rootStopped_=false;
+    std::function<bool()> cancelled_;
+    std::function<void(const std::string&)> readyCallback_;
+    std::string startedAt_;
+    std::optional<std::string> completedAt_,recordingStartedAt_,recordingEndedAt_;
     Json cleanup_;
 };
 }
