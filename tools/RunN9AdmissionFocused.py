@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 build_id, run_id, phase = sys.argv[1:4]
-assert phase in ('wiring', 'focused', 'boundary')
+assert phase in ('wiring', 'ready', 'focused', 'boundary')
 out = root / 'artifacts/v0.3/n9-20261003' / run_id
 out.mkdir(parents=True, exist_ok=False)
 manifest_path = root / 'artifacts/v0.3/n9-20261003' / build_id / 'result.json'
@@ -25,6 +25,7 @@ assert all(digest(Path(x['path'])) == x['sha256'] for x in manifest['inputs']), 
 assert digest(binary) == next(x['sha256'] for x in manifest['binaries'] if Path(x['path']) == binary)
 command = [str(binary), '--no-colors', '--reporters=xml', '--no-path-filenames', '--abort-after=1']
 command += {'wiring': ['--test-case=*policy wiring*'],
+            'ready': ['--test-case=*Ready allocation preview exceptions*'],
             'focused': ['--test-case-exclude=*capacity boundary02*,*policy wiring*'],
             'boundary': ['--test-case=*capacity boundary02*']}[phase]
 result = {'kind': 'N9_REPORT_ADMISSION_FOCUSED', 'phase': phase, 'status': 'IN_PROGRESS',

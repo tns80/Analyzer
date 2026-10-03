@@ -1,0 +1,42 @@
+{
+  "kind": "INTERNAL_READY_AV_CAUSAL_REVIEW",
+  "level": "TEST_ONLY_DIAGNOSTIC + PINNED_SOURCE",
+  "acceptance": "NOT_APPLICABLE",
+  "targetAttach": "NOT_RUN",
+  "originalFocused01": "FAIL_RETAINED",
+  "originalCrashRecord": "UNKNOWN_NO_STACK_RETAINED",
+  "diagnosedMechanism": "Allocation ordinal0: staging map constructor throws; SessionModel catch calls receipt discard; Plan{} map sentinel allocates in noexcept discard and throws; doctest terminate handler tries constructing std::string report, also fails under active failpoint, recursively terminates and ends in access violation.",
+  "proof": {
+    "firstAllocationFailure": "Ready staging map constructor; SessionModel accept line253",
+    "secondAllocationFailure": "ReportAdmission discard line18; FaultPolicy discard; SessionModel catch line419",
+    "thirdAndRepeatedFailure": "std::string constructor; doctest FatalConditionHandler terminate lambda line4723; repeated nested allocator/terminate frames",
+    "lastPhase": "ledger-discard-enter",
+    "allocationOrdinal": 0,
+    "readyModelCommit": "NOT_REACHED",
+    "discardReturn": "NOT_REACHED",
+    "ledgerCommit": "NOT_REACHED",
+    "receipt": "Direct pending Plan retained after previous forced-preview throw/discard; no Ready acceptance",
+    "historicalInferenceBoundary": "Exact Release reproduced AV without full PDB stack. Equivalent core source/library plus symbol TEST_ONLY run establishes this local failure mechanism; diagnostic is not focused PASS and original historical root field is not rewritten."
+  },
+  "symbolization": "Installed pinned VS DIA read exact PDB via DLL class factory, no registration or install. Linker map with differing text was rejected and not used.",
+  "bindingFixtureClassification": "TEST_FIXTURE_INVALID_SEQUENCE: open coverage followed by initial HOOK_INSTALL_FAILED same generation",
+  "sharedTransitionBoundary": "Sealed model accepts this TEST_SEAM transition; optional negative would need shared-semantics review. Do not alter shared model or validator. Correct the illegal fixture sequence instead.",
+  "evidence": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\ready-av-diagnostic-01\\result.json",
+      "sha256": "56e5cded295182958b8bbab8c4b3971a89969a0e2cc21a6362b0ab77a0e51398"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\ready-av-symbol-diagnostic-01\\result.json",
+      "sha256": "6a6de1df9a5ccd4bf2799958282c2a21bf1b22dbb3fa196fd244eb25ea29cf34"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\ready-av-symbol-diagnostic-02\\result.json",
+      "sha256": "02e1e97832a063ff7d8c07ea295fd529b89c61712da9353606114a7e781c9948"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\ready-av-symbolization-02\\resolved.json",
+      "sha256": "ab987311d32d50528585ad60db498f13746afbbf51cc134452118413e15edfb8"
+    }
+  ]
+}

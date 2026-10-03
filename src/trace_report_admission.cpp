@@ -89,7 +89,7 @@ bool ReportAdmission::choose(Plan p){const auto value=(p.event?control_:p.contro
         if(old!=aggregates_.end())p.old=&old->second;
         else{AggregateMap allocation;allocation.emplace(p.aggregateKey,p.aggregate);p.node=allocation.extract(allocation.begin());}
     }
-    if(decision.accepted)pending_=std::move(p);last_=decision;return last_.accepted;
+    if(decision.accepted)pending_.emplace(std::move(p));last_=decision;return last_.accepted;
 }
 bool ReportAdmission::binding(const SessionModel& m,const BindingRegistration& b){if(blocked_)return false;
     BindingState state{b};state.terminal=b.resolution==Resolution::unresolved;Plan p;p.control=control(m,&state);p.data=data_;return choose(std::move(p));}
@@ -119,12 +119,15 @@ bool ReportAdmission::notice(const SessionModel& m,const BackendNotice& n){
     Plan p;p.control=control(m,b?&*b:nullptr,&n);p.data=data_;return choose(std::move(p));
 }
 void ReportAdmission::committed(const SessionModel&) noexcept {
-    if(pending_.event){
-        if(pending_.old)*pending_.old=pending_.aggregate;
-        else{aggregates_.insert(std::move(pending_.node));++pending_.finding->refs;}
-        data_=pending_.data;
-    }else{control_=pending_.control.bytes;findings_.swap(pending_.control.findings);data_=pending_.data;}
-    pending_=Plan{};
+    // No pending receipt is an internal precondition failure, never a mutation.
+    if(!pending_)return;
+    auto& plan=*pending_;
+    if(plan.event){
+        if(plan.old)*plan.old=plan.aggregate;
+        else{aggregates_.insert(std::move(plan.node));++plan.finding->refs;}
+        data_=plan.data;
+    }else{control_=plan.control.bytes;findings_.swap(plan.control.findings);data_=plan.data;}
+    pending_.reset(); // destroy/release only; never default-construct a map
 }
 void ReportAdmission::reset(const SessionModel& m){
     if(!m.events().empty() || !m.bindings().empty())throw std::logic_error("Policy installation precedes the first registration");
@@ -134,9 +137,16 @@ void ReportAdmission::changed(const SessionModel& m) noexcept {
     blocked_|=std::any_of(m.diagnostics().begin(),m.diagnostics().end(),[](const auto& x){return x.code==FailureCode::trace_budget_exceeded;});
 }
 std::size_t ReportAdmission::residentBytes()const noexcept{
+    // Pinned MSVC sentinel storage includes the value-shaped node even when
+    // its value is not initialized. Three resident heads plus one optional
+    // prepared Control head are separately charged, not hidden per-node slack.
+    static_assert(sizeof(std::_Tree_node<AggregateMap::value_type,void*>)+64<=256);
+    static_assert(sizeof(std::_Tree_node<decltype(findings_)::value_type,void*>)+64<=256);
+    static_assert(sizeof(std::_Tree_node<decltype(refusedPerProcess_)::value_type,void*>)+64<=256);
     const auto str=[](const std::string& s){return s.capacity()>15?s.capacity()+65:0;};
     const auto opt=[&](const std::optional<std::string>& s){return s?str(*s):0;};
-    std::size_t n=sizeof(*this)+128+nodes(aggregates_)+nodes(findings_)+nodes(refusedPerProcess_)+str(pending_.aggregateKey)+str(pending_.findingKey);
+    std::size_t n=sizeof(*this)+128+3*256+nodes(aggregates_)+nodes(findings_)+nodes(refusedPerProcess_);
+    if(pending_)n+=str(pending_->aggregateKey)+str(pending_->findingKey);
     n+=opt(context_.startedAt)+opt(context_.completedAt)+opt(context_.recordingStartedAt)+opt(context_.recordingEndedAt);
     n+=context_.cleanup.affectedProcessIds.capacity()*sizeof(std::string)+64;
     for(const auto& id:context_.cleanup.affectedProcessIds)n+=str(id);
@@ -144,7 +154,7 @@ std::size_t ReportAdmission::residentBytes()const noexcept{
         n+=list->capacity()*sizeof(TraceFailure)+64;for(const auto& f:*list)n+=str(f.message)+opt(f.processId)+opt(f.bindingId);
     }return n;
 }
-std::size_t ReportAdmission::pendingResidentBytes()const noexcept{return nodes(pending_.control.findings)+(pending_.node?sizeof(std::pair<const std::string,AggregateBytes>)+128+pending_.node.key().capacity()+65:0);}
+std::size_t ReportAdmission::pendingResidentBytes()const noexcept{return pending_?256+nodes(pending_->control.findings)+(pending_->node?sizeof(std::pair<const std::string,AggregateBytes>)+128+pending_->node.key().capacity()+65:0):0;}
 std::optional<std::uint64_t> ReportAdmission::refusedEvent(const EventEntry& e){
     const auto h=sha256(e.eventId);std::array<unsigned char,32> receipt{};
     for(std::size_t i=0;i<32;++i)receipt[i]=static_cast<unsigned char>(std::stoul(h.substr(i*2,2),nullptr,16));

@@ -12,8 +12,32 @@
 using namespace analyzer;
 using namespace analyzer::trace;
 using namespace analyzer::trace::reportprojection;
-namespace allocationProof {thread_local long long fail=-1;thread_local bool forbidden=false;}
-void* operator new(std::size_t n){if(allocationProof::forbidden || allocationProof::fail==0)throw std::bad_alloc();if(allocationProof::fail>0)--allocationProof::fail;if(auto p=std::malloc(n?n:1))return p;throw std::bad_alloc();}
+namespace allocationProof {thread_local long long fail=-1;thread_local bool forbidden=false;thread_local unsigned long long attempts=0,failures=0;
+#ifdef ANALYZER_N9_READY_DIAGNOSTIC
+thread_local long long ordinal=-1;
+HANDLE log=INVALID_HANDLE_VALUE;const char* phase="before-case";
+void mark(const char* next){phase=next;if(log==INVALID_HANDLE_VALUE)return;char b[256];
+    const int n=_snprintf_s(b,sizeof(b),_TRUNCATE,"phase=%s ordinal=%lld remaining=%lld forbidden=%d allocationAttempts=%llu failures=%llu\r\n",phase,ordinal,fail,forbidden,attempts,failures);
+    DWORD wrote=0;if(n>0)WriteFile(log,b,n,&wrote,nullptr);FlushFileBuffers(log);}
+void open(){log=CreateFileA(ANALYZER_N9_ADMISSION_EVIDENCE "/ready-diagnostic-phases.log",GENERIC_WRITE,FILE_SHARE_READ,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);mark("ready-case-start");}
+void failed(){if(failures<32 || failures%1024==0)mark(phase);
+    if(failures<=5){void* pcs[32]{};const auto count=CaptureStackBackTrace(0,32,pcs,nullptr);char b[2048];
+        int pos=_snprintf_s(b,sizeof(b),_TRUNCATE,"ALLOCSTACK %llu %lld",failures,ordinal);
+        for(unsigned i=0;i<count && pos>0 && pos<1900;++i)pos+=_snprintf_s(b+pos,sizeof(b)-pos,_TRUNCATE," %llx",reinterpret_cast<unsigned long long>(pcs[i]));
+        OutputDebugStringA(b);}}
+
+#else
+void mark(const char*){}
+#endif
+}
+void* operator new(std::size_t n){
+    ++allocationProof::attempts;
+    if(allocationProof::forbidden || allocationProof::fail==0){
+        ++allocationProof::failures;
+#ifdef ANALYZER_N9_READY_DIAGNOSTIC
+        allocationProof::failed();
+#endif
+        throw std::bad_alloc();}if(allocationProof::fail>0)--allocationProof::fail;if(auto p=std::malloc(n?n:1))return p;throw std::bad_alloc();}
 void* operator new[](std::size_t n){return ::operator new(n);}
 void operator delete(void* p)noexcept{std::free(p);}
 void operator delete[](void* p)noexcept{std::free(p);}
@@ -84,8 +108,8 @@ public:
     bool event(const SessionModel& m,const TraceEvent& e)override{return check(actual->event(m,e));}
     bool coverage(const SessionModel& m,const Coverage& c)override{return check(actual->coverage(m,c));}
     bool notice(const SessionModel& m,const BackendNotice& n)override{return check(actual->notice(m,n));}
-    void committed(const SessionModel& m)noexcept override{actual->committed(m);allocationProof::forbidden=false;}
-    void discard()noexcept override{actual->discard();allocationProof::forbidden=false;}
+    void committed(const SessionModel& m)noexcept override{allocationProof::mark("ledger-committed-enter");actual->committed(m);allocationProof::mark("ledger-committed-return");allocationProof::forbidden=false;}
+    void discard()noexcept override{allocationProof::mark("ledger-discard-enter");actual->discard();allocationProof::mark("ledger-discard-return");allocationProof::forbidden=false;}
     void reset(const SessionModel& m)override{actual->reset(m);}
     void changed(const SessionModel& m)noexcept override{actual->changed(m);}
     std::size_t residentBytes()const noexcept override{return sizeof(*this)+actual->residentBytes();}
@@ -127,25 +151,68 @@ TEST_CASE("N9 new existing aggregate digit changes IDs references and duplicate 
     CHECK(r.report.at("trace").at("aggregates").size()==2);CHECK(r.report.at("traceFindings").front().at("traceEvidenceIds").size()==2);
     CHECK(appendedBytes(r.report)<=f.policy->charge()+ReportAdmission::terminalMaximumDelta());CHECK_NOTHROW(validateTraceReport(r.report,&old,&f.context,&f.frozen.candidates));
 }
-TEST_CASE("N9 binding failure projection real incomplete close and null cleanup independent"){
+TEST_CASE("N9 hook install failure before any coverage preserves reason without invented window"){
+    Fixture fail(true,false);accepted(*fail.model,Ready{fail.b.processId,true,{fail.b}});
+    accepted(*fail.model,TraceFailure{FailureCode::hook_install_failed,Stage::hook,fail.b.processId,fail.b.bindingId,{},"TEST_SEAM initial hook install failure"});
+    const auto fr=fail.finish(false,CleanupStatus::unconfirmed);const auto& b=fr.report.at("trace").at("bindings").front();
+    CHECK(b.at("status")=="failed");CHECK(b.at("windows").empty());CHECK(b.at("reasonCodes")==Json::array({"HOOK_INSTALL_FAILED"}));
+    CHECK(fr.report.at("trace").at("events").empty());CHECK(fr.report.at("trace").at("aggregates").empty());
+    for(const auto& e:fr.report.at("evidence"))CHECK(e.at("source")!="trace");
+    for(const auto& f:fr.report.at("traceFindings")){CHECK(f.at("traceEvidenceIds").empty());CHECK(f.at("status")!="not_observed_in_window");}
+    CHECK_NOTHROW(validateTraceReport(fr.report,&fail.prior.report,&fail.context,&fail.frozen.candidates));
+}
+TEST_CASE("N9 valid coverage then stop preserves real incomplete and unknown close independently"){
     Fixture f;auto c=f.window;c.window.activeUntil="2026-10-03T04:00:00.700Z";c.window.complete=false;c.status=BindingStatus::partial;c.reasonCodes={FailureCode::trace_cancelled};
     const auto p=f.policy->previewCoverage(*f.model,c);accepted(*f.model,c);CHECK(f.policy->charge()==p.projected);
-    f.model->requestStop(StopReason::cancelled);const auto real=f.finish(false);CHECK(real.report.at("trace").at("bindings").front().at("windows").front().at("activeUntil")==c.window.activeUntil);
+    f.model->requestStop(StopReason::cancelled);const auto real=f.finish(false);const auto& b=real.report.at("trace").at("bindings").front();
+    CHECK(b.at("status")=="partial");CHECK(b.at("windows").size()==1);CHECK(b.at("windows").front().at("activeFrom")==f.window.window.activeFrom);
+    CHECK(b.at("windows").front().at("activeUntil")==c.window.activeUntil);CHECK_FALSE(b.at("windows").front().at("complete").get<bool>());
     CHECK(real.report.at("traceFindings").front().at("status")!="not_observed_in_window");
-    Fixture null;const auto r=null.finish(false);CHECK(r.report.at("trace").at("cleanup").at("status")=="complete");CHECK(r.report.at("trace").at("bindings").front().at("windows").front().at("activeUntil").is_null());
-    Fixture fail;accepted(*fail.model,TraceFailure{FailureCode::hook_install_failed,Stage::hook,fail.b.processId,fail.b.bindingId,{},"TEST_SEAM binding install failure"});
-    const auto fr=fail.finish(false,CleanupStatus::unconfirmed);CHECK(fr.report.at("trace").at("bindings").front().at("status")=="failed");CHECK_NOTHROW(validateTraceReport(fr.report));
+    Fixture null;const auto r=null.finish(false);CHECK(r.report.at("trace").at("cleanup").at("status")=="complete");
+    CHECK(r.report.at("trace").at("bindings").front().at("status")=="partial");CHECK(r.report.at("trace").at("bindings").front().at("windows").front().at("activeUntil").is_null());
+    CHECK_FALSE(r.report.at("trace").at("bindings").front().at("windows").front().at("complete").get<bool>());
+    CHECK(r.report.at("traceFindings").front().at("status")!="not_observed_in_window");
+    CHECK_NOTHROW(validateTraceReport(real.report,&f.prior.report,&f.context,&f.frozen.candidates));CHECK_NOTHROW(validateTraceReport(r.report,&null.prior.report,&null.context,&null.frozen.candidates));
 }
 TEST_CASE("N9 Ready allocation preview exceptions no ghosts and nonallocating commit"){
+#ifdef ANALYZER_N9_READY_DIAGNOSTIC
+    allocationProof::open();
+#endif
     Fixture f(false,false,false);auto p=fault(f);auto second=f.b;second.api="GetDynamicTimeZoneInformation";second.apiCandidates={*second.api};second.bindingId=bindingId(f.request.sessionId,second);
     const BackendNotice ready=Ready{f.b.processId,true,{f.b,second}};const auto before=f.snapshot();const auto charge=p->actual->charge();
-    p->previewThrow=true;CHECK_THROWS_AS(f.model->accept(ready,received),std::bad_alloc);CHECK(f.snapshot()==before);CHECK(p->actual->charge()==charge);CHECK(p->actual->pendingResidentBytes()==0);p->previewThrow=false;
-    unsigned throws=0;for(long long ordinal=0;;++ordinal){allocationProof::fail=ordinal;bool failed=false;
+    allocationProof::mark("forced-preview-throw");p->previewThrow=true;CHECK_THROWS_AS(f.model->accept(ready,received),std::bad_alloc);CHECK(f.snapshot()==before);CHECK(p->actual->charge()==charge);CHECK(p->actual->pendingResidentBytes()==0);p->previewThrow=false;
+    unsigned throws=0;for(long long ordinal=0;;++ordinal){
+#ifdef ANALYZER_N9_READY_DIAGNOSTIC
+        allocationProof::ordinal=ordinal;allocationProof::mark("allocation-sweep-before-accept");
+#endif
+        allocationProof::fail=ordinal;bool failed=false;
         try{auto error=f.model->accept(ready,received);allocationProof::fail=-1;REQUIRE_FALSE(error);}catch(const std::bad_alloc&){allocationProof::fail=-1;failed=true;}
         if(!failed)break;++throws;CHECK(f.snapshot()==before);CHECK(p->actual->charge()==charge);CHECK(p->actual->pendingResidentBytes()==0);
     }
     CHECK(throws>0);CHECK(f.model->bindings().size()==2);evidence("ready-exceptions.json",{{"allocationOrdinalsRejected",throws},{"status","PASS"},{"level","TEST_SEAM"}});
-    Fixture noAlloc(false,false,false);auto q=fault(noAlloc);q->commitNoAllocation=true;CHECK_NOTHROW(accepted(*noAlloc.model,Ready{noAlloc.b.processId,true,{noAlloc.b}}));CHECK_FALSE(allocationProof::forbidden);
+    Fixture noAlloc(false,false,false);auto q=fault(noAlloc);
+    const auto original=noAlloc.snapshot();const auto initialCharge=q->actual->charge();
+    const BindingRegistration candidate=noAlloc.b;
+    REQUIRE(q->actual->ready(*noAlloc.model,std::span(&candidate,1)));REQUIRE(q->actual->pendingResidentBytes()>0);
+    const auto beforeDiscard=allocationProof::attempts;allocationProof::forbidden=true;q->actual->discard();allocationProof::forbidden=false;
+    CHECK(allocationProof::attempts==beforeDiscard);CHECK(q->actual->charge()==initialCharge);CHECK(q->actual->pendingResidentBytes()==0);CHECK(noAlloc.snapshot()==original);
+    const auto beforeEmptyCommit=allocationProof::attempts;allocationProof::forbidden=true;q->actual->committed(*noAlloc.model);allocationProof::forbidden=false;
+    CHECK(allocationProof::attempts==beforeEmptyCommit);CHECK(noAlloc.snapshot()==original);CHECK(q->actual->charge()==initialCharge);
+    // Destroy an uncommitted receipt and its owner under allocation prohibition.
+    auto disposable=std::make_unique<ReportAdmission>(noAlloc.prior.report,noAlloc.context);disposable->reset(*noAlloc.model);
+    REQUIRE(disposable->ready(*noAlloc.model,std::span(&candidate,1)));
+    const auto beforeDestruction=allocationProof::attempts;allocationProof::forbidden=true;disposable.reset();allocationProof::forbidden=false;
+    CHECK(allocationProof::attempts==beforeDestruction);CHECK(noAlloc.snapshot()==original);
+    q->commitNoAllocation=true;CHECK_NOTHROW(accepted(*noAlloc.model,Ready{noAlloc.b.processId,true,{noAlloc.b}}));CHECK_FALSE(allocationProof::forbidden);
+    CHECK(noAlloc.model->bindings().size()==1);CHECK(q->actual->pendingResidentBytes()==0);const auto afterCommit=noAlloc.snapshot();const auto afterCharge=q->actual->charge();
+    const auto beforeCommittedCleanup=allocationProof::attempts;allocationProof::forbidden=true;q->actual->discard();q->actual->committed(*noAlloc.model);allocationProof::forbidden=false;
+    CHECK(allocationProof::attempts==beforeCommittedCleanup);CHECK(noAlloc.snapshot()==afterCommit);CHECK(q->actual->charge()==afterCharge);
+    const auto duplicate=noAlloc.model->accept(Ready{noAlloc.b.processId,true,{noAlloc.b}},received);REQUIRE(duplicate);CHECK(duplicate->code==FailureCode::protocol_error);
+    CHECK(noAlloc.snapshot().at("bindings")==afterCommit.at("bindings"));CHECK(q->actual->charge()==afterCharge);CHECK(q->actual->pendingResidentBytes()==0);
+    // Existing registration idempotency is preserved on the legal recording path.
+    REQUIRE_FALSE(f.model->startRecording({f.b.processId}));const auto identicalCharge=p->actual->charge();
+    const auto identicalBindings=f.snapshot().at("bindings");accepted(*f.model,BindingRegistered{f.b.processId,f.b});
+    CHECK(p->actual->charge()==identicalCharge);CHECK(f.snapshot().at("bindings")==identicalBindings);CHECK(p->actual->pendingResidentBytes()==0);
 }
 TEST_CASE("N9 event receipt allocation exceptions preview unchanged and commit no allocation"){
     Fixture f(false,false,false);auto p=fault(f);accepted(*f.model,Ready{f.b.processId,true,{f.b}});REQUIRE_FALSE(f.model->startRecording({f.b.processId}));

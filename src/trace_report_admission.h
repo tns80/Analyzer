@@ -15,7 +15,7 @@ public:
     bool event(const SessionModel&,const TraceEvent&)override;
     bool notice(const SessionModel&,const BackendNotice&)override;
     void committed(const SessionModel&)noexcept override;
-    void discard()noexcept override{pending_=Plan{};}
+    void discard()noexcept override{pending_.reset();}
     void reset(const SessionModel&)override;
     void changed(const SessionModel&)noexcept override;
     std::size_t residentBytes()const noexcept override;
@@ -43,7 +43,7 @@ private:
     std::size_t refusedCount_=0;
     std::map<std::string,std::uint64_t> refusedPerProcess_;
     std::uint64_t control_=0,data_=0;bool blocked_=false;
-    Plan pending_;Decision last_;
+    std::optional<Plan> pending_;Decision last_;
     Control control(const SessionModel&,const BindingState* replacement=nullptr,
         const BackendNotice* candidate=nullptr,std::span<const BindingRegistration> initial={})const;
     Plan eventPlan(const SessionModel&,const TraceEvent&)const;
