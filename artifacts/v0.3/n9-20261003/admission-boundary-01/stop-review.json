@@ -1,0 +1,114 @@
+{
+  "kind": "N9_REPORT_ADMISSION_MANDATORY_STOP",
+  "status": "FAIL_REPORT_ADMISSION",
+  "branch": "v0.3-s1.2",
+  "baseCheckpoint": "5cfceecdd21f24cc33399ca3469109164a18099a",
+  "N7": "COMPLETE_SEALED",
+  "N8": "COMPLETE_SEALED",
+  "N9": "NOT_COMPLETE",
+  "N10Plus": "NOT_STARTED",
+  "fixtureLayoutBlocker": "CLOSED_BY_NEW_CURRENT_9_OF_9_REGRESSION",
+  "historicalRegression01": "FAIL_RETAINED",
+  "level": "TEST_SEAM",
+  "realTargetOrNativeCausality": "NOT_PROVEN",
+  "productSourceChangesSinceFixtureRecoveryCheckpoint": false,
+  "audit": "NOT_RUN",
+  "completeGate": "NOT_RUN",
+  "targetAttach": "NOT_RUN",
+  "mandatoryGap": "Prospective48MiB derived-report admission before irreversible fact acceptance; final-size rejection is not admission",
+  "evidence": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\admission-boundary-01\\result.json",
+      "sha256": "c2e833f7bdadcd24cc69e466dfe6ba67eb47804b29932ffd9f704d3726ee2cd6"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\admission-boundary-01\\stdout.json",
+      "sha256": "6130434845c9720cfe44201fc1583e98fc2436f1d305159bfce1ff8b7c9afce9"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\admission-boundary-01\\build.log",
+      "sha256": "08bea52ce26284b6fcd5d75a819a85fa00015ac03a11267a830d3bbee8a41884"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_report_admission_probe.cpp",
+      "sha256": "26d7fe6f9c46d45685a58c52edfcfdf0fc87bad4069dccbf09c1ee5409cc22bd"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\RunN9AdmissionProbe.py",
+      "sha256": "5ee9887a1aff7d1dc964d9dd1af3c3ad8c0d4cf28303f04f01577a1b9e608055"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\affected-regression-02\\result.json",
+      "sha256": "f136b903ec9518f626a520412456e80c9d541d85007dcc182064a61b641939a1"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\affected-regression-01\\result.json",
+      "sha256": "f728ce78a882cdd5dc32a8e862c3cbf1fec9121f5c2a769febe0c422e66c5daa"
+    }
+  ],
+  "formalSources": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\V0.3_IMPLEMENTATION_SPEC.md",
+      "sha256": "dc45f9aeece6906e7642d42d7bc57f4b3c2e6475cd56f415bbdc97b6b362b890"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\V0.3_REPORT_CONTRACT_PROPOSAL.md",
+      "sha256": "f8ca65147225ce5eeba67aac640a9b5a9118e3427a79623476e14408bd3490a5"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\V0.3_ACCEPTANCE_TESTS.md",
+      "sha256": "a22378d5781c04d7be1ff6a0b1de37bb7ae23da10ba839b70b95d40e16f1d1db"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\V0.3_EXECUTION_PLAN.md",
+      "sha256": "eeaa739ee953c7f793945fedd604c93c21fc891048aad52dc7d96ef0e37f0693"
+    }
+  ],
+  "modelAndProducer": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_model.cpp",
+      "sha256": "ef0ec12364c66dc3cd0e5f34550a68fc9c0c611c038cf7f1ea0809c7d42240af"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_report.cpp",
+      "sha256": "9cc2fd406918f4e1da054fd6c2d2bf7bfc700ef5dee44ced8d45ae36c4ee0308"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_report_validator.cpp",
+      "sha256": "9d3a6d82c8a0309a42d55d485b5e1df3adc9305887cceb6a23e031b6c5269b23"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_group_host.h",
+      "sha256": "56b9e913183ff2bffbee4219e7c75c7574e2c4595b5061a10f5032e8f86c390d"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src\\trace_cli.cpp",
+      "sha256": "4d379aa002ccfbb250df7301ff6fe41c7a29d64d7e0a277e72929ef0a1273f14"
+    }
+  ],
+  "probeResult": {
+    "acceptedRecords": 1200,
+    "aggregateJsonBytes": 15679387,
+    "bindingJsonBytes": 17353258,
+    "bindings": 64,
+    "evidenceLevel": "TEST_SEAM_NO_TARGET_ATTACH",
+    "existingBudgetStop": {
+      "code": "TRACE_BUDGET_EXCEEDED",
+      "message": "Raw event count/UTF8 byte limit reached"
+    },
+    "kind": "N9_REPORT_ADMISSION_CAPACITY_PROBE",
+    "modelFactsRetained": true,
+    "nativeBackendChange": false,
+    "normalizedBytes": 23290488,
+    "oldFactsUnchanged": true,
+    "producerException": "Trace appended JSON hard limit",
+    "producerReturnedResult": false,
+    "rawJsonBytes": 16773880,
+    "rootIdentitySource": "actual current self Observer; all trace registrations/events are synthetic TEST_SEAM inputs",
+    "sentRecords": 1201,
+    "status": "REPORT_ADMISSION_GAP_PROVEN",
+    "targetAttach": "NOT_RUN",
+    "traceJsonBytes": 49808957
+  },
+  "recoveryDirection": "Review and authorize minimum N9 prospective derived-output budget admission at existing validated model commit/ACK boundary; one existing SessionModel, byte accounting only, no alternate normalized model. Then focused before/after proof and affected regressions. No proof that a spec/backend change is required."
+}

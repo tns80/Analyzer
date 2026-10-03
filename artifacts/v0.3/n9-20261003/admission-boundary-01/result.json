@@ -1,0 +1,95 @@
+{
+  "kind": "N9_REPORT_ADMISSION_REVIEW",
+  "status": "FAIL_REPORT_ADMISSION",
+  "targetAttach": "NOT_RUN",
+  "level": "TEST_SEAM",
+  "compileCommand": [
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+    "/nologo",
+    "/std:c++20",
+    "/O2",
+    "/MD",
+    "/EHsc",
+    "/utf-8",
+    "/W4",
+    "/DNOMINMAX",
+    "/DWIN32_LEAN_AND_MEAN",
+    "/DUNICODE",
+    "/D_UNICODE",
+    "/DANALYZER_TESTING",
+    "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\src",
+    "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\third_party",
+    "/IC:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_report_admission_probe.cpp",
+    "/Fe:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-20261003\\admission-boundary-01\\report-admission-probe.exe",
+    "/Fo:C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-20261003\\admission-boundary-01\\",
+    "/link",
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\build-04\\Release\\analyzer_test_core.lib",
+    "bcrypt.lib",
+    "version.lib",
+    "psapi.lib",
+    "/DYNAMICBASE",
+    "/NXCOMPAT"
+  ],
+  "inputs": [
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tests\\trace_report_admission_probe.cpp",
+      "sha256": "26d7fe6f9c46d45685a58c52edfcfdf0fc87bad4069dccbf09c1ee5409cc22bd"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\tools\\RunN9AdmissionProbe.py",
+      "sha256": "5ee9887a1aff7d1dc964d9dd1af3c3ad8c0d4cf28303f04f01577a1b9e608055"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\build-04\\result.json",
+      "sha256": "fe9b0a39fdb389257871d18a94b4cef2c6f1ac897e766257d44b3df281527ce4"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n8-20261001\\worker-default-08\\worker-build.json",
+      "sha256": "2130cd0018378a7bfd2cb2deaf0b649eee85c06950542db62b6e4af14888e148"
+    },
+    {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\cl.exe",
+      "sha256": "fe251ef50a1545b1b0835ee17b1e785459712b38d79e45b5c1d3d28970a36619"
+    },
+    {
+      "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-fixture-recovery-20261003-01\\build-04\\Release\\analyzer_test_core.lib",
+      "sha256": "cf1ed22f8b2011e0e97627fb64b69fd09aab62685529be25be500c3d210bb89f"
+    }
+  ],
+  "currentProductBuild": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\artifacts\\v0.3\\n9-20261003\\build-04\\result.json",
+    "sha256": "fe9b0a39fdb389257871d18a94b4cef2c6f1ac897e766257d44b3df281527ce4"
+  },
+  "compileExitCode": 0,
+  "binary": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-Handoff\\build\\v0.3\\n9-20261003\\admission-boundary-01\\report-admission-probe.exe",
+    "sha256": "31c41921994780c6708a8501d6297aac3ff8e7c7cd019e02ce4a1c69ba693853"
+  },
+  "probeExitCode": 0,
+  "probe": {
+    "acceptedRecords": 1200,
+    "aggregateJsonBytes": 15679387,
+    "bindingJsonBytes": 17353258,
+    "bindings": 64,
+    "evidenceLevel": "TEST_SEAM_NO_TARGET_ATTACH",
+    "existingBudgetStop": {
+      "code": "TRACE_BUDGET_EXCEEDED",
+      "message": "Raw event count/UTF8 byte limit reached"
+    },
+    "kind": "N9_REPORT_ADMISSION_CAPACITY_PROBE",
+    "modelFactsRetained": true,
+    "nativeBackendChange": false,
+    "normalizedBytes": 23290488,
+    "oldFactsUnchanged": true,
+    "producerException": "Trace appended JSON hard limit",
+    "producerReturnedResult": false,
+    "rawJsonBytes": 16773880,
+    "rootIdentitySource": "actual current self Observer; all trace registrations/events are synthetic TEST_SEAM inputs",
+    "sentRecords": 1201,
+    "status": "REPORT_ADMISSION_GAP_PROVEN",
+    "targetAttach": "NOT_RUN",
+    "traceJsonBytes": 49808957
+  },
+  "interpretation": "Synthetic normalized capacity boundary only; not REAL_OS, not native fault or a fixture-layout regression. Historical evidence unchanged."
+}

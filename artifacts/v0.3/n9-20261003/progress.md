@@ -50,3 +50,13 @@ Runtime. Fixture-layout blocker CLOSED. Original regression01 FAIL and all
 historical evidence remain unchanged. N9 PARTIAL, NOT_COMPLETE;48MiB report
 admission remains IN_PROGRESS; audit/gate/attach NOT_RUN, N10 NOT_STARTED.
 See fixture-recovery-review.md and fixture-recovery-state.json.
+
+## Current report-admission STOP
+
+Fixture recovery checkpoint5cfceec pushed/clean-synced before capacity review.
+No-attach current-library TEST_SEAM proves prospective48MiB admission gap:64
+bindings/1200 events within existing32/16MiB budgets; final producer throws
+48MiB appended limit, no Result. Old facts remain in memory but no legal public
+failure output proved. See admission-boundary-01/stop-review.{md,json}.
+N9 NOT_COMPLETE; audit/gate/attach NOT_RUN; N10+ NOT_STARTED; N7/N8 sealed.
+No new product/native/contract/threshold modification or repair candidate.
