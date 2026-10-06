@@ -113,11 +113,13 @@ Json reportprojection::frame(const TraceReportContext& c,Json bindings,Json even
     if(loss.at("droppedKnown")!=0 || loss.at("lossUnknown")==true)limitations.push_back("TRACE_DATA_LOSS");
     return {{"specVersion",specVersion},{"profile","tz-core-1"},{"status",status(c,forecast)},{"sessionId",c.request?Json(c.request->sessionId):Json(nullptr)},
         {"startedAt",c.request?optional(c.startedAt):Json(nullptr)},{"completedAt",c.request?optional(c.completedAt):Json(nullptr)},{"backend",c.backend?descriptorValue(*c.backend):Json(nullptr)},
-        {"selection",{{"rootProcessId",c.frozen && !c.frozen->candidates.empty()?Json(c.frozen->candidates.front().processId):Json(nullptr)},{"scope",scope==Scope::root?"root":"existing-tree"},{"frozenAt",c.frozen?Json(c.frozen->frozenAt):Json(nullptr)},{"targets",targets},{"excluded",excluded},{"childPropagation","disabled"}}},
+        {"selection",{{"rootProcessId",c.frozen && !c.frozen->candidates.empty()?Json(c.frozen->candidates.front().processId):Json(nullptr)},{"scope",scope==Scope::root?"root":"existing-tree"},{"frozenAt",c.frozen?Json(c.frozen->frozenAt):Json(nullptr)},{"targets",std::move(targets)},{"excluded",std::move(excluded)},{"childPropagation","disabled"}}},
         {"limits",{{"durationMs",l.durationMs},{"maxEvents",l.maxEvents},{"maxRawBytes",l.maxRawBytes},{"maxTraceBytes",l.maxTraceBytes},{"maxProcesses",l.maxProcesses},{"prepareTimeoutMs",l.prepareTimeoutMs},{"cleanupTimeoutMs",l.cleanupTimeoutMs}}},
-        {"recordingStartedAt",optional(c.recordingStartedAt)},{"recordingEndedAt",optional(c.recordingEndedAt)},{"bindings",bindings},{"events",events},{"aggregates",aggregates},{"loss",loss},
+        // These are owned projections, not model facts. Transferring them avoids
+        // full-size duplicates during normal high-capacity final production.
+        {"recordingStartedAt",optional(c.recordingStartedAt)},{"recordingEndedAt",optional(c.recordingEndedAt)},{"bindings",std::move(bindings)},{"events",std::move(events)},{"aggregates",std::move(aggregates)},{"loss",loss},
         {"cleanup",{{"status",c.cleanup.status==CleanupStatus::complete?"complete":c.cleanup.status==CleanupStatus::unconfirmed?"unconfirmed":"not_run"},{"processIds",c.cleanup.affectedProcessIds},{"diagnosticCodes",codes([&]{std::vector<FailureCode> codes;for(const auto& e:c.cleanup.diagnostics)codes.push_back(e.code);return codes;}())}}},
-        {"diagnostics",diagnostics},{"limitations",limitations}};
+        {"diagnostics",std::move(diagnostics)},{"limitations",std::move(limitations)}};
 }
 
 Json traceReportValue(const TraceReportContext& c){
@@ -165,5 +167,23 @@ Result finalizeTraceReport(Result prior,const TraceReportContext& c){const auto 
     report["trace"]=std::move(trace);
     validateTraceReport(report,&original,&c,c.frozen?&c.frozen->candidates:nullptr);
     return prior;
+}
+std::string serializeTraceReport(const Json& report){
+    // Count with the same canonical serializer, then allocate the final output
+    // once. A large dump() growth step otherwise retains old+new byte buffers.
+    const auto size=reportprojection::encodedBytes(report);std::string bytes;
+    if(size>=bytes.max_size())throw std::length_error("Trace report serialization size");
+    bytes.reserve(static_cast<std::size_t>(size)+1);
+    class StringSink final:public std::streambuf {
+        std::string& bytes_;
+    public:explicit StringSink(std::string& bytes):bytes_(bytes){}
+    protected:
+        std::streamsize xsputn(const char* p,std::streamsize n)override{bytes_.append(p,static_cast<std::size_t>(n));return n;}
+        int_type overflow(int_type ch)override{if(!traits_type::eq_int_type(ch,traits_type::eof()))bytes_.push_back(traits_type::to_char_type(ch));return traits_type::not_eof(ch);}
+    } sink(bytes);
+    std::ostream output(&sink);output.exceptions(std::ios::badbit|std::ios::failbit);
+    output<<report;
+    if(bytes.size()!=size)throw std::logic_error("Trace report serializer byte count disagreement");
+    bytes.push_back('\n');return bytes;
 }
 }

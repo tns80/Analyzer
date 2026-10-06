@@ -19,6 +19,8 @@ struct TraceReportContext {
 };
 Json traceReportValue(const TraceReportContext&);
 Result finalizeTraceReport(Result,const TraceReportContext&);
+// Compact JSON plus newline, identical to dump()+newline without growth copies.
+std::string serializeTraceReport(const Json&);
 void validateTraceReport(const Json&,const Json* preservedPrior=nullptr,
     const TraceReportContext* actual=nullptr,const std::vector<TargetIdentity>* expectedC=nullptr);
 }

@@ -1,5 +1,7 @@
 #include "runtime.h"
 #include "trace_cli.h"
+#include "capability_report.h"
+#include "rev6_contract.h"
 #include <atomic>
 #include <iostream>
 #include <fcntl.h>
@@ -25,17 +27,19 @@ int wmain(int argc,wchar_t** argv){
   emit(STD_OUTPUT_HANDLE,"analyzer analyze <local.exe> [--json] [--output <new.json>] [--verbose]\n"
    "analyzer observe (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--cycles 1..20] [--interval-ms 0..1000] [--json] [--output <new.json>] [--verbose]\n"
    "analyzer trace (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--scope root|existing-tree] [--duration-ms 1..30000] [--max-events 1..20000] [--json] [--output <new.json>] [--verbose]\n"
-   "Static-only analyze; read-only Tool Help observe; fixed tz-core-1 instrumented trace of existing targets.\n"
+   "Timezone Evidence Analyzer Prototype: static evidence and read-only Tool Help observation.\n"
+   "Behavioral observation requires run; WP-A defines its contract only, with no launch implementation.\n"
    "Trace defaults: duration 5000ms, max-events 20000, scope root. No target launch or timezone changes.\n"
    "Multiple exact-path instances require PID. Output never overwrites existing files.\n");return 0;
  }
- if(argc==2&&std::wstring(argv[1])==L"--version"){emit(STD_OUTPUT_HANDLE,"Analyzer 0.3.0 / schema 1 revisions 3 (analyze/observe), 4 (trace) / rules 0.1-r2\n");return 0;}
+ if(argc==2&&std::wstring(argv[1])==L"--version"){emit(STD_OUTPUT_HANDLE,"Analyzer 0.4.0 / schema 1 revision 6 / rules 0.1-r2 / WP-A foundation; behavioral runtime NOT_IMPLEMENTED\n");return 0;}
  if(argc>=2 && std::wstring(argv[1])==L"trace") {
   try {const auto options=trace::parseTraceOptions({argv+2,argv+argc});CancellationScope handler;
    auto out=trace::trace(options,[]{return cancelled.load();},[&](const std::string& session){if(options.verbose)emit(STD_ERROR_HANDLE,"trace-ready "+session+"\n");});
-   const auto serialized=out.report.dump()+"\n";if(!options.output.empty())exportReport(options.output,out.report,serialized);
+    rev6::projectReport(out,{rev6::Request::Entry::trace,!options.observation.baseline.empty()?rev6::Request::Input::baseline:!options.observation.exe.empty()?rev6::Request::Input::exe:rev6::Request::Input::pid,options.observation.pid!=0});
+    const auto serialized=rev6::serializeReport(out.report);if(!options.output.empty())exportReport(options.output,out.report,serialized);
    if(options.verbose || out.exitCode)emit(STD_ERROR_HANDLE,out.report.at("diagnostics").dump()+"\n");
-   const auto display="Instrumented trace: "+out.report.at("trace").at("status").dump()+"\nFindings: "+out.report.at("traceFindings").dump(2)+"\nLimitations: "+out.report.at("limitations").dump()+"\n";
+   const auto display="Native trace: "+out.report.at("behavioralObservation").at("status").dump()+"\nAnalysis: "+out.report.at("analysis").at("status").dump()+"\nCapabilities: "+out.report.at("capabilityResults").dump(2)+"\nLimitations: "+out.report.at("limitations").dump()+"\n";
    if(!emit(STD_OUTPUT_HANDLE,options.json?serialized:display))return 6;return out.exitCode;
   }catch(const Error& e){emit(STD_ERROR_HANDLE,Json({{"code",e.code},{"message",e.what()},{"nativeError",e.native}}).dump()+"\n");return e.exitCode;}
    catch(const std::exception& e){emit(STD_ERROR_HANDLE,Json({{"code","INTERNAL_ERROR"},{"message",e.what()}}).dump()+"\n");return 5;}
@@ -54,7 +58,9 @@ int wmain(int argc,wchar_t** argv){
     }
    }else throw Error(2,"ARGUMENT","cli","Unknown option; see --help");
   }
-  auto out=runtime?observe(opts):analyze(argv[2]);auto serialized=out.report.dump()+"\n";
+  auto out=runtime?observe(opts):analyze(argv[2]);
+  rev6::projectReport(out,{runtime?rev6::Request::Entry::observe:rev6::Request::Entry::analyze,!runtime||!opts.exe.empty()?rev6::Request::Input::exe:!opts.baseline.empty()?rev6::Request::Input::baseline:rev6::Request::Input::pid,opts.pid!=0});
+  rev6::validateReport(out.report);auto serialized=rev6::serializeReport(out.report);
   if((runtime||!out.exitCode)&&!output.empty())exportReport(output,out.report,serialized);
   if(verbose||out.exitCode)emit(STD_ERROR_HANDLE,out.report["diagnostics"].dump()+"\n");
   std::string display;

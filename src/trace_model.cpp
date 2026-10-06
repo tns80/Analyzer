@@ -9,6 +9,10 @@
 #include <type_traits>
 
 namespace analyzer::trace {
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+void n9ReadyModelMarker(const char*,const SessionModel*,const void*) noexcept;
+#endif
+
 namespace {
 bool decimal(const std::string& text, std::uint64_t& value) {
     const auto [end,error]=std::from_chars(text.data(),text.data()+text.size(),value);
@@ -250,15 +254,32 @@ std::optional<TraceFailure> SessionModel::accept(const BackendNotice& notice,con
                 if(outputAdmission_) {
                     // One original Ready transaction. Only not-yet-owned nodes
                     // are staged; no accepted registry/history is copied.
+                    #if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+                    n9ReadyModelMarker("READY_PREPARE_ENTER",this,nullptr);
+#endif
                     std::map<std::string,BindingState> allocation;
                     for(const auto& b:n.bindings){
                         if(b.processId!=n.processId)return reject("Ready process mismatch",n.processId);
                         if(auto error=registerBinding(b,&allocation))return error;
                     }
                     std::size_t owned=0;for(const auto& [id,b]:allocation)owned+=sizeof(b)+sizeof(id)+heap(b.registration)+heap(id)+256;
+                    #if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+                    n9ReadyModelMarker("READY_STAGED_MAP",this,&allocation);
+#endif
                     if(!outputAdmission_->ready(*this,n.bindings))return outputBudget(n.processId,{});
                     if(normalizedBufferBytes()+owned>32*1024*1024-32*1024)return outputBudget(n.processId,{});
-                    bindings_.merge(allocation);t.ready=true;outputAdmission_->committed(*this);return {};
+                    #if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+                    n9ReadyModelMarker("READY_BEFORE_COMMIT",this,&allocation);
+#endif
+                    bindings_.merge(allocation);t.ready=true;
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+                    n9ReadyModelMarker("READY_MODEL_COMMITTED",this,&allocation);
+#endif
+                    outputAdmission_->committed(*this);
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+                    n9ReadyModelMarker("READY_AFTER_COMMIT",this,nullptr);
+#endif
+                    return {};
                 }
                 // A rejected ready must not leave a partially accepted initial registry.
                 const auto before=bindings_;

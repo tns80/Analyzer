@@ -10,6 +10,13 @@ foreach($file in $Reports){
  Require ($bytes.Length -ge 2 -and -not ($bytes[0] -eq 0xef -and $bytes[1] -eq 0xbb -and $bytes[2] -eq 0xbf)) 'UTF8 report must have no BOM'
  $json=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)
  $r=ConvertFrom-Json -InputObject $json -AsHashtable -DateKind String
+ if($r.schemaRevision -eq 5){
+  $schema5=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../tests/data/capability_report.schema.json'))
+  Require (Test-Json -Json $json -SchemaFile $schema5 -ErrorAction Stop) 'Revision5 machine schema rejection'
+  $native=@(& $NativeValidator $file 2>&1);Require ($LASTEXITCODE -eq 0) ('Revision5 C++ relation/hash rejection: '+($native -join "`n"))
+  $rows.Add([pscustomobject]@{Report=$file;SHA256=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant();Revision=5;Status='PASS';Level='OFFLINE_SCHEMA_CPP'})
+  continue
+ }
  Require ($r.schemaVersion -eq 1 -and $r.analyzerVersion -eq '0.3.0' -and $r.rulesetVersion -eq '0.1-r2') 'Current product version mismatch'
  Require ($r.capabilities.staticAnalysis -and $r.capabilities.runtimeAnalysis -and $r.capabilities.apiTrace -and -not $r.capabilities.registryTrace) 'Current capabilities mismatch'
  if($r.schemaRevision -eq 4){

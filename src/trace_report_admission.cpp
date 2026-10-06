@@ -89,12 +89,20 @@ bool ReportAdmission::choose(Plan p){const auto value=(p.event?control_:p.contro
         if(old!=aggregates_.end())p.old=&old->second;
         else{AggregateMap allocation;allocation.emplace(p.aggregateKey,p.aggregate);p.node=allocation.extract(allocation.begin());}
     }
-    if(decision.accepted)pending_.emplace(std::move(p));last_=decision;return last_.accepted;
+    if(decision.accepted)pending_.emplace(std::move(p));
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+    n9ReadyLedgerMarker("READY_RECEIPT_CREATED",context_.model,this,diagnosticPlanPointer());
+#endif
+    last_=decision;return last_.accepted;
 }
 bool ReportAdmission::binding(const SessionModel& m,const BindingRegistration& b){if(blocked_)return false;
     BindingState state{b};state.terminal=b.resolution==Resolution::unresolved;Plan p;p.control=control(m,&state);p.data=data_;return choose(std::move(p));}
 bool ReportAdmission::ready(const SessionModel& m,std::span<const BindingRegistration> bs){if(blocked_)return false;
-    Plan p;p.control=control(m,nullptr,nullptr,bs);p.data=data_;return choose(std::move(p));}
+    Plan p;p.control=control(m,nullptr,nullptr,bs);p.data=data_;
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+    n9ReadyLedgerMarker("READY_PLAN_STAGED",&m,this,&p);
+#endif
+    return choose(std::move(p));}
 ReportAdmission::Decision ReportAdmission::previewCoverage(const SessionModel& m,const Coverage& c)const{
     utc(c.window.activeFrom);if(c.window.activeUntil)utc(*c.window.activeUntil);
     auto b=m.bindings().at(c.bindingId);if(b.windows.empty())b.windows.push_back(c.window);else b.windows.back()=c.window;
@@ -127,7 +135,13 @@ void ReportAdmission::committed(const SessionModel&) noexcept {
         else{aggregates_.insert(std::move(plan.node));++plan.finding->refs;}
         data_=plan.data;
     }else{control_=plan.control.bytes;findings_.swap(plan.control.findings);data_=plan.data;}
+    #if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+    n9ReadyLedgerMarker("READY_LEDGER_COMMITTED",context_.model,this,diagnosticPlanPointer());
+#endif
     pending_.reset(); // destroy/release only; never default-construct a map
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+    n9ReadyLedgerMarker("READY_RECEIPT_DTOR",context_.model,this,nullptr);
+#endif
 }
 void ReportAdmission::reset(const SessionModel& m){
     if(!m.events().empty() || !m.bindings().empty())throw std::logic_error("Policy installation precedes the first registration");
@@ -166,6 +180,18 @@ std::optional<std::uint64_t> ReportAdmission::refusedEvent(const EventEntry& e){
 std::uint64_t ReportAdmission::reconcile(const Json& report)const{
     const auto actual=appendedBytes(report);if(actual>charge()+terminalReserve || actual>appendedLimit)throw std::runtime_error("Report admission final bound violated");return actual;
 }
+#ifdef ANALYZER_TESTING
+// Ephemeral readonly TEST_ONLY fingerprint of accounting metadata, not a fact
+// registry/store; never available to the public report producer.
+std::string ReportAdmission::committedFingerprint()const {
+    Json value={{"control",control_},{"data",data_},{"blocked",blocked_},{"aggregates",Json::array()},{"findings",Json::array()},{"refused",Json::array()},{"processCounters",Json::array()}};
+    for(const auto& [key,a]:aggregates_)value["aggregates"].push_back(Json::array({key,a.first,a.last,a.count,a.refs,a.header,a.evidence}));
+    for(const auto& [key,f]:findings_)value["findings"].push_back(Json::array({key,f.refs,f.statusBytes}));
+    for(std::size_t i=0;i<refusedCount_;++i)value["refused"].push_back(refused_[i]);
+    for(const auto& [key,count]:refusedPerProcess_)value["processCounters"].push_back(Json::array({key,count}));
+    return sha256(value.dump());
+}
+#endif
 std::uint64_t ReportAdmission::terminalMaximumDelta(){
     // Current fixed N9 producer: one outer driver catch; one global cleanup
     // diagnostic; at most two distinct fixed budget summaries and one model

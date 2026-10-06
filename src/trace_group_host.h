@@ -65,6 +65,8 @@ public:
     const std::optional<std::string>& completedAt()const{return completedAt_;}
     const std::optional<std::string>& recordingStartedAt()const{return recordingStartedAt_;}
     const std::optional<std::string>& recordingEndedAt()const{return recordingEndedAt_;}
+    const workerclient::CleanupTiming& cleanupTiming()const noexcept{return worker_->cleanupTiming;}
+    const workerclient::TraceHostDeadlines& cleanupDeadlines()const noexcept{return worker_->deadlines;}
     CleanupResult cleanupResult()const {
         CleanupResult result;
         if(!completedAt_)return result;
@@ -104,7 +106,7 @@ public:
 #endif
         worker_->send("stop");
     }
-    void run(){while(!closed_)step();}
+    void run(){if(closed_)return;worker_->checkCleanupProgress();while(!closed_)step();}
     void step() {
         try{stepFrame();}
         catch(const Json::exception&){throw std::runtime_error("PROTOCOL_ERROR: invalid normalized notice fields");}
@@ -216,35 +218,45 @@ public:
             {"processEvidenceId",t.processEvidenceId},{"runtimeArchitecture",t.runtimeArchitecture==Architecture::x64?"x64":t.runtimeArchitecture==Architecture::x86?"x86":"unsupported"}};
     }
     Json failureResult(const std::string& error) {
-        // Preserve the first actual driver cause before stop/cleanup classification.
-        workerclient::accepted(retainDriverFailure(*model_,error,now()));
+        worker_->observeCleanupExpiry(); // containment before any failure/model work
         std::optional<std::string> cleanupError;
-        if(!closed_ && WaitForSingleObject(worker_->process.h,0)==WAIT_TIMEOUT) {
+        if(!worker_->cleanupOutcomeReturned() && !closed_ && WaitForSingleObject(worker_->process.h,0)==WAIT_TIMEOUT) {
             try{if(!stopping_)stop(StopReason::backend_error);run();}
             catch(const std::exception& e){cleanupError=e.what();}
         }
+        // Backend outcome and owned containment precede all model/report work.
+        // In particular, an expired receive has already returned this outcome;
+        // it must not enter run()/finish a second time before closing the Job.
+        const bool confirmed=!worker_->cleanupOutcomeReturned() && closed_ && !cleanup_.is_null() && cleanup_.at("cleanupStatus")=="complete" &&
+            WaitForSingleObject(worker_->process.h,0)==WAIT_OBJECT_0;
+        const auto outcome=worker_->finishCleanup(confirmed);
+        if(!worker_->cleanupTiming.resultReturned)worker_->cleanupTiming.resultReturned=workerclient::Clock::now();
+        if(outcome!=CleanupStatus::complete)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
         const auto beforeJobClose=worker_->exitObservation();
+        // Keep the first driver cause even when cleanup also fails.
+        workerclient::accepted(retainDriverFailure(*model_,error,now()));
         if(model_->lifecycle()!=Lifecycle::closed) {
             // No fabricated sessionStopped or coverage close. finish retains open
             // windows as incomplete and produces the existing legal final partition.
-            model_->finish(CleanupStatus::unconfirmed);closed_=true;
-            cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
+            model_->finish(outcome);closed_=true;
+            if(outcome!=CleanupStatus::complete)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
         }
         // Only the exact owned worker is contained here; targets never join this Job.
         // Close on failed cleanup, including a real unconfirmed shutdown notice.
-        if(cleanup_.at("cleanupStatus")!="complete")worker_->job=Handle();
         auto out=result(false);out["driverStatus"]="FAIL";out["error"]=error;
         if(cleanupError)out["cleanupDriverError"]=*cleanupError;
         out["driverFailure"]={{"code",workerclient::driverFailureCode(error)},{"message",error}};
-        out["workerObservationBeforeJobClose"]=beforeJobClose;
+        out["workerObservationAfterCleanupOutcome"]=beforeJobClose;
         out["workerObservation"]=worker_->exitObservation();return out;
     }
     Json result(bool requireComplete=true) {
         using namespace workerclient;
         if(requireComplete) {
-            const auto current=Clock::now();const auto limit=worker_->deadlines.capReceive(current+std::chrono::milliseconds(3000));
-            const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(limit-current).count();
-            check(closed_ && WaitForSingleObject(worker_->process.h,static_cast<DWORD>((std::max)(0LL,remaining)))==WAIT_OBJECT_0,"worker cleanup exit timeout");
+            const auto outcome=worker_->finishStoppedWorker(closed_,closed_ && cleanup_.at("cleanupStatus")=="complete");
+            if(outcome!=CleanupStatus::complete) {
+                cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};
+                throw std::runtime_error("worker cleanup exit timeout");
+            }
         }
         DWORD exit=STILL_ACTIVE;check(GetExitCodeProcess(worker_->process.h,&exit),"worker exit query");
         if(!closed_)cleanup_={{"cleanupStatus","unconfirmed"},{"reasonCode","CLEANUP_UNCONFIRMED"}};

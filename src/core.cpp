@@ -110,7 +110,19 @@ struct Hash {
  }
  ~Hash(){if(h)BCryptDestroyHash(h);if(alg)BCryptCloseAlgorithmProvider(alg,0);}
  void add(const uint8_t* p,size_t n){auto s=BCryptHashData(h,const_cast<PUCHAR>(p),static_cast<ULONG>(n),0);if(s<0)throw Error(5,"HASH_FAILURE","fileIdentity","Cannot hash data",static_cast<DWORD>(s));}
- std::string finish(){std::array<uint8_t,32> bytes{};auto s=BCryptFinishHash(h,bytes.data(),32,0);if(s<0)throw Error(5,"HASH_FAILURE","fileIdentity","Cannot finish hash",static_cast<DWORD>(s));std::ostringstream o;o<<std::hex<<std::setfill('0');for(auto c:bytes)o<<std::setw(2)<<unsigned(c);return o.str();}
+ std::string finish(){
+  std::array<uint8_t,32> bytes{};
+  auto s=BCryptFinishHash(h,bytes.data(),32,0);
+  if(s<0)throw Error(5,"HASH_FAILURE","fileIdentity","Cannot finish hash",static_cast<DWORD>(s));
+  constexpr char digits[]="0123456789abcdef";
+  std::array<char,64> hex{};
+  for(std::size_t i=0;i<bytes.size();++i){
+   hex[2*i]=digits[bytes[i]>>4];hex[2*i+1]=digits[bytes[i]&15];
+  }
+  // The only C++ allocation in hex encoding. Resource failure propagates;
+  // it must never become an empty/partial digest or an identity rejection.
+  return std::string(hex.data(),hex.size());
+ }
 };
 std::string File::hash(){Hash h;for(uint64_t p=0;p<size;){auto b=read(p,static_cast<size_t>(std::min<uint64_t>(1024*1024,size-p)));h.add(b.data(),b.size());p+=b.size();}return h.finish();}
 std::string sha256(const std::string& s){Hash h;h.add(reinterpret_cast<const uint8_t*>(s.data()),s.size());return h.finish();}

@@ -1,3 +1,5 @@
+> **Current approved contract: V03-CAP-R3 (2026-10-06).** See the appended V03-CAP-R3 section. Earlier sections and results retain their original revision/scope semantics; current authorization is WP-A and the first WP-B trace-disabled slice only, with no native execution or commit/push.
+
 # AnalysisReport — R2 数据契约
 
 > 当前已实现：Analyzer 0.2.0 / schemaVersion 1 revision 3 / ruleset 0.1-r2。第 1–13 节保存 V0.1 revision2 静态契约，末节是 V0.2 扩展；Runtime 详细结构委托 V0.2_IMPLEMENTATION_SPEC.md，实际证据见 V0.2_COMPLETION_REPORT.md。两层按适用模式阅读，不把旧静态常量套用到整个 V0.2 产品。
@@ -334,3 +336,165 @@ schemaVersion=1；仅 trace 输出 schemaRevision=4；analyze/observe 继续 rev
 2026-10-03 用户批准revision4实现前的activeUntil最小契约澄清：ApiBinding.windows[].activeUntil字段仍REQUIRED，类型UTC|null。null必有window.complete=false；complete=true必有真实合法UTC closing fact；UTC+complete=false同样合法，不建立反向约束。cleanup.status与coverage关闭独立，不互相猜测或补造；未知end不得以stop/stopRequested/finalization/session.completedAt/recordingEndedAt/export/write/当前系统时间替代。任一适用窗口未知关闭或不完整不得提升binding/target/session完整状态或生成not_observed_in_window。详细格式/真实性与TR-038/039反例依规范性类型表§5/§9。版本、TraceEvent/registration稳定字段和其他范围不变；这不是revision5或N8 amendment，N8封存成绩及历史证据不改。
 
 本节的批准不等于产品完成。N2 只建立规范化接缝，当前 CLI 尚不提供 trace，版本/能力元数据仍真实保持 0.2.0/apiTrace=false。revision4 serializer/validator、CLI 和对应完整验收按 V03-N9 实施；实际结果见 V0.3_IMPLEMENTATION_STATUS.md。旧 static/runtime 字段、规则与历史样本不因本节而改写。
+
+
+## V03-CAP-R3 approved capability contract (2026-10-06)
+
+Authority: human supervisor approved the conversation PLAN and five supplements,
+plus the Observer-failed/reliable-runtime-prefix branch. This supersedes only the
+completion contract, never historical results. Product: **Timezone Evidence Analyzer
+Prototype**, best-effort evidence, not determination of actual application timezone
+or exhaustive source coverage. V03-S1.2 remains the historical native technical spec.
+New outputs use the existing fields schemaVersion=1, schemaRevision=5; no second
+version field or legacy-output switch. Ruleset remains 0.1-r2.
+
+### Request, provenance, result and exit contract
+
+S = static.file_identity/static.pe_imports/static.version_metadata/
+static.companion_metadata/derived.timezone_hints; R = runtime.process_snapshot/
+runtime.module_snapshot; A = derived.static_runtime_correlation; F = trace.frida_native.
+
+| Valid selector | requested | Origin / current work |
+|---|---|---|
+| analyze local.exe | S | current static collectors and rules |
+| observe --pid | R | current Observer |
+| observe --exe, with or without --pid | S+R+A | current static, Observer, correlation |
+| observe --baseline, with or without --pid | S+R+A | accepted revision2 static facts; current file identity/hash verification, Observer, correlation |
+| trace --pid | R+F | current Observer; native never executes |
+| trace --exe, with or without --pid | S+R+A+F | current static, Observer, correlation; no native |
+| trace --baseline, with or without --pid | S+R+A+F | accepted baseline plus current verification/Observer/correlation; no native |
+
+requested is fixed by valid request semantics and never changed by failure.
+Registry is never requested by these modes. exe/baseline are mutually exclusive;
+existing duplicate/unknown/missing/range errors remain exit2. json/verbose/output
+do not change capability requests. observe keeps cycles1..20/interval0..1000ms,
+defaults3/250ms and total wait<=10000ms. trace Observer stays1cycle/0ms;
+scope/root|existing-tree, duration1..30000ms/default5000 and max-events1..20000/default20000
+are validated/request metadata, never native freeze/wait/recording instructions.
+
+Reliable basis L: accepted complete/legal-partial static foundation with checked
+file identity/full hash, usable PE/import results and valid facts/refs; OR at least
+one identity/ref-valid process_presence. Capability rows, diagnostics, requestedPath,
+default unknown, null/empty templates, rejected baseline or orphan modules do not
+establish L. Legitimate completed zero-import inspection is a static foundation.
+
+| Result | analysis.status | Exit absent higher error |
+|---|---|---|
+| analyze/observe all requested work complete | complete | 0 |
+| existing legal nonfatal partial with L | partial | 0 |
+| Observer ordinary FAILED with L, including runtime-only prefix | partial | observe7 / trace8 |
+| Observer ordinary FAILED without L | failed | observe7 / trace8 |
+| native-disabled trace with L | partial | 8 |
+| native-disabled trace without L | failed | 8 |
+
+Never relabel actual Observer failure as nonfatal partial to return0. Unrequested
+native UNAVAILABLE never lowers analyze/observe. Accepted partial baseline stays
+partial. Failure of report integrity permits no trustworthy report.
+Priority is classified, not numeric max: argument2; original input/admission3/4
+or identity-selection7; internal/producer/validator5; actual output failure6;
+then observe ordinary failure7 / trace unavailable-or-observation failure8; otherwise0.
+BASELINE_IDENTITY_MISMATCH/TARGET_IDENTITY_MISMATCH/AMBIGUOUS_TARGET keep7 in trace.
+Ordinary NOT_OBSERVED/access denial/process exit/snapshot failure become trace8.
+Trusted retained facts may produce partial with internal5; report-integrity failure
+must not emit a trusted JSON. Output failure does not falsify acquisition facts or
+claim delivery. Real truncated stdout may remain with exit6, never a synthetic tail.
+
+### Fixed ten capabilityResults
+
+Each valid report has exactly10 rows in this order, unique IDs, no extra fields.
+
+| id | source | provider | Evidence ownership / allowed outputPaths |
+|---|---|---|---|
+| static.file_identity | static | builtin | 0; /application/path,/application/sha256,/application/identityStatus |
+| static.pe_imports | static | builtin | static method pe_import or pe_header; /staticAnalysis/pe,/staticAnalysis/imports/normal |
+| static.version_metadata | static | builtin | static version_resource; /application/fileVersion,/application/productName,/application/companyName,/application/metadataLanguage,/application/metadataProvenance |
+| static.companion_metadata | static | builtin | static directory_metadata; /staticAnalysis/directory |
+| derived.timezone_hints | derived | builtin | 0; /framework,/timezoneSources,/timezoneSourceEvidence |
+| runtime.process_snapshot | runtime | toolhelp_snapshot | runtime process_presence; /runtimeObservation/processes |
+| runtime.module_snapshot | runtime | toolhelp_snapshot | runtime module_presence; /runtimeObservation/modules |
+| derived.static_runtime_correlation | derived | builtin | 0; /runtimeObservation/comparisons |
+| trace.frida_native | trace | frida | trace api_entry_observed, this release0; /trace only for trace request |
+| trace.registry | trace | null | this release0; no outputPaths |
+
+Required keys: id/source/provider fixed above; requested:boolean;
+availability:AVAILABLE/UNAVAILABLE/NOT_SUPPORTED/NOT_IMPLEMENTED/NOT_ASSESSED;
+status:COMPLETE/PARTIAL/FAILED/UNAVAILABLE/NOT_SUPPORTED/NOT_IMPLEMENTED/NOT_REQUESTED;
+origin:COLLECTED/BASELINE_REUSED/DERIVED/NONE; reason:null or exact
+{code:string,message:string}; evidenceProduced:nonnegative JSON integer;
+outputPaths:unique JSON Pointer array; limitations:unique code array.
+Only registry provider may be null. No other required field is nullable except reason.
+reason code1..64 ASCII [A-Z0-9_], message1..256 valid UTF8 bytes, fixed summary;
+raw paths/native errors remain diagnostics. limitations<=8, each1..64 ASCII code.
+
+requested=false => statusNOT_REQUESTED/originNONE/count0/outputPaths[].
+requested=true: AVAILABLE with COMPLETE/PARTIAL/FAILED and real COLLECTED/DERIVED/
+BASELINE_REUSED origin; UNAVAILABLE with UNAVAILABLE and NONE (or accepted baseline
+saved result); NOT_SUPPORTED with same status and NONE/BASELINE_REUSED;
+NOT_IMPLEMENTED with same status/NONE. Requested NOT_ASSESSED is invalid.
+AVAILABLE describes eligibility, not guaranteed permissions/success.
+PARTIAL/FAILED/UNAVAILABLE/NOT_SUPPORTED/NOT_IMPLEMENTED require reason.
+COMPLETE can count0 when a real bounded check completed; defaults are not a check.
+COLLECTED includes actually attempted failed collection with zero retained evidence.
+DERIVED requires actual rules/correlation, never default unknown.
+
+Baseline loader remains unchanged revision2-only. Rejection never marks reuse.
+Current identity/hash verification is COLLECTED; other static rows and old hints
+are BASELINE_REUSED, no recollection or rescoring. Old stage complete/not_applicable
+mapsCOMPLETE, partial mapsPARTIAL, failed mapsFAILED, not_supported mapsNOT_SUPPORTED,
+not_run mapsUNAVAILABLE. Baseline object/raw facts/IDs/refs stay unchanged.
+evidenceProduced is unique-ID ownership in top-level evidence, NOT new acquisition;
+embedded staticBaseline.evidence is not counted again. Derived references count0;
+trace counts Evidence IDs, not raw entries or aggregate.count. Do not sum overlapping
+capability counts as independent facts. Global evidence total uses unique top-level IDs.
+Pointers must be allowed and resolve; empty/null can resolve but establish no success/L.
+
+C16 rejects requested capability UNAVAILABLE->COMPLETE and hidden requested failure
+under report complete; permits unrequested native UNAVAILABLE plus report complete;
+rejects partial established solely by capability metadata.
+
+### Native-disabled output, safety and quality
+
+Native is OPTIONAL, availabilityUNAVAILABLE; re-enable/repair/research DEFERRED.
+No CLI/env/config switch. Short circuit before worker location/hash, private native
+directory, freeze/session, GroupHost construction/worker/attach. Current basic
+Observer is explicitly allowed. reason=NATIVE_TRACE_DISABLED_FOR_RELEASE.
+trace.status=unavailable; native session/backend/epochs/frozenAt/rootProcessId=null;
+targets/excluded/bindings/events/aggregates/traceFindings=[]; loss=null;
+cleanup.status=not_run, empty processes/diagnostics. Request scope/limits remain metadata.
+Required limitations NATIVE_TRACE_UNAVAILABLE/NO_NATIVE_RECORDING/TIMEZONE_USAGE_NOT_VERIFIED.
+No native Evidence/ready/zero-call/window/cleanup-success conclusion. Historical
+INTERNAL_IO_CANCELLATION is a known issue, not this unexecuted request's runtime error.
+Registry availabilityNOT_IMPLEMENTED/requestedfalse/statusNOT_REQUESTED.
+
+MUST: existing basic static-runtime correlation, valid sources/refs, exact_path vs
+name_only, partial unmatched=>unknown, matched=>observed_module, complete unmatched
+=>bounded not_observed; module presence is not API use, no static-score rewrite.
+SHOULD: extra framework/module combinations/recognition coverage. Coverage gaps
+do not become release blockers. Identity/corruption/false evidence/complete/source
+mixing/resource bypass or optional failure breaking other modes remain Tier1.
+
+### Resource applicability and build/test boundaries
+
+Existing static1GiB/hash1MiB/PE96/importDLL1024/symbol32768/string4096/total8MiB/
+version2MiB/probe128 remain collector limits. baseline32MiB/depth64 are INPUT limits,
+not output caps. Observer8192 global/128 selected/cycle/1024 modules/process/32768
+session and bounded cycles/waits remain. Unchanged collectors reuse scoped proofs.
+Common capability fields have fixed10/bounded strings/allowed pointers/counts;
+measure actual serialization/residency, do not copy facts/baseline for accounting.
+Do not introduce a unified output48MiB cap for analyze/observe.
+Trace additions alone retain50331648 bytes, normalCeiling50298880, terminalReserve32768.
+Existing canonical projection is the charging basis, not full report JSON; add the
+entire capabilityResults block and disabled projection to this trace-only accounting.
+Common fields are not a free extra reserve. Test legal encoding and exact/+1 at the
+applicable counter seam, not by inventing native events or restarting capacity campaign.
+Native raw16MiB/event20000/event16KiB/frame1MiB/normalized32MiB, binding64/map4096/
+targets16/queue256+512KiB/two inflight/FIFO ACK, prepare10s/attach2s/cleanup cooperative3s,
+recording30s and native timing/handles/worker-agent peaks are unreachable this release;
+retain historical numbers/results, no native rerun or false budget PASS.
+
+Future release BUILD_TESTING=OFF, fixed native-disabled, no worker manifests;
+reject such manifest configuration rather than restore/search assets. Explicit
+package allowlist excludes worker/helper/agent/diagnostics. Preserve all historical
+source/assets/evidence. Tests use exact target/case allowlist in independent roots;
+no default CTest/wide TRACE/whole scripts/native preflight/build/download/attach.
+C14 uses nonexecuted adjacent assets/canary. No full native implementation refactor.

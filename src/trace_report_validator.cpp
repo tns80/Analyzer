@@ -137,7 +137,25 @@ void validateTraceReport(const Json& report,const Json* prior,const TraceReportC
     for(const auto& l:report.at("limitationScopes")){reportObject(l,{"code","scope"});check(text(l.at("code")) && oneOf(l.at("scope"),{"static","runtime","trace","report"}),"Limitation scope");}
     if(prior){for(const auto* field:{"application","framework","processModel","timezoneSources","timezoneSourceEvidence","staticAnalysis","staticBaseline","runtimeObservation","recommendedAdapters"})check(report.at(field)==prior->at(field),"Prior static/Observer/score changed");
         check(report.at("evidence").size()>=prior->at("evidence").size(),"Old facts dropped");for(std::size_t i=0;i<prior->at("evidence").size();++i)check(report.at("evidence").at(i)==prior->at("evidence").at(i),"Old evidence recomputed/reordered");}
-    if(actual){check(trace==traceReportValue(*actual),"Final report differs from accepted existing model/context");}
+    if(actual){
+        constexpr const char* mismatch="Final report differs from accepted existing model/context";
+        if(!actual->model)check(trace==traceReportValue(*actual),mismatch);
+        else{
+            check(actual->request && actual->backend && actual->frozen && actual->model->lifecycle()==Lifecycle::closed,mismatch);
+            // Preserve the full value equality check without retaining a second
+            // capacity-sized JSON projection. These rows read the one fact model.
+            const auto header=reportprojection::frame(*actual,Json::array(),Json::array(),Json::array());
+            for(const auto& [key,value]:header.items())if(key!="bindings" && key!="events" && key!="aggregates")check(trace.at(key)==value,mismatch);
+            check(trace.at("bindings").size()==actual->model->bindings().size(),mismatch);
+            std::size_t index=0;
+            for(const auto& [id,b]:actual->model->bindings())check(trace.at("bindings").at(index++)==reportprojection::bindingValue(b,*actual->model),mismatch);
+            check(trace.at("events").size()==actual->model->events().size(),mismatch);index=0;
+            for(const auto& e:actual->model->events())check(trace.at("events").at(index++)==rawEventValue(e),mismatch);
+            const auto expectedAggregates=aggregateTrace(*actual->model);
+            check(trace.at("aggregates").size()==expectedAggregates.size(),mismatch);index=0;
+            for(const auto& a:expectedAggregates)check(trace.at("aggregates").at(index++)==reportprojection::aggregateValue(a),mismatch);
+        }
+    }
     check(reportprojection::encodedBytes(trace)+reportprojection::traceEvidenceArrayBytes(report)+reportprojection::encodedBytes(report.at("traceFindings"))+reportprojection::encodedBytes(report.at("limitationScopes"))<=48*1024*1024,"Trace appended JSON hard limit");
     check(reportprojection::appendedBytes(report)<=reportprojection::appendedLimit,"Trace appended JSON hard limit");
 }

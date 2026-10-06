@@ -58,11 +58,34 @@ std::optional<TraceFailure> validateRequest(const SessionRequest& r) {
     }
     return {};
 }
-static Json nullable(const std::optional<std::string>& s) { return s ? Json(*s) : Json(nullptr); }
-std::string bindingId(const std::string& sessionId, const BindingRegistration& b) {
-    return "tb:"+sha256(Json::array({sessionId,b.processId,nullable(b.api),b.apiCandidates,
-        nullable(b.implementationModulePath),nullable(b.address),b.generation}).dump());
+static std::string bindingCanonicalInput(const std::string& sessionId,const BindingRegistration& b) {
+    // Fixed seven-field recipe. Only scalar Json values are owned here:
+    // their destruction never enters the allocating array/object traversal.
+    std::string input="[";
+    const auto string=[&](const std::string& value){input+=Json(value).dump();};
+    const auto optional=[&](const std::optional<std::string>& value){
+        if(value)string(*value);else input+="null";
+    };
+    string(sessionId);input+=',';string(b.processId);input+=',';optional(b.api);
+    input+=",[";
+    bool first=true;
+    for(const auto& candidate:b.apiCandidates){
+        if(!first)input+=',';first=false;string(candidate);
+    }
+    input+="],";optional(b.implementationModulePath);input+=',';optional(b.address);
+    input+=',';input+=Json(b.generation).dump();input+=']';
+    return input;
 }
+std::string bindingId(const std::string& sessionId, const BindingRegistration& b) {
+    return "tb:"+sha256(bindingCanonicalInput(sessionId,b));
+}
+#ifdef ANALYZER_TESTING
+namespace testing {
+std::string bindingIdCanonicalBytes(const std::string& sessionId,const BindingRegistration& b) {
+    return bindingCanonicalInput(sessionId,b);
+}
+}
+#endif
 std::string descriptorId(const BackendDescriptor& d) {
     Json architectures=Json::array();
     for (auto a:d.targetArchitectures) architectures.push_back(a==Architecture::x64?"x64":a==Architecture::x86?"x86":"unknown");

@@ -5,6 +5,10 @@
 namespace analyzer::trace {
 // Only byte totals, recipe hashes and indices into accepted facts. This policy
 // cannot supply registrations/events to the final producer or replay them.
+class ReportAdmission;
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+void n9ReadyLedgerMarker(const char*,const SessionModel*,const ReportAdmission*,const void*) noexcept;
+#endif
 class ReportAdmission final:public OutputAdmission {
 public:
     struct Decision {std::uint64_t before=0,projected=0;std::int64_t delta=0;bool accepted=false;};
@@ -15,7 +19,15 @@ public:
     bool event(const SessionModel&,const TraceEvent&)override;
     bool notice(const SessionModel&,const BackendNotice&)override;
     void committed(const SessionModel&)noexcept override;
-    void discard()noexcept override{pending_.reset();}
+    void discard()noexcept override{
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+        n9ReadyLedgerMarker("READY_DISCARD",context_.model,this,diagnosticPlanPointer());
+#endif
+        pending_.reset();
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+        n9ReadyLedgerMarker("READY_RECEIPT_DTOR",context_.model,this,nullptr);
+#endif
+    }
     void reset(const SessionModel&)override;
     void changed(const SessionModel&)noexcept override;
     std::size_t residentBytes()const noexcept override;
@@ -28,6 +40,12 @@ public:
     std::uint64_t reconcile(const Json& finalReport)const;
     static std::uint64_t terminalMaximumDelta();
     static bool fits(std::uint64_t value){return value<=reportprojection::normalCeiling;}
+#if defined(ANALYZER_TESTING) && defined(ANALYZER_N9_READY_DIAGNOSTIC)
+    const void* diagnosticPlanPointer()const noexcept{return pending_?std::addressof(*pending_):nullptr;}
+#endif
+#ifdef ANALYZER_TESTING
+    std::string committedFingerprint()const;
+#endif
 private:
     struct AggregateBytes {std::size_t first=0,last=0;std::uint64_t count=0,refs=0,header=0,evidence=0;};
     struct FindingBytes {std::uint64_t refs=0,statusBytes=0;};

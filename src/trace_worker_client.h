@@ -73,6 +73,65 @@ public:
     std::uint64_t peakHostPrivateBytes=0,peakWorkerPrivateBytes=0,memorySamples=0,unavailableMemorySamples=0;
     std::function<void()> idle;
     TraceHostDeadlines deadlines;
+    CleanupTiming cleanupTiming;
+#ifdef ANALYZER_TESTING
+    // Fixed observation only; no callbacks/IO/allocations in the cleanup tail.
+    struct NormalOperations {std::uint64_t send=0,write=0,read=0,decode=0,log=0,sample=0,sleep=0,wait=0;bool operator==(const NormalOperations&)const=default;};
+    NormalOperations normalOperations,operationsAtExpiry;
+#endif
+    bool cleanupOutcomeReturned()const noexcept{return cleanupTiming.phase==CleanupPhase::outcome_returned;}
+    // The Job owns only the suspended-at-creation worker, never selected targets.
+    // No JSON, logging, callback, receive retry or process wait in this boundary.
+    CleanupStatus finishCleanup(bool confirmed) noexcept {
+        if(cleanupOutcomeReturned())return cleanupTiming.confirmed?CleanupStatus::complete:CleanupStatus::unconfirmed;
+        const auto current=Clock::now();
+        if(deadlines.cleanupDue(current)){markExpiry(current);confirmed=false;}
+        if(!confirmed) {
+            cleanupTiming.phase=CleanupPhase::containment;
+            cleanupTiming.containmentIssued=Clock::now();
+            if(job.h!=INVALID_HANDLE_VALUE && job.h!=nullptr) {
+                cleanupTiming.jobCloseSucceeded=CloseHandle(job.h)!=FALSE;
+                if(cleanupTiming.jobCloseSucceeded)job.h=INVALID_HANDLE_VALUE;
+                else cleanupTiming.jobCloseError=GetLastError();
+            }
+            cleanupTiming.containmentCompleted=Clock::now();
+        }
+        cleanupTiming.confirmed=confirmed;
+        cleanupTiming.outcomeReady=Clock::now();
+        cleanupTiming.phase=CleanupPhase::outcome_returned;
+        return confirmed?CleanupStatus::complete:CleanupStatus::unconfirmed;
+    }
+    // First executable expiry observation goes directly to exact owned Job
+    // containment. No normal transport, model, logging or worker-exit wait here.
+    bool observeCleanupExpiry() noexcept {
+        if(cleanupOutcomeReturned())return cleanupTiming.firstExpiryObserved.has_value();
+        if(!deadlines.stop)return false;
+        const auto current=Clock::now();
+        if(!deadlines.cleanupDue(current))return false;
+        markExpiry(current);finishCleanup(false);
+        cleanupTiming.resultReturned=Clock::now(); // caller observes primitive return
+        return true;
+    }
+    void checkCleanupProgress() {
+        if(observeCleanupExpiry() || cleanupOutcomeReturned())
+            throw std::runtime_error("CLEANUP_UNCONFIRMED: cooperative cleanup outcome already returned");
+    }
+    unsigned remainingCleanupWait(unsigned requested) {
+        checkCleanupProgress();const auto current=normalNow();
+        const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(deadlines.capReceive(responseDeadline(current,requested))-current).count();
+        return static_cast<unsigned>((std::max)(0LL,remaining));
+    }
+    CleanupStatus finishStoppedWorker(bool stopped,bool confirmed) {
+        if(cleanupOutcomeReturned())return cleanupTiming.confirmed?CleanupStatus::complete:CleanupStatus::unconfirmed;
+        if(!stopped || !confirmed)return finishAndObserve(false);
+        checkCleanupProgress();const auto wait=remainingCleanupWait(3000);
+#ifdef ANALYZER_TESTING
+        ++normalOperations.wait;
+#endif
+        const auto state=WaitForSingleObject(process.h,wait);
+        if(observeCleanupExpiry())return CleanupStatus::unconfirmed;
+        return finishAndObserve(state==WAIT_OBJECT_0);
+    }
     Worker(const std::wstring& binary, std::string s, std::string n, const std::filesystem::path& evidence)
         : session(std::move(s)), nonce(std::move(n)), log(evidence / "wire.jsonl", std::ios::binary) {
         SECURITY_ATTRIBUTES security{sizeof(security), nullptr, TRUE};
@@ -114,44 +173,88 @@ public:
         check(ResumeThread(thread.h) != MAXDWORD, "worker resume");
     }
     void send(const char* opcode, Json body = Json::object()) {
+        checkCleanupProgress();
+#ifdef ANALYZER_TESTING
+        ++normalOperations.send;
+#endif
         Json frame{{"protocolVersion",1}, {"sessionId",session}, {"nonce",nonce}, {"batchSequence",++outgoing}, {"opcode",opcode}, {"body",body}};
+        checkCleanupProgress();
+#ifdef ANALYZER_TESTING
+        ++normalOperations.log;
+#endif
         log << Json{{"direction","host-worker"},{"at",now()},{"frame",frame}}.dump() << '\n'; log.flush();
+        checkCleanupProgress();
         const auto text = frame.dump(); const auto size = static_cast<std::uint32_t>(text.size());
         check(size && size <= 1024 * 1024, "host frame size");
-        write(&size,4); write(text.data(),size); leaseSent = Clock::now();
+        write(&size,4); write(text.data(),size); leaseSent = normalNow();
     }
     Json receive(unsigned timeout) {
-        const auto deadline = responseDeadline(Clock::now(),timeout);
+        const auto deadline = responseDeadline(normalNow(),timeout);
         std::uint32_t size = 0; read(&size,4,deadline);
         check(size && size <= 1024 * 1024, "PROTOCOL_ERROR: worker frame length");
         std::string text(size,'\0'); read(text.data(),size,deadline);
+        checkReceiveDeadline(deadline);
+#ifdef ANALYZER_TESTING
+        ++normalOperations.decode;
+#endif
         auto frame = wire::decode(text);
         checkReceiveDeadline(deadline);
+#ifdef ANALYZER_TESTING
+        ++normalOperations.log;
+#endif
         log << Json{{"direction","worker-host"},{"at",now()},{"frame",frame}}.dump() << '\n'; log.flush();
+        checkReceiveDeadline(deadline);
         wire::envelope(frame,session,nonce,incoming);
         ++incoming; return frame;
     }
-    void ack(Json extras = Json::object()) { extras["sequence"] = incoming; send("ack",extras); }
+    void ack(Json extras = Json::object()) { checkCleanupProgress();extras["sequence"] = incoming; send("ack",extras); }
     Json exitObservation() const {
         DWORD code=STILL_ACTIVE;const bool queried=GetExitCodeProcess(process.h,&code)!=FALSE;
         return {{"workerPid",GetProcessId(process.h)},{"exitCode",queried?Json(code):Json(nullptr)},
             {"processSignaled",WaitForSingleObject(process.h,0)==WAIT_OBJECT_0},{"exitCodeQueryError",queried?Json(nullptr):Json(GetLastError())}};
     }
 private:
-    void checkReceiveDeadline(Clock::time_point response)const {
-        const auto current=Clock::now();
-        if(deadlines.cleanupDue(current))throw std::runtime_error("CLEANUP_UNCONFIRMED: absolute stop+3s deadline expired");
+    void markExpiry(Clock::time_point at) noexcept {
+        if(cleanupTiming.firstExpiryObserved)return;
+        cleanupTiming.firstExpiryObserved=at;cleanupTiming.phase=CleanupPhase::expiry_observed;
+#ifdef ANALYZER_TESTING
+        operationsAtExpiry=normalOperations;
+#endif
+    }
+    CleanupStatus finishAndObserve(bool confirmed) noexcept {
+        const auto result=finishCleanup(confirmed);cleanupTiming.resultReturned=Clock::now();return result;
+    }
+    Clock::time_point normalNow() {
+        checkCleanupProgress();const auto current=Clock::now();
+        if(deadlines.cleanupDue(current)) {
+            markExpiry(current);finishAndObserve(false);
+            throw std::runtime_error("CLEANUP_UNCONFIRMED: cooperative cleanup deadline observed");
+        }
+        return current;
+    }
+    void checkReceiveDeadline(Clock::time_point response) {
+        const auto current=normalNow();
         check(current<deadlines.capReceive(response),"worker response timeout");
     }
     void write(const void* buffer, DWORD size) {
         auto* p = static_cast<const char*>(buffer);
-        while (size) { DWORD done=0; check(WriteFile(output.h,p,size,&done,nullptr) && done, "IPC write"); p+=done;size-=done; }
+        while (size) {
+            checkCleanupProgress();
+#ifdef ANALYZER_TESTING
+            ++normalOperations.write;
+#endif
+            DWORD done=0;const auto ok=WriteFile(output.h,p,size,&done,nullptr);
+            checkCleanupProgress();check(ok && done,"IPC write");p+=done;size-=done;
+        }
     }
     void read(void* buffer, DWORD size, Clock::time_point deadline) {
         auto* p = static_cast<char*>(buffer);
         while (size) {
             checkReceiveDeadline(deadline);
             if (WaitForSingleObject(process.h,0)==WAIT_TIMEOUT) {
+#ifdef ANALYZER_TESTING
+                ++normalOperations.sample;
+#endif
                 try {
                     const auto hostBytes=resources(GetCurrentProcess()).at("privateBytes").get<std::uint64_t>();
                     const auto workerBytes=resources(process.h).at("privateBytes").get<std::uint64_t>();
@@ -172,11 +275,20 @@ private:
             if (!available) {
                 if(idle)idle();
                 checkReceiveDeadline(deadline);
-                if (Clock::now()-leaseSent>=std::chrono::milliseconds(500)) send("start",{{"phase","lease"}});
-                const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(deadlines.capReceive(deadline)-Clock::now()).count();
-                Sleep(static_cast<DWORD>((std::max)(0LL,(std::min)(5LL,remaining))));continue;
+                if (normalNow()-leaseSent>=std::chrono::milliseconds(500)) send("start",{{"phase","lease"}});
+                const auto current=normalNow();
+                const auto remaining=std::chrono::duration_cast<std::chrono::milliseconds>(deadlines.capReceive(deadline)-current).count();
+#ifdef ANALYZER_TESTING
+                ++normalOperations.sleep;
+#endif
+                Sleep(static_cast<DWORD>((std::max)(0LL,(std::min)(static_cast<long long>(TraceHostDeadlines::cleanupPollQuantumMs),remaining))));continue;
             }
-            DWORD done=0; check(ReadFile(input.h,p,(std::min)(size,available),&done,nullptr) && done, "IPC read"); p+=done;size-=done;
+            checkReceiveDeadline(deadline);
+#ifdef ANALYZER_TESTING
+            ++normalOperations.read;
+#endif
+            DWORD done=0;const auto ok=ReadFile(input.h,p,(std::min)(size,available),&done,nullptr);
+            checkReceiveDeadline(deadline);check(ok && done,"IPC read");p+=done;size-=done;
         }
         checkReceiveDeadline(deadline);
     }

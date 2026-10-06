@@ -1,0 +1,98 @@
+{
+  "scope": "V0.4 runtime acceptance; WP-A components do not discharge any runtime ID",
+  "acceptance": [
+    {
+      "id": "A01",
+      "definition": "M1 的真实 GetLocalTime oracle call 被捕获；五个连续新 session。最终 profile 候选也用五个新 session 验证批准调用",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A02",
+      "definition": "retained identity、DLL self tuple 与事件一致；错 PID/creation/session/profile 不接受",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A03",
+      "definition": "event→Evidence→process/session/backend/package refs 可追溯；hash、孤立 ref、重复 ID 被拒绝",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A04",
+      "definition": "完整零事件窗口只产生有限 not_observed；提前退出、关闭未确认或失败零事件保持 unknown",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A05",
+      "definition": "固定队列满、争用、事件上限、损坏 sequence 的损失语义准确；无阻塞目标的等待",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A06",
+      "definition": "原 API 确实返回，目标 oracle 行为与 LastError 保真；不伪造 API success 或使用结果结论",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A07",
+      "definition": "DLL缺失/hash不符、READY失败、helper请求拒绝有真实诊断；不自动普通启动或换 backend",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A08",
+      "definition": "behavioral 失败保留已取得的 static/Observer 事实、IDs 和 refs；整体状态如实降级",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A09",
+      "definition": "gate关闭、排空、自然退出和受控终止路径清晰；处理过的路径 retained root 已退出、资源释放",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A10",
+      "definition": "实测 mapping/queue、最大 retained events、新增 JSON 与收尾 reserve；有限普通路径，不做 OOM sweep",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A11",
+      "definition": "四 API 都有独立真实调用证明；转换 API 的 null/非null分类准确，不读取参数内容",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A12",
+      "definition": "CLI、输出保护、Unicode目标路径、ASCII DLL限制、revision2 baseline及未知revision拒绝正确",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A13",
+      "definition": "当前 Release 无 test seam/fixture识别路径；有限 static/Observer/correlation 定向回归通过",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A14",
+      "definition": "ZIP解包 smoke与当前 binary/DLL/schema/dependency身份关联；V0.3冻结文件未被改写",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    },
+    {
+      "id": "A15",
+      "definition": "至少一个本地普通、非 fixture、非保护、受支持的 x64 EXE，用 production candidate 实际完成 user selects EXE → controlled launch → Detours READY → reliable identity → observation window → normal behavior → close/drain → target natural/controlled end → cleanup；按第 8 节核验 READY 的身份绑定和完整窗口/清理，不更改既定启动顺序。不要求正向 timezone API event；完整可信零事件窗口允许有限 not_observed。保留该 EXE、production candidate/DLL、session、identity、window 和 cleanup 的实际证据身份；不扩大成商业应用矩阵",
+      "mandatory": true,
+      "runtimeStatus": "NOT_RUN"
+    }
+  ],
+  "M1": "NOT_RUN",
+  "DetoursFeasibility": "NOT_RUN",
+  "V0.4": "NOT_COMPLETE"
+}
