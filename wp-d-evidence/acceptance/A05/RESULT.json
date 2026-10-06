@@ -1,0 +1,24 @@
+{
+  "item": "A05",
+  "result": "PASS",
+  "kind": "reused accepted exact algorithm components + new bad-sequence component",
+  "queueFullContentionSource": "wp-c-evidence/affected-pod-component-01.xml",
+  "queueFullContentionHash": "ea92dd6a783842568dcc574ad72c3b5534cf65d16acf8d974e61658cda8f6d46",
+  "wireSourceHash": "0f5a821b11559ea92ac8a391511ba7bb64dd9e612b9dc87b219f39f246a83446",
+  "productionNormalizerSourceHash": "32f80eaa750328f912b7719ab6a25bbecffcd764196f4a0be5f99d5c72d31b75",
+  "sourceEquality": "WP-C candidate inputs byte-identical",
+  "tryLock": "one attempt; no spin or consumer wait",
+  "knownLoss": "queueLoss/contentionLoss/droppedKnown checked by accepted POD component",
+  "badSequence": {
+    "argv": [
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\trace_report_validate.exe",
+      "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\acceptance\\A05\\bad-sequence.json"
+    ],
+    "exit": 1,
+    "diagnostic": "{\"reason\":\"Unexplained complete-window sequence gap\",\"status\":\"FAIL\"}\r\n",
+    "inputHash": "0b1b2259050c048e94a5853c35308d3e6e929153e448859be6dfde3124f04f11"
+  },
+  "eventLimitSourceAudit": "actual frozen normalizer checks options.maxEvents then discarded++, accounting retained+discarded against consumed; partial source/count truth component accepted WP-C",
+  "eventLimitRuntimeCorroboration": "reserved A08 case; not executed yet",
+  "campaign": "NONE"
+}

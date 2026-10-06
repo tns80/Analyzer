@@ -1,0 +1,42 @@
+{
+  "target": "C:\\Windows\\System32\\ping.exe",
+  "sha256": "e4224d18c3c96826e6f4240893fac02c8a1ff335ce92614fc8744369594dd468",
+  "bytes": 45056,
+  "x64Proof": {
+    "machine": 34404,
+    "format": "PE32+",
+    "GetBinaryType": 6,
+    "nativeExe": true
+  },
+  "ordinaryNonFixture": "Microsoft Windows installed System32 ping utility; not any test fixture or launcher/stub",
+  "versionInfoReadOnly": {
+    "CompanyName": "Microsoft Corporation",
+    "OriginalFilename": "ping.exe.mui",
+    "FileVersion": "10.0.26100.8875 (WinBuild.160101.0800)"
+  },
+  "currentUserReadExecuteAccess": "CreateFileW GENERIC_READ|GENERIC_EXECUTE succeeded in read-only preflight",
+  "manifest": "asInvoker present; requireAdministrator absent",
+  "nonProtected": "ordinary desktop executable; live protection-level check required during retained launch",
+  "singleRootRationale": "ping -n 3 loopback performs its primary work in the selected process; no shell/launcher; actual Observer must show one root",
+  "parameters": {
+    "durationMs": 3000,
+    "maxEvents": 1024,
+    "targetArguments": [
+      "-n",
+      "3",
+      "127.0.0.1"
+    ],
+    "reason": "fixed before first launch; bounded window allows the three-packet ordinary behavior to end naturally; no timing adjustments"
+  },
+  "sourceAnalyzer": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\analyzer.exe",
+  "selectionStaticCommand": [
+    "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\analyzer.exe",
+    "analyze",
+    "C:\\Windows\\System32\\ping.exe",
+    "--json"
+  ],
+  "selectionStaticReportSha256": "4ab945730accdd9a0923f37263e8db6a5da9c8776d419cac3790da4caa39f9d4",
+  "targetLaunches": 0,
+  "targetChoiceFrozen": true,
+  "retryOrAlternateTargetAfterLaunch": false
+}

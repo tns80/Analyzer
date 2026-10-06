@@ -5,94 +5,281 @@
       "id": "A01",
       "definition": "M1 的真实 GetLocalTime oracle call 被捕获；五个连续新 session。最终 profile 候选也用五个新 session 验证批准调用",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/REUSED_ACCEPTANCE_PROOF.json",
+        "sha256": "8f3d9eb48269ddd19a9e70aa6882a7db63b515f302091c20db10483bdf560427",
+        "sourceEvidence": [
+          "wp-b-evidence/candidate1/formal-group-result.json",
+          "wp-c-evidence/final-candidate/formal-group-result.json"
+        ],
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "reused": true,
+        "newRun": false,
+        "actualCommand": "read-only verify two accepted five-session groups and final artifact equality",
+        "identityEquality": "wp-d-evidence/FINAL_RELEASE_IDENTITY.json",
+        "package": "NOT_RUN"
+      }
     },
     {
       "id": "A02",
       "definition": "retained identity、DLL self tuple 与事件一致；错 PID/creation/session/profile 不接受",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/acceptance/A02/RESULT.json",
+        "sha256": "dc037497961a3a2bc2e0b4b2ae7d9ad24ae78d5d92667aa6cd67c2ca7dde8345",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newComponent": true,
+        "newRuntime": false,
+        "actualCommand": "four recorded frozen validator invocations"
+      }
     },
     {
       "id": "A03",
       "definition": "event→Evidence→process/session/backend/package refs 可追溯；hash、孤立 ref、重复 ID 被拒绝",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/resume2/A03_FINAL_CLOSURE.json",
+        "sha256": "ee5098bacee2ea8d826a0eb5175cafef38f194ae8eadbf2c64ed4b3cd58f2c1c",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "packageManifestSha256": "93ec4db830e04bf88d614ce20fd3ec28d8fdd55c2e37cecd5e69f76fe691fced",
+        "ZIPSha256": "f537a54476e1cc8fd03ae305dbfdedd4df1009cf75d105bcb00d7f6605ded55d",
+        "reusedPositiveEvidence": true,
+        "newHashMismatchComponent": true,
+        "newRuntime": false
+      }
     },
     {
       "id": "A04",
       "definition": "完整零事件窗口只产生有限 not_observed；提前退出、关闭未确认或失败零事件保持 unknown",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "records": [
+          "wp-d-evidence/acceptance/A04-zero/RESULT.json",
+          "wp-d-evidence/acceptance/A04-early/RESULT.json"
+        ],
+        "reportHashes": [
+          "a31fe5671f1892598f3a43d869f9cf8546dc8e6aa9fc3108b8aafd48275f4c96",
+          "1d973cafb3c3cc34ddd8ae5e1c2f97a17eab2fef6de78ab5ef0ee5cff4ca7e3a"
+        ],
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newRuntime": true,
+        "zeroConclusion": "only not_observed_in_window; early incomplete remains unknown"
+      }
     },
     {
       "id": "A05",
       "definition": "固定队列满、争用、事件上限、损坏 sequence 的损失语义准确；无阻塞目标的等待",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/acceptance/A05/RESULT.json",
+        "sha256": "993f83e94bb9e6d3cb3fdde1b389e7420bd27e42ac1ee93931c6e44eb12a45c3",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "reusedComponent": true,
+        "newComponent": true,
+        "newRuntime": false,
+        "eventLimitRuntimeCorroboration": "wp-d-evidence/acceptance/A08-partial/RESULT.json"
+      }
     },
     {
       "id": "A06",
       "definition": "原 API 确实返回，目标 oracle 行为与 LastError 保真；不伪造 API success 或使用结果结论",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/REUSED_ACCEPTANCE_PROOF.json",
+        "sha256": "8f3d9eb48269ddd19a9e70aa6882a7db63b515f302091c20db10483bdf560427",
+        "sourceEvidence": [
+          "wp-c-evidence/final-candidate/formal-group-result.json",
+          "wp-c-evidence/directed-tests.json",
+          "wp-c-evidence/POINTER_AND_BOUNDARY_AUDIT.json"
+        ],
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "reused": true,
+        "newRun": false,
+        "actualCommand": "read-only inspect accepted oracleFacts/LastError/components and identical source/binaries",
+        "identityEquality": "wp-d-evidence/FINAL_RELEASE_IDENTITY.json",
+        "package": "NOT_RUN"
+      }
     },
     {
       "id": "A07",
       "definition": "DLL缺失/hash不符、READY失败、helper请求拒绝有真实诊断；不自动普通启动或换 backend",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "records": [
+          {
+            "record": "wp-d-evidence/acceptance/A07-missing/RESULT.json",
+            "sha256": "c986132ddd7a7610b73330e058cef199365f7c771fa5ddbc25d8dcbd11f431c7"
+          },
+          {
+            "record": "wp-d-evidence/acceptance/A07-mismatch/RESULT.json",
+            "sha256": "a40ed64880d59f25b041a8805e8846685615032b511f1fd5c0e0cb788e808e51"
+          },
+          {
+            "record": "wp-d-evidence/acceptance/A07-ready/RESULT.json",
+            "sha256": "4be66a227c25c1d9c030925bb360dccfc6b77b90de624d09e4a01f2456d1d8a4"
+          },
+          {
+            "record": "wp-d-evidence/acceptance/A07-helper/RESULT.json",
+            "sha256": "9acb620641f3416e91283a9aabc1e053875bda550e24242f516970431e354a13"
+          }
+        ],
+        "productionCandidate": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "READYProof": "source-identical test-only actual wait path, no JSON fabrication",
+        "noProductionSeam": true,
+        "oldBlocker": "preserved WP_D_FINAL_REPORT.md; not rewritten",
+        "newRuntime": true,
+        "newComponent": true
+      }
     },
     {
       "id": "A08",
       "definition": "behavioral 失败保留已取得的 static/Observer 事实、IDs 和 refs；整体状态如实降级",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/acceptance/A08-partial/RESULT.json",
+        "sha256": "d45ee49971e43eadef76453f17260194764cb429c9f98faa62a3cdf37215ccd1",
+        "reportSha256": "c935850698cb061bf6b7f8c75dbff2919ced70dd523610a1551d41528aee1f80",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newRuntime": true,
+        "validator": "PASS",
+        "resourceProof": null
+      }
     },
     {
       "id": "A09",
       "definition": "gate关闭、排空、自然退出和受控终止路径清晰；处理过的路径 retained root 已退出、资源释放",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/acceptance/A09-controlled/RESULT.json",
+        "sha256": "ecd8fb16fa712cfc37034ba596ec600fe5040accf85681c69e2ccccd6525bbf2",
+        "reportSha256": "6d0329178fa5036d389ae5d1001b457745900cec9b2c1ac914d86ea95d4715f7",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newRuntime": true,
+        "validator": "PASS",
+        "resourceProof": null
+      }
     },
     {
       "id": "A10",
       "definition": "实测 mapping/queue、最大 retained events、新增 JSON 与收尾 reserve；有限普通路径，不做 OOM sweep",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/acceptance/A10-limit/RESULT.json",
+        "sha256": "fb401ede32b8063d840cf0e1530797e488cccb763fc5be307068da4def1db8b5",
+        "reportSha256": "c323d54396a0f7666b15ce8758f5fcc11b6730641319b7ddf537bbb6b8d59614",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newRuntime": true,
+        "validator": "PASS",
+        "resourceProof": {
+          "kind": "new local component measurement + fixed source/compiled constant + actual production boundary",
+          "mappingApi": "anonymous page-file-backed CreateFileMappingW 65536 / MapViewOfFile 65536",
+          "measuredComponentRegionBytes": 65536,
+          "VirtualQueryBytes": 48,
+          "productionMappingSource": "unchanged m1_run.cpp calls actual same allocation/view with mappingBytes=65536; activated by boundary real session",
+          "productionMapSizeDirectlyReadFromTarget": false,
+          "queueAndSlotCompiledProof": "A07-helper RESULT mappingBytes65536/queueSlots256/slotBytes96; actual queue used by 1024-event session",
+          "runtimeBoundary": "wp-d-evidence/acceptance/A10-limit/RESULT.json",
+          "reportChargeAndReserve": "computed from actual serialized report using frozen rev6 algorithm; validator PASS"
+        }
+      }
     },
     {
       "id": "A11",
       "definition": "四 API 都有独立真实调用证明；转换 API 的 null/非null分类准确，不读取参数内容",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/REUSED_ACCEPTANCE_PROOF.json",
+        "sha256": "8f3d9eb48269ddd19a9e70aa6882a7db63b515f302091c20db10483bdf560427",
+        "sourceEvidence": [
+          "wp-c-evidence/final-candidate/formal-group-result.json",
+          "wp-c-evidence/POINTER_AND_BOUNDARY_AUDIT.json",
+          "wp-c-evidence/directed-tests.json"
+        ],
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "reused": true,
+        "newRun": false,
+        "actualCommand": "read-only inspect accepted four-API five-session group and identical DLL/source",
+        "identityEquality": "wp-d-evidence/FINAL_RELEASE_IDENTITY.json",
+        "package": "NOT_RUN"
+      }
     },
     {
       "id": "A12",
       "definition": "CLI、输出保护、Unicode目标路径、ASCII DLL限制、revision2 baseline及未知revision拒绝正确",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "records": [
+          "wp-d-evidence/acceptance/A12-basic/RESULT.json",
+          "wp-d-evidence/acceptance/A12-unicode/RESULT.json",
+          "wp-d-evidence/acceptance/A12-ascii-dll/RESULT.json"
+        ],
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newRuntime": true,
+        "newComponent": true,
+        "productionParameterOrOutputSemanticsChanged": false
+      }
     },
     {
       "id": "A13",
       "definition": "当前 Release 无 test seam/fixture识别路径；有限 static/Observer/correlation 定向回归通过",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/acceptance/A13/RESULT.json",
+        "sha256": "62a2dfd1fbfcea4578ce47e4054ea16ca334630c949833804f962eae66a73bff",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "newComponent": true,
+        "runtimeEvidenceReusedFromCurrentWPD": true
+      }
     },
     {
       "id": "A14",
       "definition": "ZIP解包 smoke与当前 binary/DLL/schema/dependency身份关联；V0.3冻结文件未被改写",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/resume2/A14/RESULT.json",
+        "sha256": "8e9cf6bd5951edd4e50c276e05b13ec70423da1ba7dbb6e4afd518fa5bb5d910",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "packageManifestSha256": "93ec4db830e04bf88d614ce20fd3ec28d8fdd55c2e37cecd5e69f76fe691fced",
+        "ZIPSha256": "f537a54476e1cc8fd03ae305dbfdedd4df1009cf75d105bcb00d7f6605ded55d",
+        "newSmoke": true
+      }
     },
     {
       "id": "A15",
       "definition": "至少一个本地普通、非 fixture、非保护、受支持的 x64 EXE，用 production candidate 实际完成 user selects EXE → controlled launch → Detours READY → reliable identity → observation window → normal behavior → close/drain → target natural/controlled end → cleanup；按第 8 节核验 READY 的身份绑定和完整窗口/清理，不更改既定启动顺序。不要求正向 timezone API event；完整可信零事件窗口允许有限 not_observed。保留该 EXE、production candidate/DLL、session、identity、window 和 cleanup 的实际证据身份；不扩大成商业应用矩阵",
       "mandatory": true,
-      "runtimeStatus": "NOT_RUN"
+      "runtimeStatus": "PASS",
+      "evidence": {
+        "record": "wp-d-evidence/resume2/A15/RESULT.json",
+        "sha256": "6958d4b0db795b5a6df4c73e21937281561d7ad78294be9f5728178c9f361c23",
+        "reportSha256": "dddd7ccb7c28ef6a26ed7e87f2a7a2e1911a88b6b21e7161fcbc7c50c9536b4e",
+        "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+        "targetPath": "C:\\Windows\\System32\\ping.exe",
+        "targetSha256": "e4224d18c3c96826e6f4240893fac02c8a1ff335ce92614fc8744369594dd468",
+        "packageManifestSha256": "93ec4db830e04bf88d614ce20fd3ec28d8fdd55c2e37cecd5e69f76fe691fced",
+        "ZIPSha256": "f537a54476e1cc8fd03ae305dbfdedd4df1009cf75d105bcb00d7f6605ded55d",
+        "newOrdinaryRuntime": true,
+        "fixture": false,
+        "zeroMeaning": "only this observation window had no observed approved API entry; no never-uses claim"
+      }
     }
   ],
-  "M1": "NOT_RUN",
-  "DetoursFeasibility": "NOT_RUN",
-  "V0.4": "NOT_COMPLETE"
+  "M1": "PASS",
+  "DetoursFeasibility": "PASS only for accepted pinned x64 controlled slice; general compatibility not claimed",
+  "V0.4": "COMPLETE",
+  "WP-D": "PASS"
 }

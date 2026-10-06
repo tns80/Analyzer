@@ -1,0 +1,41 @@
+{
+  "result": "BLOCKED",
+  "A03InternalState": "BLOCKED_INPUT_PREPARATION",
+  "formalMappingState": "NOT_RUN",
+  "candidateId": "489103fc7536fbcfdedea030af09f800370bc98cb670ef7e4c54dab9fef6b08d",
+  "positiveLinkage": "event/Evidence/process/session/backend/window/profile/DLL read-only checks completed",
+  "negativeCases": [
+    {
+      "case": "duplicate-id",
+      "result": "PASS expected rejection",
+      "inputSha256": "847d7391ef64dc20028a360cf0a76c78834ad6a318db2602d9902997c61d7115",
+      "stderrSha256": "86e570e024ba7baf4b78fe757002ad16484be18fbbdf3828e6ed44b94010325e",
+      "diagnostic": {
+        "reason": "Duplicate Evidence",
+        "status": "FAIL"
+      },
+      "exit1Evidence": "executed loop reached third input preparation; FAIL branch would have broken and saved first-failure marker; validator source returns1 for this diagnostic",
+      "reconstructedFromPreservedOutput": true,
+      "rerun": false
+    },
+    {
+      "case": "orphan-ref",
+      "result": "PASS expected rejection",
+      "inputSha256": "3184085094bb565af47c43d624cfe6cf22884ae4c8c50c21a9cbd5471ab37f7c",
+      "stderrSha256": "c806b8fef55d0814c2aa14b7e98a01784b70bee13c63cd30c496d7cca6f0c0b2",
+      "diagnostic": {
+        "reason": "API Evidence reference",
+        "status": "FAIL"
+      },
+      "exit1Evidence": "executed loop reached third input preparation; FAIL branch would have broken and saved first-failure marker; validator source returns1 for this diagnostic",
+      "reconstructedFromPreservedOutput": true,
+      "rerun": false
+    },
+    {
+      "case": "hash-mismatch",
+      "result": "NOT_RUN"
+    }
+  ],
+  "failureRecord": "wp-d-evidence/A03_PREPACKAGE_BLOCKER.json",
+  "packageLinkage": "NOT_RUN"
+}

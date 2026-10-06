@@ -1,0 +1,7 @@
+analyzer analyze <local.exe> [--json] [--output <new.json>] [--verbose]
+analyzer observe (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--cycles 1..20] [--interval-ms 0..1000] [--json] [--output <new.json>] [--verbose]
+analyzer trace (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--scope root|existing-tree] [--duration-ms 1..30000] [--max-events 1..20000] [--json] [--output <new.json>] [--verbose]
+Timezone Evidence Analyzer Prototype: static evidence and read-only Tool Help observation.
+analyzer run --exe <absolute-x64.exe> --end-target [--duration-ms 100..10000] [--max-events 1..1024] [--json] [--output <new.json>] [--verbose] [-- <target args>]
+Trace defaults: duration 5000ms, max-events 20000, scope root. No target launch or timezone changes.
+Multiple exact-path instances require PID. Output never overwrites existing files.

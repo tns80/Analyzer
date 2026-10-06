@@ -1,0 +1,131 @@
+{
+  "item": "A14",
+  "result": "PASS",
+  "unpackRoot": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64",
+  "allFiles": [
+    {
+      "path": "README_V0.4.md",
+      "bytes": 2922,
+      "sha256": "08bdddd8bced85298d8ffac487a80ea02b63cd70c9ae7720ee3fd59a27aaad37",
+      "role": "required_runtime_documentation"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 715,
+      "sha256": "330139fa3131d43c82b0b88f30c0057c32f0ca84014abd34b507537b8d99f5d6",
+      "role": "third_party_notice"
+    },
+    {
+      "path": "analyzer-m1-instrumentation.dll",
+      "bytes": 148480,
+      "sha256": "c7ac80881dd15ca69381a44e1aebc7a810745840d6588ae4d3e94ec7247d72f5",
+      "role": "production_instrumentation"
+    },
+    {
+      "path": "analyzer.exe",
+      "bytes": 799232,
+      "sha256": "341e6b58096a4d0d14ff7e7d1d646151cecd3eecca2d9eab47343f64fa9cf058",
+      "role": "production_analyzer"
+    },
+    {
+      "path": "licenses/Detours.CREDITS.txt",
+      "bytes": 4838,
+      "sha256": "86005a6577f18a03ab036bca7ad53fe585adcaf46f9479af8eca90633fedb873",
+      "role": "third_party_license_notice"
+    },
+    {
+      "path": "licenses/Detours.LICENSE.md",
+      "bytes": 1099,
+      "sha256": "b301808b732cfaa60df2b4b422d78cd97d2a15058b207e7e33f0535ba5170dd6",
+      "role": "third_party_license_notice"
+    },
+    {
+      "path": "licenses/nlohmann.LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603",
+      "role": "third_party_license_notice"
+    },
+    {
+      "path": "schema/report-revision6.schema.json",
+      "bytes": 80732,
+      "sha256": "80c4662ad18f3556cde1ad1c8f9154bac9c819f28ee1af0d6672d14da8ffa811",
+      "role": "report_schema"
+    },
+    {
+      "path": "trace_report_validate.exe",
+      "bytes": 616448,
+      "sha256": "c65c409b88e15e29ca373059c372b626ad1785b8898f1365dbdc9c35fecc490b",
+      "role": "public_offline_report_validator"
+    },
+    {
+      "path": "PACKAGE_MANIFEST.json",
+      "bytes": 4022,
+      "sha256": "93ec4db830e04bf88d614ce20fd3ec28d8fdd55c2e37cecd5e69f76fe691fced",
+      "role": "package_manifest"
+    }
+  ],
+  "manifestSha256": "93ec4db830e04bf88d614ce20fd3ec28d8fdd55c2e37cecd5e69f76fe691fced",
+  "ZIP": {
+    "path": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\dist\\v0.4-detours-final-20261007-01\\Analyzer-0.4.0-win-x64.zip",
+    "filename": "Analyzer-0.4.0-win-x64.zip",
+    "bytes": 728584,
+    "sha256": "f537a54476e1cc8fd03ae305dbfdedd4df1009cf75d105bcb00d7f6605ded55d"
+  },
+  "smokes": [
+    {
+      "case": "version",
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\analyzer.exe",
+        "--version"
+      ],
+      "cwd": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "help",
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\analyzer.exe",
+        "--help"
+      ],
+      "cwd": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "static-analyze",
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\analyzer.exe",
+        "analyze",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\analyzer.exe",
+        "--json",
+        "--output",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\smoke-output\\static-report.json"
+      ],
+      "cwd": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64",
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "case": "revision-validator",
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64\\trace_report_validate.exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\smoke-output\\static-report.json"
+      ],
+      "cwd": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64",
+      "exit": 0,
+      "result": "PASS"
+    }
+  ],
+  "staticReportPath": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\smoke-output\\static-report.json",
+  "staticReportSha256": "39ad9cd437caad4dccefcda0074de2959ec74890e5f6c22a70b8c53b8f95a362",
+  "dependencyIsolation": {
+    "workingDirectory": "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\unpack-smoke\\v0.4-20261007-01\\Analyzer-0.4.0-win-x64",
+    "analyzerDllValidatorFromCleanUnpack": true,
+    "candidateBytesIdentical": true,
+    "originalBuildEvidenceUsedAsExecutableOrRuntimeAsset": false,
+    "runtimePrerequisites": "installed Windows/Visual C++ runtime; not copied from build/evidence",
+    "productionIsolationProof": "same bytes as accepted A13 audit; no extra ZIP member"
+  },
+  "redoPackageOrZip": false
+}

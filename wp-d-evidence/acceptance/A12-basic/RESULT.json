@@ -1,0 +1,166 @@
+{
+  "item": "A12 basic",
+  "result": "PASS",
+  "cases": [
+    {
+      "case": "mandatory-end",
+      "result": "PASS",
+      "exit": 2,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "run",
+        "--exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json"
+      ]
+    },
+    {
+      "case": "relative-exe",
+      "result": "PASS",
+      "exit": 2,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "run",
+        "--exe",
+        "relative.exe",
+        "--json",
+        "--end-target"
+      ]
+    },
+    {
+      "case": "duration-low",
+      "result": "PASS",
+      "exit": 2,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "run",
+        "--exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json",
+        "--end-target",
+        "--duration-ms",
+        "99"
+      ]
+    },
+    {
+      "case": "duration-high",
+      "result": "PASS",
+      "exit": 2,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "run",
+        "--exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json",
+        "--end-target",
+        "--duration-ms",
+        "10001"
+      ]
+    },
+    {
+      "case": "events-low",
+      "result": "PASS",
+      "exit": 2,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "run",
+        "--exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json",
+        "--end-target",
+        "--max-events",
+        "0"
+      ]
+    },
+    {
+      "case": "events-high",
+      "result": "PASS",
+      "exit": 2,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "run",
+        "--exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json",
+        "--end-target",
+        "--max-events",
+        "1025"
+      ]
+    },
+    {
+      "case": "static-baseline-source",
+      "result": "PASS",
+      "exit": 0,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "analyze",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json"
+      ]
+    },
+    {
+      "case": "revision2-accepted-not-running",
+      "result": "PASS",
+      "exit": 7,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "observe",
+        "--baseline",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\acceptance\\A12-basic\\revision2-baseline.json",
+        "--json"
+      ]
+    },
+    {
+      "case": "baseline-reject-5",
+      "result": "PASS",
+      "exit": 3,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "observe",
+        "--baseline",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\acceptance\\A12-basic\\rejected-baseline-5.json",
+        "--json"
+      ]
+    },
+    {
+      "case": "baseline-reject-6",
+      "result": "PASS",
+      "exit": 3,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "observe",
+        "--baseline",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\acceptance\\A12-basic\\rejected-baseline-6.json",
+        "--json"
+      ]
+    },
+    {
+      "case": "unknown-revision",
+      "result": "PASS",
+      "exit": 1,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\trace_report_validate.exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\acceptance\\A12-basic\\unknown-revision.json"
+      ]
+    },
+    {
+      "case": "output-no-overwrite",
+      "result": "PASS",
+      "exit": 6,
+      "argv": [
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\final-release\\analyzer.exe",
+        "analyze",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\harness-bin\\wp_d_fixture.exe",
+        "--json",
+        "--output",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\wp-d-evidence\\acceptance\\A12-basic\\existing-output.json"
+      ]
+    }
+  ],
+  "baselineModel": "new test-only revision2 static model from actual production static result; never runtime evidence",
+  "remaining": [
+    "Unicode target",
+    "ASCII instrumentation path",
+    "stdio runtime isolation"
+  ]
+}
