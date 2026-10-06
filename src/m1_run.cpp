@@ -41,7 +41,7 @@ void send(const Progress& progress,const char* phase,const Json& fields=Json::ob
 Result run(const Options& options,const std::function<bool()>& cancelled,const Progress& progress){
  auto out=analyze(options.exe);rev6::ExitFacts facts;
  if(out.exitCode){rev6::projectReport(out,{rev6::Request::Entry::run},rev6::emptyObservation("unavailable"),true);return out;}
- auto b=rev6::emptyObservation("unavailable");b["profile"]={{"id",profileId},{"apis",Json::array({"GetLocalTime"})}};bool collectionEstablished=false;
+ auto b=rev6::emptyObservation("unavailable");b["profile"]={{"id",profileId},{"apis",Json::array({rev6::apis[0],rev6::apis[1],rev6::apis[2],rev6::apis[3]})}};bool collectionEstablished=false;
  LaunchPolicy root;Handle mapping,nul;View view;std::unique_ptr<File> exe;std::unique_ptr<InstrumentationAsset> dll;bool startupReleased=true,identityVerified=false,ready=false,opened=false,quiescent=false,drained=false,unknownLoss=false,windowGood=false,targetExited=false;
  std::uint64_t openedQpc=0,closedQpc=0,previous=0,discarded=0;DWORD detoursError=0;
  try{
@@ -83,7 +83,7 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
    for(unsigned i=0;i<queueSlots;++i){if(GetTickCount64()>=drainDeadline||!tryLock(s))break;if(!s->count){unlock(s);break;}Slot e=s->slots[s->tail];s->tail=(s->tail+1)%queueSlots;--s->count;InterlockedIncrement64(&s->consumed);unlock(s);
     bool valid=validSlot(e,*s,previous,openedQpc);if(!valid){unknownLoss=true;++discarded;continue;}previous=e.sequence;
     if(b["events"].size()>=options.maxEvents){++discarded;continue;}
-    const auto& p=b["process"];Json event={{"eventId",b["session"].get<std::string>()+":event:"+std::to_string(e.sequence)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},{"processId",p["processId"]},{"pid",p["pid"]},{"creationTimeTicks",p["creationTimeTicks"]},{"architecture","x64"},{"tid",e.tid},{"sequence",e.sequence},{"qpcTicks",std::to_string(e.qpc)},{"receivedAt",now()},{"apiId",0},{"api","GetLocalTime"},{"timezoneArgument","not_applicable"},{"timezoneContext","system_default_requested"},{"processEvidenceId",p["processEvidenceId"]},{"evidenceId",""}};
+    const auto& p=b["process"];Json event={{"eventId",b["session"].get<std::string>()+":event:"+std::to_string(e.sequence)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},{"processId",p["processId"]},{"pid",p["pid"]},{"creationTimeTicks",p["creationTimeTicks"]},{"architecture","x64"},{"tid",e.tid},{"sequence",e.sequence},{"qpcTicks",std::to_string(e.qpc)},{"receivedAt",now()},{"apiId",e.api},{"api",rev6::apis[e.api]},{"timezoneArgument",e.api==3?(e.reserved[0]==1?"null":"non_null"):"not_applicable"},{"timezoneContext",e.api==3&&e.reserved[0]==2?"explicit_argument":"system_default_requested"},{"processEvidenceId",p["processEvidenceId"]},{"evidenceId",""}};
     event["evidenceId"]=rev6::apiEvidence(b,event)["id"];b["events"].push_back(event);
    }
   };
@@ -118,7 +118,7 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
  bool resources=startupReleased;resources=view.release()&&resources;resources=close(mapping)&&resources;resources=close(nul)&&resources;resources=close(root.thread)&&resources;resources=close(root.process)&&resources;
  if(exe)resources=releaseFile(*exe)&&resources;if(dll)resources=dll->release()&&resources;
  if(!collectionEstablished){
-  b=rev6::emptyObservation("unavailable");b["profile"]={{"id",profileId},{"apis",Json::array({"GetLocalTime"})}};
+  b=rev6::emptyObservation("unavailable");b["profile"]={{"id",profileId},{"apis",Json::array({rev6::apis[0],rev6::apis[1],rev6::apis[2],rev6::apis[3]})}};
   send(progress,"prelaunch_cleanup",{{"hostPreflightResourcesReleased",resources},{"collectionEstablished",false}});
   rev6::projectReport(out,{rev6::Request::Entry::run},b,true,facts);return out;
  }

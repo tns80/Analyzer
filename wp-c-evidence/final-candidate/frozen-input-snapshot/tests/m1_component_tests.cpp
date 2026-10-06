@@ -1,0 +1,29 @@
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include <doctest/doctest.h>
+#include "m1_run.h"
+#include <shellapi.h>
+#include <memory>
+using namespace analyzer::m1;
+TEST_CASE("fixed POD sizes and multi-producer loss accounting without target execution"){
+ CHECK(sizeof(Slot)==96);CHECK(sizeof(Shared)<=65536);CHECK(offsetof(Shared,produced)%8==0);
+ auto s=std::make_unique<Shared>();s->expectedPid=42;s->creation=123;s->window=1;
+ recordEntry(s.get());CHECK(read64(&s->produced)==0);CHECK(read32(&s->inflight)==0);
+ InterlockedExchange(&s->gate,1);recordEntry(s.get());CHECK(s->count==1);CHECK(s->slots[0].sequence==1);
+ CHECK(validSlot(s->slots[0],*s,0,1));auto e=s->slots[0];e.creation++;CHECK_FALSE(validSlot(e,*s,0,1));
+ e=s->slots[0];e.nonce[0]++;CHECK_FALSE(validSlot(e,*s,0,1));e=s->slots[0];e.length=95;CHECK_FALSE(validSlot(e,*s,0,1));e=s->slots[0];e.api=4;CHECK_FALSE(validSlot(e,*s,0,1));
+ auto loss=std::make_unique<Shared>();loss->gate=1;loss->count=256;recordEntry(loss.get());
+ CHECK(read64(&loss->produced)==1);CHECK(read64(&loss->queueLoss)==1);CHECK(read64(&loss->droppedKnown)==1);CHECK(read64(&loss->nextSequence)==0);CHECK(read32(&loss->inflight)==0);
+ loss->count=0;loss->lock=1;recordEntry(loss.get());CHECK(read64(&loss->contentionLoss)==1);CHECK(read64(&loss->droppedKnown)==2);CHECK(read64(&loss->nextSequence)==0);
+}
+TEST_CASE("one-shot helper policy rejects second request before CreateProcess"){
+ LaunchPolicy p;STARTUPINFOW si{};p.application=L"C:\\owned.exe";p.command=L"\"C:\\owned.exe\"";p.cwd=L"C:\\";p.startup=&si;p.flags=CREATE_SUSPENDED;
+ auto cmd=p.command;CHECK(p.admit(p.application.c_str(),cmd.data(),nullptr,nullptr,TRUE,p.flags,nullptr,p.cwd.c_str(),&si));
+ wchar_t helper[]=L"rundll32";CHECK_FALSE(p.admit(L"C:\\Windows\\System32\\rundll32.exe",helper,nullptr,nullptr,FALSE,CREATE_SUSPENDED,nullptr,nullptr,&si));
+ CHECK(p.requests==2);CHECK(p.helperRejected==1);CHECK(p.process.h==INVALID_HANDLE_VALUE);CHECK(p.thread.h==INVALID_HANDLE_VALUE);
+}
+TEST_CASE("run admission and Unicode argument quoting"){
+ CHECK_THROWS(parseOptions({L"--exe",L"C:\\test.exe"}));CHECK_THROWS(parseOptions({L"--exe",L"test.exe",L"--end-target"}));CHECK_THROWS(parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--duration-ms",L"99"}));
+ auto o=parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--",L"space path",L"&"});CHECK(o.durationMs==1000);CHECK(o.maxEvents==1024);CHECK(o.arguments.size()==2);
+ std::vector<std::wstring>a={L"empty",L"",L"space here",L"a\"b\\",L"\u4e2d\u6587 path",L"&$()"};
+ std::wstring line;for(auto& x:a){if(!line.empty())line+=L" ";line+=quoteArgument(x);}int count=0;auto parsed=CommandLineToArgvW(line.c_str(),&count);REQUIRE(parsed);CHECK(count==a.size());for(int i=0;i<count;++i)CHECK(std::wstring(parsed[i])==a[static_cast<std::size_t>(i)]);LocalFree(parsed);
+}

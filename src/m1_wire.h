@@ -6,7 +6,7 @@
 namespace analyzer::m1 {
 inline constexpr GUID payloadGuid={0xa8436b7f,0xc25d,0x4dca,{0x8c,0xfe,0x29,0xd4,0x6d,0xe7,0xa2,0x01}};
 inline constexpr DWORD magic=0x314d5a54,version=1;
-inline constexpr char profileId[]="v04-m1-getlocaltime-1";
+inline constexpr char profileId[]="v04-win32-tz-1";
 inline constexpr DWORD mappingBytes=65536,queueSlots=256;
 struct alignas(8) Slot {
  DWORD length,api;BYTE nonce[16];DWORD pid,tid;
@@ -33,7 +33,7 @@ inline bool tryLock(Shared* s){return InterlockedCompareExchange(&s->lock,1,0)==
 inline void unlock(Shared* s){InterlockedExchange(&s->lock,0);}
 inline LONG64 read64(volatile LONG64* n){return InterlockedCompareExchange64(n,0,0);}
 inline LONG read32(volatile LONG* n){return InterlockedCompareExchange(n,0,0);}
-inline void recordEntry(Shared* s) noexcept {
+inline void recordEntry(Shared* s,DWORD api=0,BYTE argument=0) noexcept {
  InterlockedIncrement(&s->inflight);
  if(read32(&s->gate)!=1){InterlockedDecrement(&s->inflight);return;}
  InterlockedIncrement64(&s->produced);
@@ -43,7 +43,7 @@ inline void recordEntry(Shared* s) noexcept {
   if(s->count>=queueSlots){
    InterlockedIncrement64(&s->queueLoss);InterlockedIncrement64(&s->droppedKnown);
   }else{
-   Slot e{};e.length=sizeof(Slot);e.api=0;memcpy(e.nonce,s->nonce,16);
+   Slot e{};e.length=sizeof(Slot);e.api=api;e.reserved[0]=argument;memcpy(e.nonce,s->nonce,16);
    e.pid=s->expectedPid;e.tid=GetCurrentThreadId();e.creation=s->creation;
    e.sequence=static_cast<std::uint64_t>(++s->nextSequence);
    LARGE_INTEGER q{};QueryPerformanceCounter(&q);e.qpc=static_cast<std::uint64_t>(q.QuadPart);e.window=s->window;
@@ -53,7 +53,8 @@ inline void recordEntry(Shared* s) noexcept {
  InterlockedDecrement(&s->inflight);
 }
 inline bool validSlot(const Slot& e,const Shared& s,std::uint64_t previous,std::uint64_t opened,std::uint64_t closed=UINT64_MAX){
- const BYTE zero[32]{};
- return e.length==sizeof(Slot)&&e.api==0&&!memcmp(e.nonce,s.nonce,16)&&e.pid==s.expectedPid&&e.creation==s.creation&&e.tid>0&&e.sequence==previous+1&&e.window==s.window&&e.qpc>=opened&&e.qpc<=closed&&!memcmp(e.reserved,zero,32);
+ const BYTE zero[31]{};
+ const bool argument=e.api==3?(e.reserved[0]==1||e.reserved[0]==2):e.reserved[0]==0;
+ return e.length==sizeof(Slot)&&e.api<4&&argument&&!memcmp(e.nonce,s.nonce,16)&&e.pid==s.expectedPid&&e.creation==s.creation&&e.tid>0&&e.sequence==previous+1&&e.window==s.window&&e.qpc>=opened&&e.qpc<=closed&&!memcmp(e.reserved+1,zero,31);
 }
 }

@@ -10,7 +10,7 @@ TEST_CASE("fixed POD sizes and multi-producer loss accounting without target exe
  recordEntry(s.get());CHECK(read64(&s->produced)==0);CHECK(read32(&s->inflight)==0);
  InterlockedExchange(&s->gate,1);recordEntry(s.get());CHECK(s->count==1);CHECK(s->slots[0].sequence==1);
  CHECK(validSlot(s->slots[0],*s,0,1));auto e=s->slots[0];e.creation++;CHECK_FALSE(validSlot(e,*s,0,1));
- e=s->slots[0];e.nonce[0]++;CHECK_FALSE(validSlot(e,*s,0,1));e=s->slots[0];e.length=95;CHECK_FALSE(validSlot(e,*s,0,1));e=s->slots[0];e.api=1;CHECK_FALSE(validSlot(e,*s,0,1));
+ e=s->slots[0];e.nonce[0]++;CHECK_FALSE(validSlot(e,*s,0,1));e=s->slots[0];e.length=95;CHECK_FALSE(validSlot(e,*s,0,1));e=s->slots[0];e.api=4;CHECK_FALSE(validSlot(e,*s,0,1));
  auto loss=std::make_unique<Shared>();loss->gate=1;loss->count=256;recordEntry(loss.get());
  CHECK(read64(&loss->produced)==1);CHECK(read64(&loss->queueLoss)==1);CHECK(read64(&loss->droppedKnown)==1);CHECK(read64(&loss->nextSequence)==0);CHECK(read32(&loss->inflight)==0);
  loss->count=0;loss->lock=1;recordEntry(loss.get());CHECK(read64(&loss->contentionLoss)==1);CHECK(read64(&loss->droppedKnown)==2);CHECK(read64(&loss->nextSequence)==0);

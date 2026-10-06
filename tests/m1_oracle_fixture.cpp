@@ -14,9 +14,21 @@ int wmain(int argc,wchar_t** argv){
  if(!write("started"))return 6;
  const char text[]="M1 fixture stdout is isolated\n";DWORD written=0;WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),text,sizeof(text)-1,&written,nullptr);
  if(WaitForSingleObject(go,10000)!=WAIT_OBJECT_0){write("go_timeout");return 7;}
- if(!write("oracle_call",{{"api","GetLocalTime"},{"ordinal",1}}))return 8;
- SYSTEMTIME output{};SetLastError(0x13579bdf);GetLocalTime(&output);DWORD after=GetLastError();
- if(!write("oracle_returned",{{"api","GetLocalTime"},{"ordinal",1},{"lastError",after},{"outputInspected",false}}))return 9;
+ SYSTEMTIME local{},input{},converted{};input.wYear=2026;input.wMonth=1;input.wDay=15;input.wHour=12;
+ TIME_ZONE_INFORMATION timezone{};DYNAMIC_TIME_ZONE_INFORMATION dynamic{};
+ auto called=[&](const char* api,int ordinal,const char* argument){return write("oracle_call",{{"api",api},{"ordinal",ordinal},{"timezoneArgument",argument}});};
+ auto returned=[&](const char* api,int ordinal,const char* argument){DWORD after=GetLastError();return write("oracle_returned",{{"api",api},{"ordinal",ordinal},{"timezoneArgument",argument},{"lastError",after},{"outputInspected",false}});};
+ if(!called("GetLocalTime",1,"not_applicable"))return 8;
+ SetLastError(0x13579bdf);GetLocalTime(&local);if(!returned("GetLocalTime",1,"not_applicable"))return 9;
+ if(!called("GetTimeZoneInformation",2,"not_applicable"))return 8;
+ GetTimeZoneInformation(&timezone);if(!returned("GetTimeZoneInformation",2,"not_applicable"))return 9;
+ if(!called("GetDynamicTimeZoneInformation",3,"not_applicable"))return 8;
+ GetDynamicTimeZoneInformation(&dynamic);if(!returned("GetDynamicTimeZoneInformation",3,"not_applicable"))return 9;
+ if(!called("SystemTimeToTzSpecificLocalTime",4,"null"))return 8;
+ SystemTimeToTzSpecificLocalTime(nullptr,&input,&converted);if(!returned("SystemTimeToTzSpecificLocalTime",4,"null"))return 9;
+ TIME_ZONE_INFORMATION explicitTimezone{};
+ if(!called("SystemTimeToTzSpecificLocalTime",5,"non_null"))return 8;
+ SystemTimeToTzSpecificLocalTime(&explicitTimezone,&input,&converted);if(!returned("SystemTimeToTzSpecificLocalTime",5,"non_null"))return 9;
  if(WaitForSingleObject(end,10000)!=WAIT_OBJECT_0){write("end_timeout");return 10;}
  if(!write("exiting",{{"exitCode",0}}))return 11;
  CloseHandle(go);CloseHandle(end);CloseHandle(log);return 0;
