@@ -1,0 +1,46 @@
+{
+  "kind": "NO_LAUNCH_CLI_CHECKS",
+  "checks": [
+    {
+      "argv": [
+        "--version"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "stdout": "Analyzer 0.4.0 / schema 1 revision 6 / rules 0.1-r2 / M1 fixed GetLocalTime x64 Detours provider\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "--help"
+      ],
+      "exit": 0,
+      "expected": 0,
+      "stdout": "analyzer analyze <local.exe> [--json] [--output <new.json>] [--verbose]\nanalyzer observe (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--cycles 1..20] [--interval-ms 0..1000] [--json] [--output <new.json>] [--verbose]\nanalyzer trace (--pid N | --exe <local.exe> | --baseline <v0.1.json>) [--pid N] [--scope root|existing-tree] [--duration-ms 1..30000] [--max-events 1..20000] [--json] [--output <new.json>] [--verbose]\nTimezone Evidence Analyzer Prototype: static evidence and read-only Tool Help observation.\nanalyzer run --exe <absolute-x64.exe> --end-target [--duration-ms 100..10000] [--max-events 1..1024] [--json] [--output <new.json>] [--verbose] [-- <target args>]\nTrace defaults: duration 5000ms, max-events 20000, scope root. No target launch or timezone changes.\nMultiple exact-path instances require PID. Output never overwrites existing files.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "run",
+        "--exe",
+        "C:\\Users\\a6044\\Documents\\ChatGPT\\Analyzer-V0.4\\build\\m1-candidate0\\Release\\m1_oracle_fixture.exe"
+      ],
+      "exit": 2,
+      "expected": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"ARGUMENT\",\"message\":\"run requires --exe and explicit --end-target\",\"nativeError\":0}\n"
+    },
+    {
+      "argv": [
+        "run",
+        "--exe",
+        "relative.exe",
+        "--end-target"
+      ],
+      "exit": 2,
+      "expected": 2,
+      "stdout": "",
+      "stderr": "{\"code\":\"ARGUMENT\",\"message\":\"Absolute local EXE path required\",\"nativeError\":0}\n"
+    }
+  ]
+}

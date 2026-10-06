@@ -1,0 +1,32 @@
+**********************************************************************
+** Visual Studio 2022 Developer Command Prompt v17.14.41
+** Copyright (c) 2025 Microsoft Corporation
+**********************************************************************
+[vcvarsall.bat] Environment initialized for: 'x64'
+ Created ..\include
+ Created ..\lib.X64
+ Created ..\bin.X64
+ Created obj.X64
+	cl /W4 /WX /Zi /MT /Gy /Gm- /Zl /Od /DWIN32_LEAN_AND_MEAN /D_WIN32_WINNT=0x501 /Fd..\lib.X64\detours.pdb /Foobj.X64\ /c detours.cpp modules.cpp disasm.cpp image.cpp creatwth.cpp disolx86.cpp disolx64.cpp disolia64.cpp disolarm.cpp disolarm64.cpp 
+用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.44.35229 版
+版权所有(C) Microsoft Corporation。保留所有权利。
+
+detours.cpp
+modules.cpp
+disasm.cpp
+image.cpp
+creatwth.cpp
+disolx86.cpp
+disolx64.cpp
+disolia64.cpp
+disolarm.cpp
+disolarm64.cpp
+正在生成代码...
+	link /lib /out:..\lib.X64\detours.lib obj.X64\detours.obj      obj.X64\modules.obj      obj.X64\disasm.obj       obj.X64\image.obj        obj.X64\creatwth.obj     obj.X64\disolx86.obj     obj.X64\disolx64.obj     obj.X64\disolia64.obj    obj.X64\disolarm.obj     obj.X64\disolarm64.obj
+Microsoft (R) Library Manager Version 14.44.35229.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+	copy detours.h ..\include\detours.h
+        1 file(s) copied.
+	copy detver.h ..\include\detver.h
+        1 file(s) copied.

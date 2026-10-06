@@ -32,6 +32,7 @@ add_executable(analyzer src/main.cpp)
 target_link_libraries(analyzer PRIVATE analyzer_rev6_contract)
 add_executable(trace_report_validate tools/trace_report_validate.cpp)
 target_link_libraries(trace_report_validate PRIVATE analyzer_rev6_contract)
+include(cmake/M1.cmake)
 # Build-time fixed asset only. Never a runtime backend/profile/path option.
 if(ANALYZER_TRACE_WORKER_MANIFEST)
  file(READ "${ANALYZER_TRACE_WORKER_MANIFEST}" product_worker_manifest)
