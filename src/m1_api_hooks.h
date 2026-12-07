@@ -9,7 +9,21 @@ struct HookDepthGuard {
  HookDepthGuard(const HookDepthGuard&)=delete;
  HookDepthGuard& operator=(const HookDepthGuard&)=delete;
 };
-// Ten fixed call paths: record outermost entry metadata only (saving LastError, zero dereference), then preserve original call.
+
+// Check presence of TZ environment variable without reading or storing its value.
+inline void probeTzEnvPresence(Shared* s,LONG procSlot=-1) noexcept {
+ if(!s)return;
+ const DWORD saved=GetLastError();
+ if(GetEnvironmentVariableW(L"TZ",nullptr,0)>0){
+  InterlockedExchange(&s->tzEnvPresent,1);
+  if(procSlot>=0&&static_cast<DWORD>(procSlot)<maxTrackedProcesses){
+   InterlockedExchange(&s->processes[procSlot].tzEnvPresent,1);
+  }
+ }
+ SetLastError(saved);
+}
+
+// Ten fixed core Win32 call paths (apiId 0..9): record outermost entry metadata only (saving LastError, zero dereference).
 inline void callGetLocalTime(Shared* s,decltype(&GetLocalTime) original,LPSYSTEMTIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
  if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,0,0,caller);SetLastError(saved);}
@@ -60,23 +74,75 @@ inline BOOL callLocalFileTimeToFileTime(Shared* s,decltype(&LocalFileTimeToFileT
  if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,9,0,caller);SetLastError(saved);}
  return original(input,output);
 }
-// Optional V1.0 extended runtime/CRT probes (apiId 10..12)
+
+// Optional Win8+ Win32 timezone APIs (apiId 10..11)
+using FnEnumDynamicTimeZoneInformation=DWORD(WINAPI*)(DWORD,PDYNAMIC_TIME_ZONE_INFORMATION);
+using FnGetDynamicTimeZoneInformationEffectiveName=DWORD(WINAPI*)(const DYNAMIC_TIME_ZONE_INFORMATION*,LPWSTR,DWORD);
+inline DWORD callEnumDynamicTimeZoneInformation(Shared* s,FnEnumDynamicTimeZoneInformation original,DWORD dwIndex,PDYNAMIC_TIME_ZONE_INFORMATION output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,10,0,caller);SetLastError(saved);}
+ return original(dwIndex,output);
+}
+inline DWORD callGetDynamicTimeZoneInformationEffectiveName(Shared* s,FnGetDynamicTimeZoneInformationEffectiveName original,const DYNAMIC_TIME_ZONE_INFORMATION* tz,LPWSTR name,DWORD cch,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,11,0,caller);SetLastError(saved);}
+ return original(tz,name,cch);
+}
+
+// Optional V1.1 extended runtime/CRT probes (apiId 12..20)
 using FnRtlQueryTimeZoneInformation=LONG(WINAPI*)(PVOID);
 using FnCrtTzset=void(__cdecl*)();
 using FnCrtLocaltime64S=int(__cdecl*)(void*,const std::int64_t*);
+using FnCrtLocaltime64=void*(__cdecl*)(const std::int64_t*);
+using FnCrtLocaltime32S=int(__cdecl*)(void*,const std::int32_t*);
+using FnCrtMktime64=std::int64_t(__cdecl*)(void*);
+using FnCrtGetTimezone=int(__cdecl*)(long*);
+using FnCrtGetDaylight=int(__cdecl*)(int*);
+using FnCrtGetDstbias=int(__cdecl*)(long*);
+
 inline LONG callRtlQueryTimeZoneInformation(Shared* s,FnRtlQueryTimeZoneInformation original,PVOID output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,10,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,12,0,caller);SetLastError(saved);}
  return original(output);
 }
-inline void callCrtTzset(Shared* s,FnCrtTzset original,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+inline void callCrtTzset(Shared* s,FnCrtTzset original,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,11,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,13,0,caller);SetLastError(saved);}
  original();
 }
-inline int callCrtLocaltime64S(Shared* s,FnCrtLocaltime64S original,void* outTm,const std::int64_t* timer,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+inline int callCrtLocaltime64S(Shared* s,FnCrtLocaltime64S original,void* outTm,const std::int64_t* timer,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,12,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,14,0,caller);SetLastError(saved);}
  return original(outTm,timer);
+}
+inline void* callCrtLocaltime64(Shared* s,FnCrtLocaltime64 original,const std::int64_t* timer,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,15,0,caller);SetLastError(saved);}
+ return original(timer);
+}
+inline int callCrtLocaltime32S(Shared* s,FnCrtLocaltime32S original,void* outTm,const std::int32_t* timer,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,16,0,caller);SetLastError(saved);}
+ return original(outTm,timer);
+}
+inline std::int64_t callCrtMktime64(Shared* s,FnCrtMktime64 original,void* tmPtr,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,17,0,caller);SetLastError(saved);}
+ return original(tmPtr);
+}
+inline int callCrtGetTimezone(Shared* s,FnCrtGetTimezone original,long* outSec,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,18,0,caller);SetLastError(saved);}
+ return original(outSec);
+}
+inline int callCrtGetDaylight(Shared* s,FnCrtGetDaylight original,int* outDaylight,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,19,0,caller);SetLastError(saved);}
+ return original(outDaylight);
+}
+inline int callCrtGetDstbias(Shared* s,FnCrtGetDstbias original,long* outBias,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0,LONG procSlot=-1){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();probeTzEnvPresence(s,procSlot);recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,20,0,caller);SetLastError(saved);}
+ return original(outBias);
 }
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "rev9_contract.h"
+#include "rev10_contract.h"
 #include "m1_wire.h"
 #include <functional>
 #include <string>
@@ -9,7 +9,7 @@ struct Options {
  std::vector<std::wstring> arguments;
  std::string format="summary";
  unsigned durationMs=1000,maxEvents=1024;
- bool endTarget=false,json=false,verbose=false,captureFromStartup=false,interactive=false,durationSpecified=false,traceRegistry=false,propagateChildren=false,extendedRuntimeApis=false;
+ bool endTarget=false,json=false,verbose=false,captureFromStartup=false,interactive=false,durationSpecified=false,traceRegistry=false,propagateChildren=false,propagateCrossArch=false,extendedRuntimeApis=false;
 };
 Options parseOptions(const std::vector<std::wstring>&);
 std::wstring quoteArgument(const std::wstring&);

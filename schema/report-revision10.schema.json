@@ -1,0 +1,4101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Analyzer revision10 V1.1 contract; relationships validated by rev10_contract",
+  "type": "object",
+  "properties": {
+    "application": {
+      "type": "object"
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "static",
+            "runtime_observation",
+            "static_runtime",
+            "runtime_behavioral",
+            "static_runtime_behavioral",
+            "controlled_runtime_behavioral"
+          ]
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "failed"
+          ]
+        },
+        "exitCode": {
+          "enum": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "exitFacts": {
+          "type": "object",
+          "properties": {
+            "argument": {
+              "type": "boolean"
+            },
+            "input": {
+              "enum": [
+                0,
+                3,
+                4,
+                7
+              ]
+            },
+            "internal": {
+              "type": "boolean"
+            },
+            "output": {
+              "type": "boolean"
+            },
+            "observe": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "argument",
+            "input",
+            "internal",
+            "output",
+            "observe"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "mode",
+        "status",
+        "exitCode",
+        "exitFacts"
+      ]
+    },
+    "framework": {
+      "type": "object"
+    },
+    "processModel": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "unknown",
+            "single_process_observed",
+            "multi_process_observed"
+          ]
+        },
+        "observedProcessCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "hasChildProcesses": {
+          "type": "boolean"
+        },
+        "architectures": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "x64",
+              "x86",
+              "arm64"
+            ]
+          },
+          "maxItems": 4
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 68
+          },
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "type",
+        "observedProcessCount",
+        "hasChildProcesses",
+        "architectures",
+        "evidenceIds"
+      ],
+      "additionalProperties": false
+    },
+    "timezoneSources": {
+      "type": "object"
+    },
+    "timezoneSourceEvidence": {
+      "type": "object"
+    },
+    "staticAnalysis": {
+      "type": "object"
+    },
+    "runtimeObservation": {
+      "type": "object"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "schemaRevision": {
+      "const": 10
+    },
+    "analyzerVersion": {
+      "const": "1.1.0"
+    },
+    "rulesetVersion": {
+      "const": "1.1-r1"
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "staticAnalysis": {
+          "const": true
+        },
+        "runtimeAnalysis": {
+          "const": true
+        },
+        "apiTrace": {
+          "const": true
+        },
+        "registryTrace": {
+          "const": true
+        }
+      },
+      "required": [
+        "staticAnalysis",
+        "runtimeAnalysis",
+        "apiTrace",
+        "registryTrace"
+      ],
+      "additionalProperties": false
+    },
+    "staticBaseline": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "recommendedAdapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "adapterId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "applicability": {
+            "enum": [
+              "confirmed_by_behavior",
+              "suggested_by_static_and_runtime",
+              "suggested_by_static_only"
+            ]
+          },
+          "targetArchitectures": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "x64",
+                "x86",
+                "arm64"
+              ]
+            },
+            "maxItems": 4
+          },
+          "observedCallers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 260
+            },
+            "maxItems": 256
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "supportingEvidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 68
+            },
+            "minItems": 1,
+            "maxItems": 2048
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "adapterId",
+          "category",
+          "priority",
+          "applicability",
+          "targetArchitectures",
+          "observedCallers",
+          "rationale",
+          "supportingEvidenceIds",
+          "caveats"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 32
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "source": {
+                "enum": [
+                  "static",
+                  "runtime"
+                ]
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          {
+            "$ref": "#/definitions/identityEvidence"
+          },
+          {
+            "$ref": "#/definitions/apiEvidence"
+          },
+          {
+            "$ref": "#/definitions/regEvidence"
+          },
+          {
+            "$ref": "#/definitions/moduleLoadEvidence"
+          }
+        ]
+      }
+    },
+    "diagnostics": {
+      "type": "array"
+    },
+    "limitations": {
+      "type": "array"
+    },
+    "capabilityResults": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "static.file_identity"
+            },
+            "source": {
+              "const": "static"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 3,
+              "items": {
+                "enum": [
+                  "/application/path",
+                  "/application/sha256",
+                  "/application/identityStatus"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "static.pe_imports"
+            },
+            "source": {
+              "const": "static"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 2,
+              "items": {
+                "enum": [
+                  "/staticAnalysis/pe",
+                  "/staticAnalysis/imports/normal"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "static.version_metadata"
+            },
+            "source": {
+              "const": "static"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 5,
+              "items": {
+                "enum": [
+                  "/application/fileVersion",
+                  "/application/productName",
+                  "/application/companyName",
+                  "/application/metadataLanguage",
+                  "/application/metadataProvenance"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "static.companion_metadata"
+            },
+            "source": {
+              "const": "static"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 1,
+              "items": {
+                "enum": [
+                  "/staticAnalysis/directory"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "derived.timezone_hints"
+            },
+            "source": {
+              "const": "derived"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 3,
+              "items": {
+                "enum": [
+                  "/framework",
+                  "/timezoneSources",
+                  "/timezoneSourceEvidence"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "runtime.process_snapshot"
+            },
+            "source": {
+              "const": "runtime"
+            },
+            "provider": {
+              "const": "toolhelp_snapshot"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 1,
+              "items": {
+                "enum": [
+                  "/runtimeObservation/processes"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "runtime.module_snapshot"
+            },
+            "source": {
+              "const": "runtime"
+            },
+            "provider": {
+              "const": "toolhelp_snapshot"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 1,
+              "items": {
+                "enum": [
+                  "/runtimeObservation/modules"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "derived.static_runtime_correlation"
+            },
+            "source": {
+              "const": "derived"
+            },
+            "provider": {
+              "const": "builtin"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_ASSESSED"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_SUPPORTED",
+                "NOT_IMPLEMENTED",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "BASELINE_REUSED",
+                "DERIVED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]{1,64}$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "outputPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 1,
+              "items": {
+                "enum": [
+                  "/runtimeObservation/comparisons"
+                ]
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "uniqueItems": true,
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z0-9_]{1,64}$"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "requested": {
+                    "const": false
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "const": "NOT_REQUESTED"
+                  },
+                  "origin": {
+                    "const": "NONE"
+                  },
+                  "evidenceProduced": {
+                    "const": 0
+                  },
+                  "outputPaths": {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "requested": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "availability": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "UNAVAILABLE",
+                      "NOT_SUPPORTED",
+                      "NOT_IMPLEMENTED"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "runtime.timezone_api_observation"
+            },
+            "source": {
+              "const": "trace"
+            },
+            "provider": {
+              "const": "detours"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Z0-9_]+$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1040
+            },
+            "outputPaths": {
+              "type": "array",
+              "items": {
+                "const": "/behavioralObservation"
+              },
+              "maxItems": 1,
+              "uniqueItems": true
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "trace.registry"
+            },
+            "source": {
+              "const": "trace"
+            },
+            "provider": {
+              "const": "detours"
+            },
+            "requested": {
+              "type": "boolean"
+            },
+            "availability": {
+              "enum": [
+                "AVAILABLE",
+                "UNAVAILABLE"
+              ]
+            },
+            "status": {
+              "enum": [
+                "COMPLETE",
+                "PARTIAL",
+                "FAILED",
+                "UNAVAILABLE",
+                "NOT_REQUESTED"
+              ]
+            },
+            "origin": {
+              "enum": [
+                "COLLECTED",
+                "NONE"
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Z0-9_]+$"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "evidenceProduced": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1024
+            },
+            "outputPaths": {
+              "type": "array",
+              "items": {
+                "const": "/behavioralObservation/registryEvents"
+              },
+              "maxItems": 1,
+              "uniqueItems": true
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Z0-9_]+$"
+              },
+              "maxItems": 8,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "provider",
+            "requested",
+            "availability",
+            "status",
+            "origin",
+            "reason",
+            "evidenceProduced",
+            "outputPaths",
+            "limitations"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "additionalItems": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "enum": [
+            "analyze",
+            "observe",
+            "trace",
+            "run"
+          ]
+        },
+        "input": {
+          "enum": [
+            "exe",
+            "pid",
+            "baseline"
+          ]
+        },
+        "pidSelected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entry",
+        "input",
+        "pidSelected"
+      ],
+      "additionalProperties": false
+    },
+    "behavioralObservation": {
+      "$ref": "#/definitions/behavior"
+    }
+  },
+  "required": [
+    "application",
+    "analysis",
+    "framework",
+    "processModel",
+    "timezoneSources",
+    "timezoneSourceEvidence",
+    "staticAnalysis",
+    "runtimeObservation",
+    "schemaVersion",
+    "schemaRevision",
+    "analyzerVersion",
+    "rulesetVersion",
+    "capabilities",
+    "staticBaseline",
+    "recommendedAdapters",
+    "evidence",
+    "diagnostics",
+    "limitations",
+    "capabilityResults",
+    "request",
+    "behavioralObservation"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "backend": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "^detours:[0-9a-f]{64}$"
+        },
+        "provider": {
+          "const": "detours"
+        },
+        "version": {
+          "const": "4.0.1"
+        },
+        "commit": {
+          "const": "e4bfd6b03e50de46b47abfbd1e46b384f0c5f833"
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "x86"
+          ]
+        },
+        "buildId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dllSha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "version",
+        "commit",
+        "architecture",
+        "buildId",
+        "dllSha256"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "const": "v11-win32-tz-5"
+        },
+        "apis": {
+          "const": [
+            "GetLocalTime",
+            "GetTimeZoneInformation",
+            "GetDynamicTimeZoneInformation",
+            "SystemTimeToTzSpecificLocalTime",
+            "GetTimeZoneInformationForYear",
+            "SystemTimeToTzSpecificLocalTimeEx",
+            "TzSpecificLocalTimeToSystemTime",
+            "TzSpecificLocalTimeToSystemTimeEx",
+            "FileTimeToLocalFileTime",
+            "LocalFileTimeToFileTime",
+            "EnumDynamicTimeZoneInformation",
+            "GetDynamicTimeZoneInformationEffectiveName"
+          ]
+        },
+        "registryApis": {
+          "const": [
+            "RegOpenKeyExW",
+            "RegOpenKeyExA",
+            "RegQueryValueExW",
+            "RegQueryValueExA",
+            "RegGetValueW",
+            "RegGetValueA",
+            "NtOpenKey",
+            "NtOpenKeyEx",
+            "NtQueryValueKey"
+          ]
+        },
+        "extendedApis": {
+          "const": [
+            "RtlQueryTimeZoneInformation",
+            "_tzset",
+            "_localtime64_s",
+            "_localtime64",
+            "_localtime32_s",
+            "_mktime64",
+            "_get_timezone",
+            "_get_daylight",
+            "_get_dstbias"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "apis",
+        "extendedApis",
+        "registryApis"
+      ],
+      "additionalProperties": false
+    },
+    "process": {
+      "type": "object",
+      "properties": {
+        "processId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^p:[1-9][0-9]*:[1-9][0-9]*$"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "creationTimeTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "x86"
+          ]
+        },
+        "imagePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "applicationSha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "processEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "processId",
+        "pid",
+        "creationTimeTicks",
+        "architecture",
+        "imagePath",
+        "applicationSha256",
+        "processEvidenceId"
+      ],
+      "additionalProperties": false
+    },
+    "trackedProcess": {
+      "type": "object",
+      "properties": {
+        "processId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^p:[1-9][0-9]*:[1-9][0-9]*$"
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "parentPid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "creationTimeTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "x86"
+          ]
+        },
+        "role": {
+          "enum": [
+            "root",
+            "child"
+          ]
+        },
+        "imagePath": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          ]
+        },
+        "applicationSha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "processEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "processId",
+        "pid",
+        "parentPid",
+        "creationTimeTicks",
+        "architecture",
+        "role",
+        "imagePath",
+        "applicationSha256",
+        "ready",
+        "processEvidenceId"
+      ],
+      "additionalProperties": false
+    },
+    "childPropagation": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "type": "boolean"
+        },
+        "maxProcesses": {
+          "const": 64
+        },
+        "attempted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "succeeded": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "skipReasons": {
+          "type": "object",
+          "properties": {
+            "cig": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "crossArch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "tableFull": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "other": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
+          },
+          "required": [
+            "cig",
+            "crossArch",
+            "tableFull",
+            "other"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "requested",
+        "maxProcesses",
+        "attempted",
+        "succeeded",
+        "skipped",
+        "skipReasons"
+      ],
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "gate": {
+          "enum": [
+            "not_opened",
+            "open",
+            "closed"
+          ]
+        },
+        "openedQpc": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            }
+          ]
+        },
+        "closedQpc": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            }
+          ]
+        },
+        "inflight": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "quiescence": {
+          "enum": [
+            "confirmed",
+            "unconfirmed"
+          ]
+        },
+        "drain": {
+          "enum": [
+            "confirmed",
+            "unconfirmed"
+          ]
+        },
+        "counterConsistency": {
+          "type": "boolean"
+        },
+        "integrity": {
+          "enum": [
+            "complete",
+            "incomplete"
+          ]
+        },
+        "startupCovered": {
+          "type": "boolean"
+        },
+        "closeReason": {
+          "enum": [
+            "not_opened",
+            "duration_elapsed",
+            "target_exited",
+            "user_stop",
+            "event_limit_reached",
+            "cancelled",
+            "failed"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "ready",
+        "gate",
+        "openedQpc",
+        "closedQpc",
+        "inflight",
+        "quiescence",
+        "drain",
+        "counterConsistency",
+        "integrity",
+        "startupCovered",
+        "closeReason"
+      ],
+      "additionalProperties": false
+    },
+    "callerModule": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "resolved",
+            "unresolved"
+          ]
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 260
+            }
+          ]
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          ]
+        },
+        "moduleEvidenceId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 66,
+              "pattern": "^(r|t):[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "ADDRESS_NOT_IN_OBSERVED_MODULES",
+                "RETURN_ADDRESS_UNAVAILABLE",
+                "MODULE_SNAPSHOT_UNAVAILABLE"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "name",
+        "path",
+        "moduleEvidenceId",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 41,
+          "pattern": "^behavior:[0-9a-f]{32}$"
+        },
+        "windowId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "backendDescriptorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "^detours:[0-9a-f]{64}$"
+        },
+        "processId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "creationTimeTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "x86"
+          ]
+        },
+        "tid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "qpcTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "receivedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "apiId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "api": {
+          "enum": [
+            "GetLocalTime",
+            "GetTimeZoneInformation",
+            "GetDynamicTimeZoneInformation",
+            "SystemTimeToTzSpecificLocalTime",
+            "GetTimeZoneInformationForYear",
+            "SystemTimeToTzSpecificLocalTimeEx",
+            "TzSpecificLocalTimeToSystemTime",
+            "TzSpecificLocalTimeToSystemTimeEx",
+            "FileTimeToLocalFileTime",
+            "LocalFileTimeToFileTime",
+            "EnumDynamicTimeZoneInformation",
+            "GetDynamicTimeZoneInformationEffectiveName",
+            "RtlQueryTimeZoneInformation",
+            "_tzset",
+            "_localtime64_s",
+            "_localtime64",
+            "_localtime32_s",
+            "_mktime64",
+            "_get_timezone",
+            "_get_daylight",
+            "_get_dstbias"
+          ]
+        },
+        "timezoneArgument": {
+          "enum": [
+            "not_applicable",
+            "null",
+            "non_null"
+          ]
+        },
+        "timezoneContext": {
+          "enum": [
+            "system_default_requested",
+            "explicit_argument"
+          ]
+        },
+        "callerModule": {
+          "$ref": "#/definitions/callerModule"
+        },
+        "processEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "eventId",
+        "sessionId",
+        "windowId",
+        "backendDescriptorId",
+        "processId",
+        "pid",
+        "creationTimeTicks",
+        "architecture",
+        "tid",
+        "sequence",
+        "qpcTicks",
+        "receivedAt",
+        "apiId",
+        "api",
+        "timezoneArgument",
+        "timezoneContext",
+        "callerModule",
+        "processEvidenceId",
+        "evidenceId"
+      ],
+      "additionalProperties": false
+    },
+    "regEvent": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 41,
+          "pattern": "^behavior:[0-9a-f]{32}$"
+        },
+        "windowId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "backendDescriptorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "^detours:[0-9a-f]{64}$"
+        },
+        "processId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "creationTimeTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "x86"
+          ]
+        },
+        "tid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "qpcTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "receivedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "regApiId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "regApi": {
+          "enum": [
+            "RegOpenKeyExW",
+            "RegOpenKeyExA",
+            "RegQueryValueExW",
+            "RegQueryValueExA",
+            "RegGetValueW",
+            "RegGetValueA",
+            "NtOpenKey",
+            "NtOpenKeyEx",
+            "NtQueryValueKey"
+          ]
+        },
+        "keyCategory": {
+          "enum": [
+            "time_zone_information",
+            "time_zones"
+          ]
+        },
+        "keyPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueName": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          ]
+        },
+        "callerModule": {
+          "$ref": "#/definitions/callerModule"
+        },
+        "processEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "eventId",
+        "sessionId",
+        "windowId",
+        "backendDescriptorId",
+        "processId",
+        "pid",
+        "creationTimeTicks",
+        "architecture",
+        "tid",
+        "sequence",
+        "qpcTicks",
+        "receivedAt",
+        "regApiId",
+        "regApi",
+        "keyCategory",
+        "keyPath",
+        "valueName",
+        "callerModule",
+        "processEvidenceId",
+        "evidenceId"
+      ],
+      "additionalProperties": false
+    },
+    "loss": {
+      "type": "object",
+      "properties": {
+        "produced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "consumed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "droppedKnown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "queueLoss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "contentionLoss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "discardedKnown": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "retained": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        "lossUnknown": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "produced",
+        "consumed",
+        "droppedKnown",
+        "queueLoss",
+        "contentionLoss",
+        "discardedKnown",
+        "retained",
+        "lossUnknown"
+      ],
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "enum": [
+            "GetLocalTime",
+            "GetTimeZoneInformation",
+            "GetDynamicTimeZoneInformation",
+            "SystemTimeToTzSpecificLocalTime",
+            "GetTimeZoneInformationForYear",
+            "SystemTimeToTzSpecificLocalTimeEx",
+            "TzSpecificLocalTimeToSystemTime",
+            "TzSpecificLocalTimeToSystemTimeEx",
+            "FileTimeToLocalFileTime",
+            "LocalFileTimeToFileTime",
+            "EnumDynamicTimeZoneInformation",
+            "GetDynamicTimeZoneInformationEffectiveName",
+            "RtlQueryTimeZoneInformation",
+            "_tzset",
+            "_localtime64_s",
+            "_localtime64",
+            "_localtime32_s",
+            "_mktime64",
+            "_get_timezone",
+            "_get_daylight",
+            "_get_dstbias"
+          ]
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "not_observed_in_window",
+            "unknown"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 66,
+            "pattern": "^t:[0-9a-f]{64}$"
+          },
+          "maxItems": 1024,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "api",
+        "status",
+        "evidenceIds"
+      ],
+      "additionalProperties": false
+    },
+    "regFindings": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "not_requested",
+            "observed",
+            "not_observed_in_window",
+            "unknown"
+          ]
+        },
+        "observedKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 1024,
+          "uniqueItems": true
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 66,
+            "pattern": "^t:[0-9a-f]{64}$"
+          },
+          "maxItems": 1024,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "requested",
+        "status",
+        "observedKeys",
+        "evidenceIds"
+      ],
+      "additionalProperties": false
+    },
+    "cleanup": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_run",
+            "confirmed",
+            "unconfirmed"
+          ]
+        },
+        "targetExited": {
+          "type": "boolean"
+        },
+        "resourcesReleased": {
+          "type": "boolean"
+        },
+        "jobObjectBound": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "targetExited",
+        "resourcesReleased",
+        "jobObjectBound"
+      ],
+      "additionalProperties": false
+    },
+    "behavior": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_run",
+            "unavailable",
+            "failed",
+            "partial",
+            "complete"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 41,
+              "pattern": "^behavior:[0-9a-f]{32}$"
+            }
+          ]
+        },
+        "backend": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/backend"
+            }
+          ]
+        },
+        "profile": {
+          "$ref": "#/definitions/profile"
+        },
+        "process": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/process"
+            }
+          ]
+        },
+        "processes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/trackedProcess"
+          },
+          "maxItems": 64
+        },
+        "childPropagation": {
+          "$ref": "#/definitions/childPropagation"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/window"
+            }
+          ]
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/event"
+          },
+          "maxItems": 1024
+        },
+        "loss": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/loss"
+            }
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/finding"
+          },
+          "maxItems": 21
+        },
+        "registryEvents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/regEvent"
+          },
+          "maxItems": 1024
+        },
+        "registryLoss": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/loss"
+            }
+          ]
+        },
+        "registryFindings": {
+          "$ref": "#/definitions/regFindings"
+        },
+        "cleanup": {
+          "$ref": "#/definitions/cleanup"
+        },
+        "extendedApis": {
+          "$ref": "#/definitions/extendedApisState"
+        },
+        "moduleLoads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/moduleLoad"
+          },
+          "maxItems": 256
+        },
+        "tzEnvPresent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "session",
+        "backend",
+        "profile",
+        "process",
+        "processes",
+        "childPropagation",
+        "window",
+        "events",
+        "loss",
+        "findings",
+        "registryEvents",
+        "registryLoss",
+        "registryFindings",
+        "cleanup",
+        "extendedApis",
+        "moduleLoads",
+        "tzEnvPresent"
+      ],
+      "additionalProperties": false
+    },
+    "identityEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "source": {
+          "const": "trace"
+        },
+        "kind": {
+          "const": "process_identity_verified"
+        },
+        "method": {
+          "const": "retained_launch_handle_query"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "processId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "pid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "required": [
+            "processId",
+            "pid"
+          ],
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 41,
+              "pattern": "^behavior:[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "sessionId"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "creationTimeTicks": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            },
+            "architecture": {
+              "enum": [
+                "x64",
+                "x86"
+              ]
+            },
+            "imagePath": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              ]
+            },
+            "applicationSha256": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "creationTimeTicks",
+            "architecture",
+            "imagePath",
+            "applicationSha256"
+          ],
+          "additionalProperties": false
+        },
+        "meaning": {
+          "const": "process_identity_verified_for_session"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "backendDescriptorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72,
+              "pattern": "^detours:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "backendDescriptorId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "kind",
+        "method",
+        "subject",
+        "observation",
+        "value",
+        "meaning",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "apiEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "source": {
+          "const": "trace"
+        },
+        "kind": {
+          "const": "api_entry_observed"
+        },
+        "method": {
+          "const": "function_entry_interception"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "processId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "pid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "tid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "required": [
+            "processId",
+            "pid",
+            "tid"
+          ],
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 41,
+              "pattern": "^behavior:[0-9a-f]{32}$"
+            },
+            "windowId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "qpcTicks": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            },
+            "receivedAt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "sessionId",
+            "windowId",
+            "qpcTicks",
+            "receivedAt"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "apiId": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "api": {
+              "enum": [
+                "GetLocalTime",
+                "GetTimeZoneInformation",
+                "GetDynamicTimeZoneInformation",
+                "SystemTimeToTzSpecificLocalTime",
+                "GetTimeZoneInformationForYear",
+                "SystemTimeToTzSpecificLocalTimeEx",
+                "TzSpecificLocalTimeToSystemTime",
+                "TzSpecificLocalTimeToSystemTimeEx",
+                "FileTimeToLocalFileTime",
+                "LocalFileTimeToFileTime",
+                "EnumDynamicTimeZoneInformation",
+                "GetDynamicTimeZoneInformationEffectiveName",
+                "RtlQueryTimeZoneInformation",
+                "_tzset",
+                "_localtime64_s",
+                "_localtime64",
+                "_localtime32_s",
+                "_mktime64",
+                "_get_timezone",
+                "_get_daylight",
+                "_get_dstbias"
+              ]
+            },
+            "timezoneArgument": {
+              "enum": [
+                "not_applicable",
+                "null",
+                "non_null"
+              ]
+            },
+            "timezoneContext": {
+              "enum": [
+                "system_default_requested",
+                "explicit_argument"
+              ]
+            }
+          },
+          "required": [
+            "eventId",
+            "apiId",
+            "api",
+            "timezoneArgument",
+            "timezoneContext"
+          ],
+          "additionalProperties": false
+        },
+        "meaning": {
+          "const": "api_entry_observed_in_window"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "backendDescriptorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72,
+              "pattern": "^detours:[0-9a-f]{64}$"
+            },
+            "processEvidenceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 66,
+              "pattern": "^t:[0-9a-f]{64}$"
+            },
+            "callerModuleEvidenceId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 66,
+                  "pattern": "^(r|t):[0-9a-f]{64}$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "backendDescriptorId",
+            "processEvidenceId",
+            "callerModuleEvidenceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "kind",
+        "method",
+        "subject",
+        "observation",
+        "value",
+        "meaning",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "regEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "source": {
+          "const": "trace"
+        },
+        "kind": {
+          "const": "registry_timezone_access"
+        },
+        "method": {
+          "const": "registry_api_interception"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "processId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "pid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "tid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "required": [
+            "processId",
+            "pid",
+            "tid"
+          ],
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 41,
+              "pattern": "^behavior:[0-9a-f]{32}$"
+            },
+            "windowId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "qpcTicks": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            },
+            "receivedAt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "sessionId",
+            "windowId",
+            "qpcTicks",
+            "receivedAt"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "eventId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "regApiId": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "regApi": {
+              "enum": [
+                "RegOpenKeyExW",
+                "RegOpenKeyExA",
+                "RegQueryValueExW",
+                "RegQueryValueExA",
+                "RegGetValueW",
+                "RegGetValueA",
+                "NtOpenKey",
+                "NtOpenKeyEx",
+                "NtQueryValueKey"
+              ]
+            },
+            "keyCategory": {
+              "enum": [
+                "time_zone_information",
+                "time_zones"
+              ]
+            },
+            "keyPath": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "valueName": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              ]
+            }
+          },
+          "required": [
+            "eventId",
+            "regApiId",
+            "regApi",
+            "keyCategory",
+            "keyPath",
+            "valueName"
+          ],
+          "additionalProperties": false
+        },
+        "meaning": {
+          "const": "whitelisted_timezone_registry_access_observed"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "backendDescriptorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72,
+              "pattern": "^detours:[0-9a-f]{64}$"
+            },
+            "processEvidenceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 66,
+              "pattern": "^t:[0-9a-f]{64}$"
+            },
+            "callerModuleEvidenceId": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 66,
+                  "pattern": "^(r|t):[0-9a-f]{64}$"
+                }
+              ]
+            }
+          },
+          "required": [
+            "backendDescriptorId",
+            "processEvidenceId",
+            "callerModuleEvidenceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "kind",
+        "method",
+        "subject",
+        "observation",
+        "value",
+        "meaning",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "extendedApisState": {
+      "type": "object",
+      "properties": {
+        "requested": {
+          "type": "boolean"
+        },
+        "attachedApis": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "RtlQueryTimeZoneInformation",
+              "_tzset",
+              "_localtime64_s",
+              "_localtime64",
+              "_localtime32_s",
+              "_mktime64",
+              "_get_timezone",
+              "_get_daylight",
+              "_get_dstbias"
+            ]
+          },
+          "maxItems": 9
+        }
+      },
+      "required": [
+        "requested",
+        "attachedApis"
+      ],
+      "additionalProperties": false
+    },
+    "moduleLoad": {
+      "type": "object",
+      "properties": {
+        "processId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "creationTimeTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "baseAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "qpcTicks": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "processEvidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "evidenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "processId",
+        "pid",
+        "creationTimeTicks",
+        "name",
+        "path",
+        "baseAddress",
+        "size",
+        "qpcTicks",
+        "processEvidenceId",
+        "evidenceId"
+      ],
+      "additionalProperties": false
+    },
+    "moduleLoadEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 66,
+          "pattern": "^t:[0-9a-f]{64}$"
+        },
+        "source": {
+          "const": "trace"
+        },
+        "kind": {
+          "const": "module_load_observed"
+        },
+        "method": {
+          "const": "ldr_dll_notification"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "processId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "pid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "required": [
+            "processId",
+            "pid"
+          ],
+          "additionalProperties": false
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "sessionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 41,
+              "pattern": "^behavior:[0-9a-f]{32}$"
+            },
+            "qpcTicks": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^(0|[1-9][0-9]{0,19})$"
+            }
+          },
+          "required": [
+            "sessionId",
+            "qpcTicks"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 260
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "baseAddress": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 18446744073709551615
+            }
+          },
+          "required": [
+            "name",
+            "path",
+            "baseAddress",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "meaning": {
+          "const": "dynamic_module_load_observed_in_session"
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "backendDescriptorId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 72,
+              "pattern": "^detours:[0-9a-f]{64}$"
+            },
+            "processEvidenceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 66,
+              "pattern": "^t:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "backendDescriptorId",
+            "processEvidenceId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "kind",
+        "method",
+        "subject",
+        "observation",
+        "value",
+        "meaning",
+        "provenance"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

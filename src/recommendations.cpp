@@ -13,6 +13,9 @@ bool isCrtModule(const std::string& name){
  const auto n=lower(name);
  return n=="ucrtbase.dll"||n=="msvcrt.dll"||n.rfind("msvcr",0)==0||n.rfind("vcruntime",0)==0||n.rfind("api-ms-win-crt-time",0)==0;
 }
+bool isV11CrtApi(const std::string& api){
+ return api=="_tzset"||api=="_localtime64_s"||api=="_localtime64"||api=="_localtime32_s"||api=="_mktime64"||api=="_get_timezone"||api=="_get_daylight"||api=="_get_dstbias";
+}
 }
 Json synthesizeProcessModel(const Json& r){
  std::set<std::string> procIds,archs,evIds;
@@ -48,7 +51,7 @@ Json synthesizeProcessModel(const Json& r){
  };
 }
 
-Json synthesizeRecommendations(const Json& r,const Json& pm){
+Json synthesizeRecommendations(const Json& r,const Json& pm,bool enableV11Rules){
  std::set<std::string> validEvidence;
  if(r.contains("evidence")&&r["evidence"].is_array()){
   for(const auto& e:r["evidence"])if(e.is_object()&&e.contains("id")&&e["id"].is_string())validEvidence.insert(e["id"].get<std::string>());
@@ -78,6 +81,13 @@ Json synthesizeRecommendations(const Json& r,const Json& pm){
    }
   }
  }
+ if(enableV11Rules&&r.contains("behavioralObservation")&&r["behavioralObservation"].is_object()&&r["behavioralObservation"].contains("moduleLoads")&&r["behavioralObservation"]["moduleLoads"].is_array()){
+  for(const auto& m:r["behavioralObservation"]["moduleLoads"]){
+   if(m.contains("name")&&m["name"].is_string()&&m.contains("evidenceId")&&m["evidenceId"].is_string()){
+    rtMods[lower(m["name"].get<std::string>())].insert(m["evidenceId"].get<std::string>());
+   }
+  }
+ }
 
  // Collect behavioral events
  std::set<std::string> apiSysDefEv,apiCallers,crtEv,crtCallers,regEv,regCallers;
@@ -95,7 +105,8 @@ Json synthesizeRecommendations(const Json& r,const Json& pm){
      apiSysDefEv.insert(eid);
      if(cmRes)apiCallers.insert(cmName);
     }
-    if(api=="_tzset"||api=="_localtime64_s"||(cmRes&&isCrtModule(cmName))){
+    const bool isCrtApiHit=enableV11Rules?isV11CrtApi(api):(api=="_tzset"||api=="_localtime64_s");
+    if(isCrtApiHit||(cmRes&&isCrtModule(cmName))){
      if(!eid.empty())crtEv.insert(eid);
      if(cmRes)crtCallers.insert(cmName);
     }
@@ -176,10 +187,15 @@ Json synthesizeRecommendations(const Json& r,const Json& pm){
 
  // 3. CRT TZ Environment / CRT Hook
  if(!crtEv.empty()){
+  std::vector<std::string> crtCaveats={"Setting TZ environment variable may affect CRT localtime without altering direct Win32 API callers."};
+  const bool tzEnvPresent=enableV11Rules&&r.contains("behavioralObservation")&&r["behavioralObservation"].is_object()&&r["behavioralObservation"].value("tzEnvPresent",false);
+  if(tzEnvPresent){
+   crtCaveats.push_back("Process environment contains a TZ variable (value intentionally not captured); CRT time functions honor TZ directly.");
+  }
   addRec("crt_tz_env_override","environment_or_crt",2,"confirmed_by_behavior",
-   "Behavioral observation linked timezone lookups to CRT modules or CRT timezone functions (_tzset/_localtime64_s).",
-   crtCallers,crtEv,
-   {"Setting TZ environment variable may affect CRT localtime without altering direct Win32 API callers."});
+   enableV11Rules?"Behavioral observation linked timezone lookups to CRT modules or CRT timezone functions (_tzset/_localtime*/_mktime64/_get_timezone)."
+                 :"Behavioral observation linked timezone lookups to CRT modules or CRT timezone functions (_tzset/_localtime64_s).",
+   crtCallers,crtEv,std::move(crtCaveats));
  }
 
  // 4. ICU / Chromium / Electron
@@ -190,7 +206,31 @@ Json synthesizeRecommendations(const Json& r,const Json& pm){
   }
   return hit;
  };
- if(r.contains("timezoneSources")&&r["timezoneSources"].value("icu","")=="possible"){
+ if(enableV11Rules){
+  const bool staticIcu=r.contains("timezoneSources")&&r["timezoneSources"].value("icu","")=="possible";
+  auto ev=staticIcu?tzSourceIds("icu"):std::set<std::string>{};
+  bool rtSysIcu=false;
+  if(auto it=rtMods.find("icu.dll");it!=rtMods.end()){
+   rtSysIcu=true;
+   ev.insert(it->second.begin(),it->second.end());
+  }
+  const bool rtBundledIcu=hasRtPrefix({"icudt","icuuc","icuin","libcef","chrome_elf"},ev);
+  const bool rtHit=rtSysIcu||rtBundledIcu;
+  if(staticIcu||rtHit){
+   std::vector<std::string> icuCaveats;
+   if(rtSysIcu&&!rtBundledIcu){
+    icuCaveats.push_back("Windows system built-in icu.dll detected (distinct from app-bundled icudtl.dat); ICU internal timezone resolution was not directly hooked.");
+   }else if(rtSysIcu&&rtBundledIcu){
+    icuCaveats.push_back("Both Windows system icu.dll and app-bundled ICU/Chromium modules were detected; ICU internal timezone resolution was not directly hooked.");
+   }else{
+    icuCaveats.push_back("App-bundled ICU/Chromium indicators (e.g. icudtl.dat/icuuc*) detected; ICU internal timezone resolution was not directly hooked.");
+   }
+   addRec("icu_tz_override","runtime_framework",rtHit?2:3,rtHit?"suggested_by_static_and_runtime":"suggested_by_static_only",
+    rtSysIcu&&!rtBundledIcu?"Runtime observation detected Windows built-in icu.dll (Win10 1903+ / C++20 chrono); ICU may resolve IANA timezones independently of Win32 GetLocalTime."
+                           :"Application exhibits ICU/Chromium indicators; ICU may cache or resolve IANA timezones independently of Win32 GetLocalTime.",
+    {},ev,std::move(icuCaveats));
+  }
+ }else if(r.contains("timezoneSources")&&r["timezoneSources"].value("icu","")=="possible"){
   auto ev=tzSourceIds("icu");
   const bool rtHit=hasRtPrefix({"icudt","icuuc","icuin","libcef","chrome_elf"},ev);
   addRec("icu_tz_override","runtime_framework",rtHit?2:3,rtHit?"suggested_by_static_and_runtime":"suggested_by_static_only",

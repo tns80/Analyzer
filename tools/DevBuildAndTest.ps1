@@ -171,6 +171,11 @@ if (-not $SkipSmoke) {
     if ($LASTEXITCODE -ne 0) { throw "Validator failed on analyze-ping.json ($LASTEXITCODE)" }
 
     & python (Join-Path $project 'tools/RunV10Acceptance.py') $binDir $x86BinDir $smokeDir
-    if ($LASTEXITCODE -ne 0) { throw "V1.0 live acceptance suite failed ($LASTEXITCODE)" }
-    Write-Host '[OK] Live E2E smoke + offline validator passed.'
+    if ($LASTEXITCODE -ne 0) { throw "V1.0 compatibility acceptance suite failed ($LASTEXITCODE)" }
+    $smokeV11Dir = Join-Path $BuildDir 'smoke-reports-v11'
+    if (Test-Path -LiteralPath $smokeV11Dir) { Remove-Item -LiteralPath $smokeV11Dir -Recurse -Force }
+    [IO.Directory]::CreateDirectory($smokeV11Dir) | Out-Null
+    & python (Join-Path $project 'tools/RunV11Acceptance.py') $binDir $x86BinDir $smokeV11Dir
+    if ($LASTEXITCODE -ne 0) { throw "V1.1 live acceptance suite failed ($LASTEXITCODE)" }
+    Write-Host '[OK] Live E2E smoke + V1.0 compat + V1.1 acceptance + offline validator passed.'
 }

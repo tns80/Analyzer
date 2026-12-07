@@ -109,11 +109,11 @@ Json loadBaseline(const std::wstring& input){
 }
 }
 void validateBaseline(const Json& r){
- auto bad=[](){throw Error(3,"BASELINE_INVALID","runtimeObservation","Expected valid static baseline report (schema 1 revision 2/7/8/9)");};
+ auto bad=[](){throw Error(3,"BASELINE_INVALID","runtimeObservation","Expected valid static baseline report (schema 1 revision 2/7/8/9/10)");};
  try{
   if(!r.is_object()||r.value("schemaVersion",0)!=1||!r.contains("analysis")||!r["analysis"].is_object()||r["analysis"].value("mode","")!="static")bad();
   const int rev=r.value("schemaRevision",0);
-  if(rev!=2&&rev!=7&&rev!=8&&rev!=9)bad();
+  if(rev!=2&&rev!=7&&rev!=8&&rev!=9&&rev!=10)bad();
   if(!r.contains("analyzerVersion")||!r["analyzerVersion"].is_string()||!r.contains("rulesetVersion")||!r["rulesetVersion"].is_string())bad();
   if(rev==2&&r["rulesetVersion"]!="0.1-r2")bad();
   for(auto key:{"application","capabilities","analysis","framework","processModel","timezoneSources","timezoneSourceEvidence","staticAnalysis"})if(!r.contains(key)||!r[key].is_object())bad();
@@ -232,19 +232,39 @@ static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases,R
 }
 Result observe(const ObserveOptions& options){return observeImpl(options,nullptr);}
 Result observeWithStatic(const ObserveOptions& options,Result staticResult){return observeImpl(options,nullptr,&staticResult);}
-void appendRuntimeCycle(Result& out,DWORD rootPid){
+void appendRuntimeCycle(Result& out,DWORD rootPid,const std::vector<DWORD>& trackedPids){
  auto& r=out.report;auto& rt=r["runtimeObservation"];
  if(out.exitCode!=0||rt.value("status","")=="not_run"||rt.value("status","")=="failed"||rt["processes"].empty())return;
  const std::string expectedId=rt["processes"][0].value("id","");
  try{
-  auto root=identify(rootPid);
-  if(root->id!=expectedId)return;
   const unsigned index=static_cast<unsigned>(rt["cycles"].size());
   Json cycle={{"index",index},{"startedAt",now()},{"completedAt",nullptr},{"status","complete"},{"diagnostics",Json::array()},{"moduleObservations",Json::array()}};
   auto rows=snapshot(index);FILETIME snapshotEnd{};GetSystemTimeAsFileTime(&snapshotEnd);
-  if(!std::any_of(rows.begin(),rows.end(),[&](const Raw& e){return e.pid==rootPid;}))return;
-  std::map<DWORD,std::shared_ptr<Identity>> known;known.emplace(rootPid,root);
-  std::set<DWORD> selected;std::map<DWORD,Json> parent;selected.insert(rootPid);parent[rootPid]=nullptr;
+  std::map<DWORD,std::shared_ptr<Identity>> known;
+  std::set<DWORD> selected;std::map<DWORD,Json> parent;
+  if(std::any_of(rows.begin(),rows.end(),[&](const Raw& e){return e.pid==rootPid;})){
+   try{
+    auto root=identify(rootPid);
+    if(root->id==expectedId){known.emplace(rootPid,root);selected.insert(rootPid);parent[rootPid]=nullptr;}
+   }catch(const Error&){}
+  }
+  for(DWORD tpid:trackedPids){
+   if(!tpid||selected.count(tpid))continue;
+   if(!std::any_of(rows.begin(),rows.end(),[&](const Raw& e){return e.pid==tpid;}))continue;
+   try{
+    auto proc=identify(tpid);
+    if(WaitForSingleObject(proc->handle.h,0)==WAIT_OBJECT_0)continue;
+    if(proc->created>ticks(snapshotEnd))continue;
+    known.emplace(tpid,proc);selected.insert(tpid);parent[tpid]=nullptr;
+   }catch(const Error&){}
+  }
+  if(selected.empty())return;
+  // Link parentId among seeded tracked processes only when parent is also present in this cycle.
+  for(const auto& row:rows){
+   if(!selected.count(row.pid)||row.pid==rootPid||!selected.count(row.ppid))continue;
+   auto& child=*known.at(row.pid);auto& par=*known.at(row.ppid);
+   if(runtimeParent(par.created,child.created))parent[row.pid]=par.id;
+  }
   bool changed=true;std::set<DWORD> attempted;
   while(changed){changed=false;for(auto& row:rows){
    if(selected.count(row.pid)||!selected.count(row.ppid)||attempted.count(row.pid))continue;

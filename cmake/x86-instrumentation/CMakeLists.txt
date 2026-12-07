@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(AnalyzerM1X86 VERSION 0.6.0 LANGUAGES CXX)
+project(AnalyzerM1X86 VERSION 1.1.0 LANGUAGES CXX)
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
  message(FATAL_ERROR "AnalyzerM1X86 requires Windows x86 (Win32) MSVC")
 endif()

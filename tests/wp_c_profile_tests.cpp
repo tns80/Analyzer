@@ -29,7 +29,7 @@ BOOL WINAPI stubNestedOuter(const TIME_ZONE_INFORMATION*,const SYSTEMTIME*,LPSYS
 }
 }
 TEST_CASE("B02 fixed ten entry paths preserve trampoline returns, LastError, and capture returnAddress without dereferencing caller pages"){
- CHECK(std::string(profileId)=="v10-win32-tz-4");CHECK(sizeof(Slot)==96);CHECK(mappingBytes==131072);CHECK(queueSlots==256);
+ CHECK(std::string(profileId)=="v11-win32-tz-5");CHECK(sizeof(Slot)==96);CHECK(mappingBytes==262144);CHECK(queueSlots==256);
  auto s=std::make_unique<Shared>();s->gate=1;s->expectedPid=GetCurrentProcessId();s->creation=123;s->window=1;
  void* page=VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_NOACCESS);REQUIRE(page);
  auto st=static_cast<LPSYSTEMTIME>(page);auto tzi=static_cast<LPTIME_ZONE_INFORMATION>(page);
@@ -61,7 +61,7 @@ TEST_CASE("B02 fixed ten entry paths preserve trampoline returns, LastError, and
   CHECK(s->slots[i].flags==slotFlagReturnAddress);CHECK(s->slots[i].returnAddress==retBase+i);
   CHECK(validSlot(s->slots[i],*s,i,1));
  }
- auto bad=s->slots[4];bad.api=13;CHECK_FALSE(validSlot(bad,*s,4,1));
+ auto bad=s->slots[4];bad.api=21;CHECK_FALSE(validSlot(bad,*s,4,1));
  bad=s->slots[4];bad.argument=0;CHECK_FALSE(validSlot(bad,*s,4,1));
  bad=s->slots[0];bad.argument=2;CHECK_FALSE(validSlot(bad,*s,0,1));
  CHECK(VirtualFree(page,0,MEM_RELEASE));

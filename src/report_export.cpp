@@ -59,6 +59,15 @@ std::string renderMarkdown(const Json& r){
    const auto& w=bo["window"];
    o<<"- **Window**: integrity=`"<<strOr(w,"integrity")<<"`, startupCovered=`"<<(w.value("startupCovered",false)?"true":"false")<<"`, closeReason=`"<<strOr(w,"closeReason")<<"`\n";
   }
+  if(bo.contains("childPropagation")&&bo["childPropagation"].is_object()&&bo["childPropagation"].value("requested",false)){
+   const auto& cp=bo["childPropagation"];
+   o<<"- **Child Propagation**: attempted=`"<<cp.value("attempted",0)<<"`, succeeded=`"<<cp.value("succeeded",0)<<"`, skipped=`"<<cp.value("skipped",0)<<"`";
+   if(cp.contains("skipReasons")&&cp["skipReasons"].is_object()){
+    const auto& sr=cp["skipReasons"];
+    o<<" (cig=`"<<sr.value("cig",0)<<"`, crossArch=`"<<sr.value("crossArch",0)<<"`, tableFull=`"<<sr.value("tableFull",0)<<"`, other=`"<<sr.value("other",0)<<"`)";
+   }
+   o<<"\n";
+  }
   if(bo.contains("events")&&bo["events"].is_array()&&!bo["events"].empty()){
    std::map<std::pair<std::string,std::string>,std::size_t> counts;
    for(const auto& e:bo["events"]){

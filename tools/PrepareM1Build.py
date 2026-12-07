@@ -16,7 +16,7 @@ if lib.is_file():
 paths.extend([root/'tests/wp_c_profile_tests.cpp',root/'tools/RunWPCandidate.py'])
 paths.extend(root/'third_party/detours'/e['path'] for e in dep['vendoredFiles'])
 entries=[{'path':p.relative_to(root).as_posix(),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'bytes':p.stat().st_size}for p in sorted(set(paths))if p.is_file()]
-descriptor={'profile':'v10-win32-tz-4','apiIds':list(range(13)),'regApiIds':list(range(6)),'inputs':entries,'configuration':'Release Windows x64/x86 MSVC; DLL MT; host MD; vendored detours MT Zl Od; no ANALYZER_TESTING; durations frozen by contract'}
+descriptor={'profile':'v11-win32-tz-5','apiIds':list(range(21)),'regApiIds':list(range(9)),'inputs':entries,'configuration':'Release Windows x64/x86 MSVC; DLL MT; host MD; vendored detours MT Zl Od; no ANALYZER_TESTING; durations frozen by contract'}
 identity=hashlib.sha256(json.dumps(descriptor,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 descriptor['buildId']=identity
 (out/'m1-source-build.json').write_text(json.dumps(descriptor,indent=2)+'\n',encoding='utf-8')

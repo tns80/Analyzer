@@ -78,7 +78,11 @@ void applyRules(Json& r){
  fw["confidenceLevel"]=components.empty()?"unknown":level(minScore);
  fw["type"]=components.empty()?Json("unknown"):components.size()==1?components[0]:Json("mixed");
  auto possible=[&](const char* source,Json evidenceIds){if(!evidenceIds.empty()){r["timezoneSources"][source]="possible";r["timezoneSourceEvidence"][source]=uniqueIds(evidenceIds);}};
- Json icuIds=icu;
+ Json icuImport=Json::array();
+ for(const auto& [dll,evId]:imports){
+  if(dll=="icu.dll"||dll.rfind("icuuc",0)==0||dll.rfind("icuin",0)==0||dll.rfind("icudt",0)==0)icuImport.push_back(evId);
+ }
+ Json icuIds=combine(icu,icuImport);
  for(const char* type:{"electron","chromium"})if(byType.contains(type)&&byType[type]["confidence"].get<double>()>=.60)icuIds=combine(icuIds,byType[type]["evidenceIds"]);
  possible("icu",icuIds);
  if(electronSelected)possible("node",byType["electron"]["evidenceIds"]);
