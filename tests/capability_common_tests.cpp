@@ -72,7 +72,7 @@ TEST_CASE("COMMON C19 bounded shape canonical encoding and linked admission"){
  save("C19-encoding-probes.json",{{"kind","REPRESENTATION_ONLY_NOT_REPORT_FACTS"},{"probes",probes}});save("C19-real-trace-projection.json",actual);save("C19-linked-charge.json",{{"normalBytes",charge.normalBytes},{"terminalBytes",charge.terminalBytes},{"appendedBytes",final},{"wholeBytes",encodedBytes(actual)},{"normalGap",normalGap},{"terminalGap",terminalGap},{"exactFinal",exactCharge.normalBytes+exactCharge.terminalBytes},{"plusOneRejected",true},{"commonFieldsChargedNormal",true}});
 }
 TEST_CASE("COMMON C21 legacy revisions remain separate"){
- std::ifstream f(fs::path(ANALYZER_SOURCE_DIR)/"artifacts/v0.3/r2/wp04-targeted-new-rc-20261005-215407/scenes/E01/report.json");Json old;f>>old;REQUIRE(bool(f));CHECK_NOTHROW(trace::validateTraceReport(old));CHECK_THROWS_AS(cap::validateReport(old),std::exception);
+ std::ifstream f(fs::path(ANALYZER_SOURCE_DIR)/"tests/data/rev6-fixtures/rev4-trace.json");Json old;f>>old;REQUIRE(bool(f));CHECK_NOTHROW(trace::validateTraceReport(old));CHECK_THROWS_AS(cap::validateReport(old),std::exception);
  old["trace"]["status"]="unavailable";CHECK_THROWS_AS(trace::validateTraceReport(old),std::exception);
  const auto first=fs::directory_iterator(fs::path(ANALYZER_SOURCE_DIR)/"samples/v0.1-baseline");std::ifstream b(first->path());Json base;b>>base;REQUIRE(bool(b));CHECK_NOTHROW(validateBaseline(base));base["schemaRevision"]=5;CHECK_THROWS_AS(validateBaseline(base),Error);
 }

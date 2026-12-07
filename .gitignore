@@ -1,4 +1,4 @@
-# Build outputs; preserve the exact N0 comparison binary required by V0.2 regression.
+# Build outputs
 /build/*
 !/build/v0.2-n0-static/
 /build/v0.2-n0-static/*
@@ -20,45 +20,12 @@
 *.suo
 *.VC.db
 
-# Downloaded development tools, not source dependencies.
+# Downloaded development tools & local test/evidence runs
 /tools/toolchain/
-/artifacts/install-cache/
-/artifacts/m6/toolchain/*.zip
+/artifacts/
+/wp-*-evidence/
+/wp-d-final-checkpoint/
 
-# Reproducible synthetic inputs; keep their results, generators and manifests.
-/artifacts/m6/performance-100MiB.exe
-/artifacts/v0.2/release2/invalid/oversize-input.json
-
-# Generated per-run fixture workspaces (32-character GUID); keep adjacent evidence.
-/artifacts/**/cli-????????????????????????????????/
-/artifacts/**/fs-????????????????????????????????/
-/artifacts/**/fixtures-????????????????????????????????/
-
-# Future explicitly temporary output only; no blanket artifacts/dist/log/JSON ignore.
-/artifacts/tmp/
-/artifacts/scratch/
-
-# Python test-driver bytecode caches; source and all evidence remain tracked.
+# Python caches
 __pycache__/
 *.pyc
-
-# N6 reproducible owned fixture copies: publish oracle records/hashes, not binaries.
-/artifacts/v0.3/n6-identity-20260930/**/*.exe
-/artifacts/v0.3/n6-identity-20260930/**/*.dll
-
-# N7 reproducible no-target native unit outputs; keep logs/manifests/hashes.
-/artifacts/v0.3/n7-alignment-20261001/native-unit/*.exe
-/artifacts/v0.3/n7-alignment-20261001/native-unit/*.map
-/artifacts/v0.3/n7-alignment-20261001/native-unit/*.lib
-/artifacts/v0.3/n7-alignment-20261001/native-unit/*.exp
-
-# N8 diagnostic derived views remain local; exact raw plus binding manifests are tracked.
-/artifacts/v0.3/n8-20261001/runtime-diagnosis/**/observer-evidence.json
-/artifacts/v0.3/n8-20261001/runtime-diagnosis/order-replay-01/diagnostic-raw-collection.json
-/artifacts/v0.3/n8-20261001/runtime-diagnosis/order-replay-02/diagnostic-raw-collection.json
-/artifacts/v0.3/n8-20261001/regression08/runtime-unit/**/observer-evidence.json
-/artifacts/v0.3/n8-20261001/regression09/runtime-unit/**/observer-evidence.json
-
-# N9 owned reproducible no-attach input copies; preserve commands/hashes/oracles.
-/artifacts/v0.3/n9-20261003/cli-no-attach-01/invalid.exe
-/artifacts/v0.3/n9-20261003/cli-no-attach-01/中文目录/固定.exe

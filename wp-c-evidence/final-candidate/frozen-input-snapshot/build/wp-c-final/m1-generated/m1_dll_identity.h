@@ -1,3 +1,0 @@
-#pragma once
-#define M1_DLL_SHA256 "c7ac80881dd15ca69381a44e1aebc7a810745840d6588ae4d3e94ec7247d72f5"
-#define M1_DLL_BYTES 148480ULL

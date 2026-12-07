@@ -1,8 +1,0 @@
---- a/V0.3_REPORT_CONTRACT_PROPOSAL.md
-+++ b/V0.3_REPORT_CONTRACT_PROPOSAL.md
-@@ -116,3 +116,4 @@
- status=active_window/partial/unavailable/failed；最终active_window表示有完整已关闭窗口，不代表仍在运行。缺失模块unavailable；装hook失败failed；有窗口但空档/提前停止partial。
--windows为{activeFrom:UTC,activeUntil:UTC,sequenceFirst:Sequence或null,sequenceLast:Sequence或null,complete:boolean}[]。窗口允许不同进程不同，晚加载前时段不属于完整覆盖；没有接纳事件时两个sequence都null。
-+windows为{activeFrom:UTC,activeUntil:UTC或null,sequenceFirst:Sequence或null,sequenceLast:Sequence或null,complete:boolean}[]。窗口允许不同进程不同，晚加载前时段不属于完整覆盖；没有接纳事件时两个sequence都null。
-+activeUntil=null仅表示未取得可靠的coverage关闭事实，此窗口complete必须为false；不得据此将binding/target/session判为完整成功或生成not_observed_in_window。complete=true的窗口必须有真实activeUntil。cleanup.status独立保留实际清理确认结果；不得用停止命令、finalization或JSON导出时间补造未知的关闭时间。
- 

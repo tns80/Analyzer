@@ -54,7 +54,7 @@ TEST_CASE("CAP C19 actual common fields and trace-only boundary encoding"){
  save("C19-measured.json",{{"capabilityBytes",fields},{"traceAdditionsBytes",base},{"fullReportBytes",encodedBytes(trace::trace(options(true)).report)},{"escapingDelta",expanded-base},{"exactBoundary",50331648},{"plusOne",50331649},{"classification","counter seam; no native facts or capacity campaign"}});
 }
 TEST_CASE("CAP C21 legacy revision4 validation remains strict"){
- std::ifstream f(fs::path(ANALYZER_SOURCE_DIR)/"artifacts/v0.3/r2/wp04-targeted-new-rc-20261005-215407/scenes/E01/report.json");Json old;f>>old;REQUIRE(bool(f));CHECK_NOTHROW(trace::validateTraceReport(old));auto bad=old;bad["trace"]["status"]="unavailable";CHECK_THROWS_AS(trace::validateTraceReport(bad),std::exception);bad=old;bad["capabilityResults"]=Json::array();CHECK_THROWS_AS(trace::validateTraceReport(bad),std::exception);
+ std::ifstream f(fs::path(ANALYZER_SOURCE_DIR)/"tests/data/rev6-fixtures/rev4-trace.json");Json old;f>>old;REQUIRE(bool(f));CHECK_NOTHROW(trace::validateTraceReport(old));auto bad=old;bad["trace"]["status"]="unavailable";CHECK_THROWS_AS(trace::validateTraceReport(bad),std::exception);bad=old;bad["capabilityResults"]=Json::array();CHECK_THROWS_AS(trace::validateTraceReport(bad),std::exception);
  for(const auto& file:fs::directory_iterator(fs::path(ANALYZER_SOURCE_DIR)/"samples/v0.1-baseline")){if(file.path().extension()!=L".json")continue;std::ifstream in(file.path());Json b;in>>b;CHECK_NOTHROW(validateBaseline(b));b["schemaRevision"]=5;CHECK_THROWS_AS(validateBaseline(b),Error);}
 }
 TEST_CASE("CAP C22 integrity rejection and controlled output failure do not succeed"){
