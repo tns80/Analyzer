@@ -13,6 +13,7 @@ Pe::Pe(File& f,Json& r):file(f){
  auto opt=f.read(nt+24,optSize);auto magic=u16(opt,0);if(magic!=0x10b&&magic!=0x20b)throw Error(4,"PE_FORMAT","peHeaders","Unsupported optional header");
  is64=magic==0x20b;size_t dirOffset=is64?112:96;
  if(optSize<dirOffset)throw Error(4,"PE_OPTIONAL","peHeaders","Optional header too small");
+ imageBase=is64?(uint64_t(u32(opt,24))|(uint64_t(u32(opt,28))<<32)):uint64_t(u32(opt,28));
  headers=u32(opt,60);uint64_t table=nt+24+optSize,tableEnd=table+uint64_t(count)*40;
  if(headers<tableEnd||headers>f.size)throw Error(4,"PE_HEADERS","peHeaders","Invalid SizeOfHeaders");
  uint32_t numDirs=u32(opt,dirOffset-4);

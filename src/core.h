@@ -40,7 +40,7 @@ struct File {
 std::string sha256(const std::string&);
 struct Section {uint32_t va,virtualSize,raw,rawSize;};
 struct Pe {
- File& file; bool is64=false; uint32_t headers=0; std::vector<Section> sections;
+ File& file; bool is64=false; uint32_t headers=0; uint64_t imageBase=0; std::vector<Section> sections;
  std::vector<std::pair<uint32_t,uint32_t>> dirs;
  Pe(File&,Json&);
  uint64_t map(uint32_t,size_t)const;

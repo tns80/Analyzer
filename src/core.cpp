@@ -137,9 +137,9 @@ Json envelope(const std::wstring& requested){
  {"analysis",{{"mode","static"},{"status","complete"},{"startedAt",now()},{"durationMs",0},{"stageStatus",stage}}},
  {"framework",{{"type","unknown"},{"confidence",0.0},{"confidenceLevel","unknown"},{"scoreMeaning","heuristic_not_probability"},{"evidenceIds",Json::array()},{"components",Json::array()},{"candidates",Json::array()}}},
  {"staticBaseline",nullptr},{"runtimeObservation",runtimeEmpty()},{"processModel",{{"type","unknown"}}},{"timezoneSources",tz},{"timezoneSourceEvidence",te},{"recommendedAdapters",Json::array()},{"evidence",Json::array()},
- {"staticAnalysis",{{"pe",{{"machine",nullptr},{"format","unknown"},{"characteristics",nullptr},{"isDll",nullptr},{"clrHeaderStatus","not_assessed"}}},{"imports",{{"normal",{{"status","not_run"},{"modules",Json::array()}}},{"delay",{{"status","not_supported"},{"directoryPresent",nullptr}}}}},{"directory",{{"root",nullptr},{"strategy","fixed_probes"},{"status","not_run"},{"plannedProbeCount",0},{"attemptedProbeCount",0},{"probes",Json::array()}}}}},
+ {"staticAnalysis",{{"pe",{{"machine",nullptr},{"format","unknown"},{"characteristics",nullptr},{"isDll",nullptr},{"clrHeaderStatus","not_assessed"}}},{"imports",{{"normal",{{"status","not_run"},{"modules",Json::array()}}},{"delay",{{"status","not_run"},{"directoryPresent",nullptr},{"modules",Json::array()}}}}},{"directory",{{"root",nullptr},{"strategy","fixed_probes"},{"status","not_run"},{"plannedProbeCount",0},{"attemptedProbeCount",0},{"probes",Json::array()}}}}},
  {"diagnostics",Json::array()},
- {"limitations",{"STATIC_ONLY","NO_DELAY_IMPORT_PARSING","NO_DEPENDENCY_TRAVERSAL","DYNAMIC_RESOLUTION_NOT_EXCLUDED","FILENAME_SIGNATURES_NOT_AUTHENTICATION","DIRECTORY_METADATA_NOT_SNAPSHOT","TIMEZONE_USAGE_NOT_VERIFIED","REPORT_CONTAINS_LOCAL_PATHS"}}
+ {"limitations",{"STATIC_ONLY","NO_DEPENDENCY_TRAVERSAL","DYNAMIC_RESOLUTION_NOT_EXCLUDED","FILENAME_SIGNATURES_NOT_AUTHENTICATION","DIRECTORY_METADATA_NOT_SNAPSHOT","TIMEZONE_USAGE_NOT_VERIFIED","REPORT_CONTAINS_LOCAL_PATHS"}}
  };
 }
 void diagnostic(Json& r,std::string code,std::string severity,std::string stage,std::string message,DWORD native){

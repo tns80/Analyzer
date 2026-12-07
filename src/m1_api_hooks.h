@@ -10,54 +10,54 @@ struct HookDepthGuard {
  HookDepthGuard& operator=(const HookDepthGuard&)=delete;
 };
 // Ten fixed call paths: record outermost entry metadata only (saving LastError, zero dereference), then preserve original call.
-inline void callGetLocalTime(Shared* s,decltype(&GetLocalTime) original,LPSYSTEMTIME output,std::uint64_t caller=0){
+inline void callGetLocalTime(Shared* s,decltype(&GetLocalTime) original,LPSYSTEMTIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,0,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,0,0,caller);SetLastError(saved);}
  original(output);
 }
-inline DWORD callGetTimeZoneInformation(Shared* s,decltype(&GetTimeZoneInformation) original,LPTIME_ZONE_INFORMATION output,std::uint64_t caller=0){
+inline DWORD callGetTimeZoneInformation(Shared* s,decltype(&GetTimeZoneInformation) original,LPTIME_ZONE_INFORMATION output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,1,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,1,0,caller);SetLastError(saved);}
  return original(output);
 }
-inline DWORD callGetDynamicTimeZoneInformation(Shared* s,decltype(&GetDynamicTimeZoneInformation) original,PDYNAMIC_TIME_ZONE_INFORMATION output,std::uint64_t caller=0){
+inline DWORD callGetDynamicTimeZoneInformation(Shared* s,decltype(&GetDynamicTimeZoneInformation) original,PDYNAMIC_TIME_ZONE_INFORMATION output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,2,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,2,0,caller);SetLastError(saved);}
  return original(output);
 }
-inline BOOL callSystemTimeToTzSpecificLocalTime(Shared* s,decltype(&SystemTimeToTzSpecificLocalTime) original,const TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0){
+inline BOOL callSystemTimeToTzSpecificLocalTime(Shared* s,decltype(&SystemTimeToTzSpecificLocalTime) original,const TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,3,timezone==nullptr?1:2,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,3,timezone==nullptr?1:2,caller);SetLastError(saved);}
  return original(timezone,input,output);
 }
-inline BOOL callGetTimeZoneInformationForYear(Shared* s,decltype(&GetTimeZoneInformationForYear) original,USHORT year,PDYNAMIC_TIME_ZONE_INFORMATION dynamicTz,LPTIME_ZONE_INFORMATION output,std::uint64_t caller=0){
+inline BOOL callGetTimeZoneInformationForYear(Shared* s,decltype(&GetTimeZoneInformationForYear) original,USHORT year,PDYNAMIC_TIME_ZONE_INFORMATION dynamicTz,LPTIME_ZONE_INFORMATION output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,4,dynamicTz==nullptr?1:2,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,4,dynamicTz==nullptr?1:2,caller);SetLastError(saved);}
  return original(year,dynamicTz,output);
 }
-inline BOOL callSystemTimeToTzSpecificLocalTimeEx(Shared* s,decltype(&SystemTimeToTzSpecificLocalTimeEx) original,const DYNAMIC_TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0){
+inline BOOL callSystemTimeToTzSpecificLocalTimeEx(Shared* s,decltype(&SystemTimeToTzSpecificLocalTimeEx) original,const DYNAMIC_TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,5,timezone==nullptr?1:2,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,5,timezone==nullptr?1:2,caller);SetLastError(saved);}
  return original(timezone,input,output);
 }
-inline BOOL callTzSpecificLocalTimeToSystemTime(Shared* s,decltype(&TzSpecificLocalTimeToSystemTime) original,const TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0){
+inline BOOL callTzSpecificLocalTimeToSystemTime(Shared* s,decltype(&TzSpecificLocalTimeToSystemTime) original,const TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,6,timezone==nullptr?1:2,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,6,timezone==nullptr?1:2,caller);SetLastError(saved);}
  return original(timezone,input,output);
 }
-inline BOOL callTzSpecificLocalTimeToSystemTimeEx(Shared* s,decltype(&TzSpecificLocalTimeToSystemTimeEx) original,const DYNAMIC_TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0){
+inline BOOL callTzSpecificLocalTimeToSystemTimeEx(Shared* s,decltype(&TzSpecificLocalTimeToSystemTimeEx) original,const DYNAMIC_TIME_ZONE_INFORMATION* timezone,const SYSTEMTIME* input,LPSYSTEMTIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,7,timezone==nullptr?1:2,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,7,timezone==nullptr?1:2,caller);SetLastError(saved);}
  return original(timezone,input,output);
 }
-inline BOOL callFileTimeToLocalFileTime(Shared* s,decltype(&FileTimeToLocalFileTime) original,const FILETIME* input,LPFILETIME output,std::uint64_t caller=0){
+inline BOOL callFileTimeToLocalFileTime(Shared* s,decltype(&FileTimeToLocalFileTime) original,const FILETIME* input,LPFILETIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,8,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,8,0,caller);SetLastError(saved);}
  return original(input,output);
 }
-inline BOOL callLocalFileTimeToFileTime(Shared* s,decltype(&LocalFileTimeToFileTime) original,const FILETIME* input,LPFILETIME output,std::uint64_t caller=0){
+inline BOOL callLocalFileTimeToFileTime(Shared* s,decltype(&LocalFileTimeToFileTime) original,const FILETIME* input,LPFILETIME output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
- if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,9,0,caller);SetLastError(saved);}
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,9,0,caller);SetLastError(saved);}
  return original(input,output);
 }
 }

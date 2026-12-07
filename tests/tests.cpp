@@ -39,7 +39,7 @@ static void validateTypes(const Json& r){
  auto pe=r["staticAnalysis"]["pe"];integers(pe,{"machine","characteristics"},true);strings(pe,{"format","clrHeaderStatus"});CHECK((pe["isDll"].is_boolean()||pe["isDll"].is_null()));
  auto normal=r["staticAnalysis"]["imports"]["normal"];strings(normal,{"status"});CHECK(normal["modules"].is_array());
  for(auto m:normal["modules"]){strings(m,{"dll","originalDll"});CHECK(m["symbols"].is_array());for(auto s:m["symbols"]){strings(s,{"name"},true);integers(s,{"ordinal"},true);}}
- auto delay=r["staticAnalysis"]["imports"]["delay"];strings(delay,{"status"});CHECK((delay["directoryPresent"].is_boolean()||delay["directoryPresent"].is_null()));
+ auto delay=r["staticAnalysis"]["imports"]["delay"];strings(delay,{"status"});CHECK((delay["directoryPresent"].is_boolean()||delay["directoryPresent"].is_null()));CHECK(delay["modules"].is_array());
  auto d=r["staticAnalysis"]["directory"];strings(d,{"root"},true);strings(d,{"strategy","status"});integers(d,{"plannedProbeCount","attemptedProbeCount"});CHECK(d["probes"].is_array());
  for(auto p:d["probes"]){strings(p,{"relativePath","state"});strings(p,{"lastWriteTime","reasonCode"},true);integers(p,{"fileSize"},true);}
  for(auto dgn:r["diagnostics"]){strings(dgn,{"code","severity","stage","message"});integers(dgn,{"nativeError"},true);}
@@ -70,7 +70,7 @@ static Result validatedAnalyze(const std::wstring& path){
   if(source.value()=="possible")CHECK_FALSE(r["timezoneSourceEvidence"][source.key()].empty());
  }
  CHECK(r["timezoneSources"]["registry"]=="unknown");
- CHECK(r["staticAnalysis"]["imports"]["delay"]["status"]=="not_supported");
+ CHECK((r["staticAnalysis"]["imports"]["delay"]["status"]=="not_applicable"||r["staticAnalysis"]["imports"]["delay"]["status"]=="complete"||r["staticAnalysis"]["imports"]["delay"]["status"]=="partial"||r["staticAnalysis"]["imports"]["delay"]["status"]=="not_run"));
  for(auto m:r["staticAnalysis"]["imports"]["normal"]["modules"])for(auto s:m["symbols"])CHECK(s["name"].is_null()!=s["ordinal"].is_null());
  if(r["analysis"]["status"]=="failed"){CHECK(r["framework"]["type"]=="unknown");CHECK(r["framework"]["candidates"].empty());for(auto v:r["timezoneSources"])CHECK(v=="unknown");}
  CHECK(Json::parse(r.dump())==r);
@@ -416,14 +416,18 @@ TEST_CASE("M6 mixed-case duplicate import sorting and invalid bound fallback") {
  CHECK(m[0]["symbols"][0]["name"]=="GetLocalTime");CHECK(m[0]["symbols"][1]["name"]=="getlocaltime");
  b=importFixture(true,false,true);put32(b,580,1);r=validatedAnalyze(t.save(b).wstring());CHECK(r.exitCode==4);CHECK(r.report["diagnostics"][0]["code"]=="IMPORT_BOUND_OR_INVALID");
 }
-TEST_CASE("M6 delay-only named fixture remains unsupported") {
+TEST_CASE("M6 delay-only named fixture is parsed with timezone hint") {
  Temp t;auto b=importFixture();put32(b,152+112+8,0);put32(b,152+112+12,0);
  put32(b,152+112+13*8,4096);put32(b,152+112+13*8+4,64);
  std::fill(b.begin()+512,b.begin()+576,uint8_t(0));put32(b,512,1);put32(b,516,4224);put32(b,524,4160);put32(b,528,4160);
  auto r=validatedAnalyze(t.save(b).wstring());REQUIRE(r.exitCode==0);
  CHECK(r.report["staticAnalysis"]["imports"]["normal"]["modules"].empty());
  CHECK(r.report["staticAnalysis"]["imports"]["delay"]["directoryPresent"]==true);
- CHECK(r.report["timezoneSources"]["win32Api"]=="unknown");
+ CHECK(r.report["staticAnalysis"]["imports"]["delay"]["status"]=="complete");
+ REQUIRE(r.report["staticAnalysis"]["imports"]["delay"]["modules"].size()==1);
+ CHECK(r.report["staticAnalysis"]["imports"]["delay"]["modules"][0]["dll"]=="kernel32.dll");
+ CHECK(r.report["timezoneSources"]["win32Api"]=="possible");
+ CHECK_FALSE(r.report["timezoneSourceEvidence"]["win32Api"].empty());
 }
 TEST_CASE("M6 distant decoys no-anchor Qt and full semantic determinism") {
  Temp t;auto nested=t.p/L"selected";fs::create_directory(nested);auto p=t.save(fixture(),L"selected/app.exe");

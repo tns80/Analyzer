@@ -95,6 +95,7 @@ if ($useNinja) {
     }
     $fix64Dir = Join-Path $BuildDir "fixtures-x64/$Config"
     $fix86Dir = Join-Path $BuildDir "fixtures-x86/$Config"
+    $x86SidecarDir = Join-Path $BuildDir "x86-sidecar/$Config"
     $analyzerBuildDir = Join-Path $BuildDir "analyzer/$Config"
     $commonNinja = "-G Ninja `"-DCMAKE_MAKE_PROGRAM=$ninja`" -DCMAKE_BUILD_TYPE=$Config -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"
 
@@ -102,11 +103,15 @@ if ($useNinja) {
     Invoke-WithVcVars $vcvars64 "`"$cmake`" -S `"$fixtureSrc`" -B `"$fix64Dir`" $commonNinja && `"$cmake`" --build `"$fix64Dir`" --parallel"
     Write-Host '[STEP] Building x86 fixtures...'
     Invoke-WithVcVars $vcvars32 "`"$cmake`" -S `"$fixtureSrc`" -B `"$fix86Dir`" $commonNinja && `"$cmake`" --build `"$fix86Dir`" --parallel"
+    Write-Host '[STEP] Building x86 WoW64 instrumentation sidecar...'
+    $x86SidecarSrc = Join-Path $project 'cmake/x86-instrumentation'
+    Invoke-WithVcVars $vcvars32 "`"$cmake`" -S `"$x86SidecarSrc`" -B `"$x86SidecarDir`" $commonNinja && `"$cmake`" --build `"$x86SidecarDir`" --parallel"
     Write-Host '[STEP] Building Analyzer (x64)...'
-    Invoke-WithVcVars $vcvars64 "`"$cmake`" -S `"$project`" -B `"$analyzerBuildDir`" $commonNinja -DBUILD_TESTING=ON -DANALYZER_M1_COMPONENT_TESTS=ON -DANALYZER_REV6_COMPONENT_TESTS=ON && `"$cmake`" --build `"$analyzerBuildDir`" --parallel"
+    Invoke-WithVcVars $vcvars64 "`"$cmake`" -S `"$project`" -B `"$analyzerBuildDir`" $commonNinja -DBUILD_TESTING=ON -DANALYZER_M1_COMPONENT_TESTS=ON -DANALYZER_REV6_COMPONENT_TESTS=ON `"-DM1_X86_DIR=$x86SidecarDir`" && `"$cmake`" --build `"$analyzerBuildDir`" --parallel"
 
     $ctestDir = $analyzerBuildDir
     $binDir = $analyzerBuildDir
+    $x86BinDir = $x86SidecarDir
 } else {
     $vsInstanceArg = @()
     if (-not $vsFromVswhere) {
@@ -126,9 +131,16 @@ if ($useNinja) {
         & $cmake --build $dir --config $Config --parallel
         if ($LASTEXITCODE -ne 0) { throw "Fixture ($arch) build failed ($LASTEXITCODE)" }
     }
+    $x86SidecarDir = Join-Path $BuildDir 'x86-sidecar'
+    $x86SidecarSrc = Join-Path $project 'cmake/x86-instrumentation'
+    & $cmake -S $x86SidecarSrc -B $x86SidecarDir -G 'Visual Studio 17 2022' -A Win32 @vsInstanceArg
+    if ($LASTEXITCODE -ne 0) { throw "x86 sidecar configure failed ($LASTEXITCODE)" }
+    & $cmake --build $x86SidecarDir --config $Config --parallel
+    if ($LASTEXITCODE -ne 0) { throw "x86 sidecar build failed ($LASTEXITCODE)" }
+    $x86BinDir = Join-Path $x86SidecarDir $Config
     $analyzerBuildDir = Join-Path $BuildDir 'analyzer'
     & $cmake -S $project -B $analyzerBuildDir -G 'Visual Studio 17 2022' -A x64 @vsInstanceArg `
-        -DBUILD_TESTING=ON -DANALYZER_M1_COMPONENT_TESTS=ON -DANALYZER_REV6_COMPONENT_TESTS=ON
+        -DBUILD_TESTING=ON -DANALYZER_M1_COMPONENT_TESTS=ON -DANALYZER_REV6_COMPONENT_TESTS=ON "-DM1_X86_DIR=$x86BinDir"
     if ($LASTEXITCODE -ne 0) { throw "CMake configure failed ($LASTEXITCODE)" }
     & $cmake --build $analyzerBuildDir --config $Config --parallel
     if ($LASTEXITCODE -ne 0) { throw "CMake build failed ($LASTEXITCODE)" }
@@ -158,7 +170,7 @@ if (-not $SkipSmoke) {
     & $validator $analyzeJson
     if ($LASTEXITCODE -ne 0) { throw "Validator failed on analyze-ping.json ($LASTEXITCODE)" }
 
-    & python (Join-Path $project 'tools/RunV05Acceptance.py') $binDir $smokeDir
-    if ($LASTEXITCODE -ne 0) { throw "V0.5 live acceptance suite failed ($LASTEXITCODE)" }
+    & python (Join-Path $project 'tools/RunV06Acceptance.py') $binDir $x86BinDir $smokeDir
+    if ($LASTEXITCODE -ne 0) { throw "V0.6 live acceptance suite failed ($LASTEXITCODE)" }
     Write-Host '[OK] Live E2E smoke + offline validator passed.'
 }

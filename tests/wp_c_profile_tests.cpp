@@ -29,7 +29,7 @@ BOOL WINAPI stubNestedOuter(const TIME_ZONE_INFORMATION*,const SYSTEMTIME*,LPSYS
 }
 }
 TEST_CASE("B02 fixed ten entry paths preserve trampoline returns, LastError, and capture returnAddress without dereferencing caller pages"){
- CHECK(std::string(profileId)=="v05-win32-tz-2");CHECK(sizeof(Slot)==96);CHECK(mappingBytes==65536);CHECK(queueSlots==256);
+ CHECK(std::string(profileId)=="v06-win32-tz-3");CHECK(sizeof(Slot)==96);CHECK(mappingBytes==131072);CHECK(queueSlots==256);
  auto s=std::make_unique<Shared>();s->gate=1;s->expectedPid=GetCurrentProcessId();s->creation=123;s->window=1;
  void* page=VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_NOACCESS);REQUIRE(page);
  auto st=static_cast<LPSYSTEMTIME>(page);auto tzi=static_cast<LPTIME_ZONE_INFORMATION>(page);

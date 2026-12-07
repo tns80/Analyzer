@@ -9,7 +9,7 @@ struct RuleHit {std::string id,group;int raw,effective;Json ids;};
 void applyRules(Json& r){
  std::map<std::string,std::string> imports,files;std::string clr;
  for(const auto& e:r["evidence"]){
-  if(e["key"]=="import_dll")imports[e["value"]["dll"].get<std::string>()]=e["id"];
+  if(e["key"]=="import_dll"||e["key"]=="delay_import_dll")imports[e["value"]["dll"].get<std::string>()]=e["id"];
   if(e["key"]=="clr_header")clr=e["id"];
   if(e["method"]=="directory_metadata"&&e["value"]["state"]=="present_file"&&!e["value"]["fileSize"].is_null()&&e["value"]["fileSize"].get<uint64_t>()>0)files[lower(e["artifact"].get<std::string>())]=e["id"];
  }

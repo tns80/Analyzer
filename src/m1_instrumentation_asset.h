@@ -5,8 +5,8 @@ namespace analyzer::m1 {
 // Fixed instrumentation DLL only. This is not Analyzer's EXE input File.
 struct InstrumentationAsset {
  std::wstring path;std::vector<Handle> parents;Handle handle;BY_HANDLE_FILE_INFORMATION initial{};
- InstrumentationAsset(const std::wstring& requested,const std::string& expectedHash,std::uint64_t expectedBytes):path(localPath(requested)){
-  if(lower(utf8(fs::path(path).filename().wstring()))!="analyzer-m1-instrumentation.dll")throw Error(5,"M1_ASSET_IDENTITY_MISMATCH","behavioralObservation","Unexpected instrumentation asset name");
+ InstrumentationAsset(const std::wstring& requested,const std::string& expectedHash,std::uint64_t expectedBytes,const std::string& expectedFileName="analyzer-m1-instrumentation.dll"):path(localPath(requested)){
+  if(lower(utf8(fs::path(path).filename().wstring()))!=lower(expectedFileName))throw Error(5,"M1_ASSET_IDENTITY_MISMATCH","behavioralObservation","Unexpected instrumentation asset name");
   if(!expectedBytes||expectedBytes>MAXDWORD)throw Error(5,"M1_ASSET_IDENTITY_MISMATCH","behavioralObservation","Invalid compiled instrumentation size");
   parents=protectPath(path,true);
   handle=Handle(CreateFileW(extended(path).c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_SEQUENTIAL_SCAN,nullptr));

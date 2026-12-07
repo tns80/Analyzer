@@ -15,6 +15,8 @@ Options parseOptions(const std::vector<std::wstring>& args){
   else if(a==L"--verbose")o.verbose=true;
   else if(a==L"--capture-from-startup")o.captureFromStartup=true;
   else if(a==L"--interactive")o.interactive=true;
+  else if(a==L"--trace-registry")o.traceRegistry=true;
+  else if(a==L"--propagate-children")o.propagateChildren=true;
   else if(a==L"--exe"||a==L"--output"||a==L"--duration-ms"||a==L"--max-events"){
    if(++i==args.size()||args[i].empty()||args[i].starts_with(L"--"))throw Error(2,"ARGUMENT","cli","Missing run option value");
    if(a==L"--exe")o.exe=args[i];else if(a==L"--output")o.output=args[i];

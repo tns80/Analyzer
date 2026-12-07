@@ -15,7 +15,7 @@ std::string evidence(Json& r,std::string method,std::string artifact,std::string
  r["evidence"].push_back({{"id",id},{"source","static"},{"category",category},{"key",key},{"value",value},{"confidence",1.0},{"detail",detail},{"method",method},{"artifact",artifact},{"locator",locator}});
  return id;
 }
-static constexpr const char* tzApis[]={"GetTimeZoneInformation","GetDynamicTimeZoneInformation","GetTimeZoneInformationForYear","GetLocalTime","SystemTimeToTzSpecificLocalTime","SystemTimeToTzSpecificLocalTimeEx","TzSpecificLocalTimeToSystemTime","TzSpecificLocalTimeToSystemTimeEx","FileTimeToLocalFileTime"};
+static constexpr const char* tzApis[]={"GetTimeZoneInformation","GetDynamicTimeZoneInformation","GetTimeZoneInformationForYear","GetLocalTime","SystemTimeToTzSpecificLocalTime","SystemTimeToTzSpecificLocalTimeEx","TzSpecificLocalTimeToSystemTime","TzSpecificLocalTimeToSystemTimeEx","FileTimeToLocalFileTime","LocalFileTimeToFileTime"};
 static constexpr const char* regApis[]={"RegOpenKeyExA","RegOpenKeyExW","RegQueryValueExA","RegQueryValueExW","RegGetValueA","RegGetValueW"};
 static uint32_t checkedRva(uint32_t r,uint64_t off){if(uint64_t(r)+off>UINT32_MAX)throw Error(4,"IMPORT_OVERFLOW","imports","Import RVA overflow");return static_cast<uint32_t>(r+off);}
 struct ImportBudget {size_t chars=0,symbols=0;};
@@ -94,6 +94,72 @@ void collectImports(Pe& p,Json& r){
   }
  }
  (void)limited;
+ auto& delay=r["staticAnalysis"]["imports"]["delay"];delay["modules"]=Json::array();
+ auto [dBase,dExtent]=p.dir(13);
+ if(!dBase&&!dExtent){delay["status"]="not_applicable";}
+ else{
+  delay["status"]="complete";
+  std::map<std::string,Module> delayModules;ImportBudget delayBudget;
+  try{
+   if(!dBase||dExtent<32)throw Error(4,"DELAY_IMPORT_INVALID","imports","Inconsistent or truncated delay import directory");
+   p.map(dBase,dExtent);
+   bool dTerminated=false;
+   for(size_t i=0;i<=1024;++i){
+    if(uint64_t(i)*32+32>dExtent)throw Error(4,"DELAY_IMPORT_INVALID","imports","No bounded delay import descriptor terminator");
+    auto d=p.file.read(p.map(checkedRva(dBase,i*32),32),32);
+    if(std::all_of(d.begin(),d.end(),[](auto c){return c==0;})){dTerminated=true;break;}
+    if(i==1024)throw Error(0,"LIMIT_EXCEEDED","imports","Delay import DLL budget reached");
+    auto attrs=read32(d,0),rawName=read32(d,4),rawInt=read32(d,16);
+    auto toRva=[&](uint32_t raw)->uint32_t{
+     if(!raw)return 0;
+     if(attrs&1u)return raw;
+     if(uint64_t(raw)<p.imageBase||uint64_t(raw)-p.imageBase>UINT32_MAX)throw Error(4,"DELAY_IMPORT_INVALID","imports","VA-based delay import address outside image base");
+     return static_cast<uint32_t>(uint64_t(raw)-p.imageBase);
+    };
+    const uint32_t nameRva=toRva(rawName),intRva=toRva(rawInt);
+    if(!nameRva||!intRva)throw Error(4,"DELAY_IMPORT_INVALID","imports","Missing delay import name or INT thunk");
+    auto original=importString(p,nameRva,delayBudget);if(original.empty())throw Error(4,"DELAY_IMPORT_INVALID","imports","Empty delay import DLL name");
+    auto dll=lower(original);auto& m=delayModules[dll];if(m.original.empty()||original<m.original)m.original=original;
+    size_t width=p.is64?8:4;
+    for(size_t j=0;;++j){
+     auto b=p.file.read(p.map(checkedRva(intRva,j*width),width),width);uint64_t v=read32(b);
+     if(p.is64)v|=uint64_t(read32(b,4))<<32;if(!v)break;
+     if(delayBudget.symbols>=32768)throw Error(0,"LIMIT_EXCEEDED","imports","Delay import symbol budget reached");
+     ++delayBudget.symbols;uint64_t flag=p.is64?0x8000000000000000ULL:0x80000000ULL;
+     if(v&flag){
+      if(v&~(flag|0xffffULL))throw Error(4,"DELAY_IMPORT_INVALID","imports","Invalid delay ordinal thunk bits");
+      auto n=v&0xffff;m.symbols["o:"+std::to_string(n)]={{"name",nullptr},{"ordinal",n}};
+     }else{
+      uint32_t hintRva=0;
+      if(attrs&1u){if(v>UINT32_MAX)throw Error(4,"DELAY_IMPORT_INVALID","imports","Invalid delay name thunk RVA");hintRva=static_cast<uint32_t>(v);}
+      else{if(v<p.imageBase||v-p.imageBase>UINT32_MAX)throw Error(4,"DELAY_IMPORT_INVALID","imports","Invalid VA-based delay name thunk");hintRva=static_cast<uint32_t>(v-p.imageBase);}
+      p.map(hintRva,2);
+      auto fn=importString(p,checkedRva(hintRva,2),delayBudget);
+      if(fn.empty())throw Error(4,"DELAY_IMPORT_INVALID","imports","Empty delay function name");
+      m.symbols["n:"+fn]={{"name",fn},{"ordinal",nullptr}};
+     }
+    }
+   }
+   if(!dTerminated)throw Error(4,"DELAY_IMPORT_INVALID","imports","Unterminated delay import descriptors");
+  }catch(const Error& e){
+   if(e.exitCode==3||e.exitCode==5)throw;
+   partial(r,"imports",e.code,e.what());delay["status"]="partial";
+  }
+  for(const auto& [dll,m]:delayModules){
+   Json symbols=Json::array();for(const auto& [k,s]:m.symbols){(void)k;symbols.push_back(s);}
+   std::sort(symbols.begin(),symbols.end(),[](const Json& a,const Json& b){
+    if(a["name"].is_null()!=b["name"].is_null())return !a["name"].is_null();
+    return a["name"].is_null()?a["ordinal"].get<uint64_t>()<b["ordinal"].get<uint64_t>():a["name"].get<std::string>()<b["name"].get<std::string>();});
+   delay["modules"].push_back({{"dll",dll},{"originalDll",m.original},{"symbols",symbols}});
+   evidence(r,"pe_import","<target>","delay_imports/"+dll,"import","delay_import_dll",{{"dll",dll},{"originalDll",m.original}},"Main EXE delay-load import descriptor");
+   for(const auto& s:symbols){
+    bool tz=false,reg=false;std::string symbol=s["name"].is_null()?"#"+s["ordinal"].dump():s["name"].get<std::string>();
+    if(!s["name"].is_null()){tz=std::find(std::begin(tzApis),std::end(tzApis),symbol)!=std::end(tzApis);reg=std::find(std::begin(regApis),std::end(regApis),symbol)!=std::end(regApis);}
+    auto id=evidence(r,"pe_import","<target>","delay_imports/"+dll+"/"+(s["name"].is_null()?"ordinal/":"name/")+symbol,tz?"timezone":"import",reg?"generic_registry":"delay_import_symbol",{{"dll",dll},{"name",s["name"]},{"ordinal",s["ordinal"]}},"Static delay-load import only; execution and implementation identity not verified");
+    if(tz){r["timezoneSources"]["win32Api"]="possible";r["timezoneSourceEvidence"]["win32Api"].push_back(id);}
+   }
+  }
+ }
  auto [clr,clrSize]=p.dir(14);
  auto& pe=r["staticAnalysis"]["pe"];
  if(!clr&&!clrSize)pe["clrHeaderStatus"]="absent";
