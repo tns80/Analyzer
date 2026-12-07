@@ -59,6 +59,9 @@ std::string renderMarkdown(const Json& r){
    const auto& w=bo["window"];
    o<<"- **Window**: integrity=`"<<strOr(w,"integrity")<<"`, startupCovered=`"<<(w.value("startupCovered",false)?"true":"false")<<"`, closeReason=`"<<strOr(w,"closeReason")<<"`\n";
   }
+  if(bo.contains("tzEnvPresent")&&bo["tzEnvPresent"].is_boolean()){
+   o<<"- **TZ Environment Variable Present**: `"<<(bo["tzEnvPresent"].get<bool>()?"true":"false")<<"`\n";
+  }
   if(bo.contains("childPropagation")&&bo["childPropagation"].is_object()&&bo["childPropagation"].value("requested",false)){
    const auto& cp=bo["childPropagation"];
    o<<"- **Child Propagation**: attempted=`"<<cp.value("attempted",0)<<"`, succeeded=`"<<cp.value("succeeded",0)<<"`, skipped=`"<<cp.value("skipped",0)<<"`";
@@ -84,6 +87,12 @@ std::string renderMarkdown(const Json& r){
     const auto cm=e.value("callerModule",Json::object());
     const std::string caller=cm.value("status","")=="resolved"?cm.value("name","<unknown>"):"<unresolved>";
     o<<"| `"<<strOr(e,"regApi")<<"` | `"<<strOr(e,"keyPath")<<"` | `"<<strOr(e,"valueName","-")<<"` | `"<<caller<<"` |\n";
+   }
+  }
+  if(bo.contains("moduleLoads")&&bo["moduleLoads"].is_array()&&!bo["moduleLoads"].empty()){
+   o<<"\n### Observed Dynamic Module Loads ("<<bo["moduleLoads"].size()<<" total)\n\n| Module | Path | Base Address | Size |\n|---|---|---|---:|\n";
+   for(const auto& m:bo["moduleLoads"]){
+    o<<"| `"<<strOr(m,"name")<<"` | `"<<strOr(m,"path")<<"` | `"<<strOr(m,"baseAddress")<<"` | "<<m.value("size",static_cast<std::uint64_t>(0))<<" |\n";
    }
   }
   o<<"\n";
@@ -138,7 +147,19 @@ std::string renderHtml(const Json& r){
    const auto& w=bo["window"];
    o<<" | Integrity: <code>"<<escapeHtml(strOr(w,"integrity"))<<"</code> | Startup Covered: <code>"<<(w.value("startupCovered",false)?"true":"false")<<"</code> | Close Reason: <code>"<<escapeHtml(strOr(w,"closeReason"))<<"</code>";
   }
+  if(bo.contains("tzEnvPresent")&&bo["tzEnvPresent"].is_boolean()){
+   o<<" | TZ Env Present: <code>"<<(bo["tzEnvPresent"].get<bool>()?"true":"false")<<"</code>";
+  }
   o<<"</p>";
+  if(bo.contains("childPropagation")&&bo["childPropagation"].is_object()&&bo["childPropagation"].value("requested",false)){
+   const auto& cp=bo["childPropagation"];
+   o<<"<p><strong>Child Propagation</strong>: attempted=<code>"<<cp.value("attempted",0)<<"</code>, succeeded=<code>"<<cp.value("succeeded",0)<<"</code>, skipped=<code>"<<cp.value("skipped",0)<<"</code>";
+   if(cp.contains("skipReasons")&&cp["skipReasons"].is_object()){
+    const auto& sr=cp["skipReasons"];
+    o<<" (cig=<code>"<<sr.value("cig",0)<<"</code>, crossArch=<code>"<<sr.value("crossArch",0)<<"</code>, tableFull=<code>"<<sr.value("tableFull",0)<<"</code>, other=<code>"<<sr.value("other",0)<<"</code>)";
+   }
+   o<<"</p>";
+  }
   if(bo.contains("events")&&bo["events"].is_array()&&!bo["events"].empty()){
    std::map<std::pair<std::string,std::string>,std::size_t> counts;
    for(const auto& e:bo["events"]){
@@ -156,6 +177,13 @@ std::string renderHtml(const Json& r){
     const auto cm=e.value("callerModule",Json::object());
     const std::string caller=cm.value("status","")=="resolved"?cm.value("name","<unknown>"):"<unresolved>";
     o<<"<tr><td><code>"<<escapeHtml(strOr(e,"regApi"))<<"</code></td><td><code>"<<escapeHtml(strOr(e,"keyPath"))<<"</code></td><td><code>"<<escapeHtml(strOr(e,"valueName","-"))<<"</code></td><td><code>"<<escapeHtml(caller)<<"</code></td></tr>";
+   }
+   o<<"</tbody></table>";
+  }
+  if(bo.contains("moduleLoads")&&bo["moduleLoads"].is_array()&&!bo["moduleLoads"].empty()){
+   o<<"<h3>Observed Dynamic Module Loads ("<<bo["moduleLoads"].size()<<")</h3><table><thead><tr><th>Module</th><th>Path</th><th>Base Address</th><th>Size</th></tr></thead><tbody>";
+   for(const auto& m:bo["moduleLoads"]){
+    o<<"<tr><td><code>"<<escapeHtml(strOr(m,"name"))<<"</code></td><td><code>"<<escapeHtml(strOr(m,"path"))<<"</code></td><td><code>"<<escapeHtml(strOr(m,"baseAddress"))<<"</code></td><td>"<<m.value("size",static_cast<std::uint64_t>(0))<<"</td></tr>";
    }
    o<<"</tbody></table>";
   }

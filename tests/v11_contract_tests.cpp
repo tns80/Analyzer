@@ -223,4 +223,25 @@ TEST_CASE("V11 WP1/WP3/WP4: Rev10 contract, moduleLoads, CIG skipReasons, icu.dl
  CHECK(diff["before"]["schemaRevision"]==9);
  CHECK(diff["after"]["schemaRevision"]==10);
  CHECK(diff["summary"]["hasBehavioralChanges"]==true);
+
+ // Markdown & HTML export parity for Rev10 fields (childPropagation/skipReasons, tzEnvPresent, moduleLoads)
+ const auto md10=v10::renderMarkdown(res10.report);
+ CHECK(md10.find("Child Propagation")!=std::string::npos);
+ CHECK(md10.find("cig=`1`")!=std::string::npos);
+ CHECK(md10.find("TZ Environment Variable Present")!=std::string::npos);
+ CHECK(md10.find("Observed Dynamic Module Loads")!=std::string::npos);
+ CHECK(md10.find("icu.dll")!=std::string::npos);
+
+ const auto html10=v10::renderHtml(res10.report);
+ CHECK(html10.find("<!DOCTYPE html>")!=std::string::npos);
+ CHECK(html10.find("Child Propagation")!=std::string::npos);
+ CHECK(html10.find("cig=<code>1</code>")!=std::string::npos);
+ CHECK(html10.find("TZ Env Present: <code>true</code>")!=std::string::npos);
+ CHECK(html10.find("Observed Dynamic Module Loads")!=std::string::npos);
+ CHECK(html10.find("icu.dll")!=std::string::npos);
+ CHECK(html10.find("<script")==std::string::npos);
+
+ // Rev9 report (without tzEnvPresent / moduleLoads / skipReasons) still renders cleanly
+ CHECK_NOTHROW((void)v10::renderMarkdown(res9.report));
+ CHECK_NOTHROW((void)v10::renderHtml(res9.report));
 }
