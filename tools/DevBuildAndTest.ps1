@@ -158,59 +158,7 @@ if (-not $SkipSmoke) {
     & $validator $analyzeJson
     if ($LASTEXITCODE -ne 0) { throw "Validator failed on analyze-ping.json ($LASTEXITCODE)" }
 
-    $runJson = Join-Path $smokeDir 'run-ping.json'
-    & $analyzer run --exe 'C:\Windows\System32\ping.exe' --end-target --duration-ms 2500 --json --output $runJson -- -n 2 127.0.0.1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "Smoke run ping.exe failed ($LASTEXITCODE)" }
-    & $validator $runJson
-    if ($LASTEXITCODE -ne 0) { throw "Validator failed on run-ping.json ($LASTEXITCODE)" }
-
-    $oracleExe = Join-Path $binDir 'm1_oracle_fixture.exe'
-    if (Test-Path -LiteralPath $oracleExe) {
-        $oracleCheck = @'
-import ctypes, json, pathlib, subprocess, sys, threading, uuid
-k32 = ctypes.WinDLL('kernel32', use_last_error=True)
-k32.CreateEventW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_wchar_p]
-k32.CreateEventW.restype = ctypes.c_void_p
-k32.SetEvent.argtypes = [ctypes.c_void_p]
-k32.CloseHandle.argtypes = [ctypes.c_void_p]
-analyzer_exe, oracle_exe, validator_exe, smoke_dir = map(pathlib.Path, sys.argv[1:5])
-go_n = 'Local\\dev_go_' + uuid.uuid4().hex
-end_n = 'Local\\dev_end_' + uuid.uuid4().hex
-h_go = k32.CreateEventW(None, True, False, go_n)
-h_end = k32.CreateEventW(None, True, False, end_n)
-log_p = smoke_dir / 'oracle.jsonl'
-rep_p = smoke_dir / 'run-oracle.json'
-cmd = [str(analyzer_exe), 'run', '--exe', str(oracle_exe), '--end-target', '--duration-ms', '2500', '--verbose', '--json', '--output', str(rep_p), '--', go_n, end_n, str(log_p)]
-proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
-def pump():
-    while True:
-        line = proc.stderr.readline()
-        if not line: break
-        try: msg = json.loads(line)
-        except Exception: continue
-        if msg.get('phase') == 'open': k32.SetEvent(h_go)
-        elif msg.get('phase') == 'close': k32.SetEvent(h_end)
-t = threading.Thread(target=pump); t.start()
-proc.stdout.read(); proc.wait(timeout=30); t.join()
-k32.CloseHandle(h_go); k32.CloseHandle(h_end)
-if proc.returncode != 0: sys.exit(f'Oracle run failed ({proc.returncode})')
-v = subprocess.run([str(validator_exe), str(rep_p)], capture_output=True, text=True)
-if v.returncode != 0: sys.exit(f'Oracle validator failed ({v.returncode}): {v.stderr}')
-r = json.loads(rep_p.read_text(encoding='utf-8'))
-bo = r['behavioralObservation']
-assert bo['status'] == 'complete' and bo['window']['integrity'] == 'complete' and bo['cleanup']['status'] == 'confirmed'
-assert bo['loss']['retained'] == 5 and bo['loss']['droppedKnown'] == 0 and not bo['loss']['lossUnknown']
-assert [(e['api'], e['timezoneArgument'], e['timezoneContext']) for e in bo['events']] == [
-    ('GetLocalTime', 'not_applicable', 'system_default_requested'),
-    ('GetTimeZoneInformation', 'not_applicable', 'system_default_requested'),
-    ('GetDynamicTimeZoneInformation', 'not_applicable', 'system_default_requested'),
-    ('SystemTimeToTzSpecificLocalTime', 'null', 'system_default_requested'),
-    ('SystemTimeToTzSpecificLocalTime', 'non_null', 'explicit_argument'),
-]
-print('[OK] Live 4-API Detours oracle interception verified (5/5 events, 0 dropped).')
-'@
-        $oracleCheck | & python - $analyzer $oracleExe $validator $smokeDir
-        if ($LASTEXITCODE -ne 0) { throw "Live 4-API oracle smoke failed ($LASTEXITCODE)" }
-    }
+    & python (Join-Path $project 'tools/RunV05Acceptance.py') $binDir $smokeDir
+    if ($LASTEXITCODE -ne 0) { throw "V0.5 live acceptance suite failed ($LASTEXITCODE)" }
     Write-Host '[OK] Live E2E smoke + offline validator passed.'
 }

@@ -220,6 +220,43 @@ static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases,R
 }
 Result observe(const ObserveOptions& options){return observeImpl(options,nullptr);}
 Result observeWithStatic(const ObserveOptions& options,Result staticResult){return observeImpl(options,nullptr,&staticResult);}
+void appendRuntimeCycle(Result& out,DWORD rootPid){
+ auto& r=out.report;auto& rt=r["runtimeObservation"];
+ if(out.exitCode!=0||rt.value("status","")=="not_run"||rt.value("status","")=="failed"||rt["processes"].empty())return;
+ const std::string expectedId=rt["processes"][0].value("id","");
+ try{
+  auto root=identify(rootPid);
+  if(root->id!=expectedId)return;
+  const unsigned index=static_cast<unsigned>(rt["cycles"].size());
+  Json cycle={{"index",index},{"startedAt",now()},{"completedAt",nullptr},{"status","complete"},{"diagnostics",Json::array()},{"moduleObservations",Json::array()}};
+  auto rows=snapshot(index);
+  auto it=std::find_if(rows.begin(),rows.end(),[&](const Raw& e){return e.pid==rootPid;});
+  if(it==rows.end())return;
+  Json value={{"id",root->id},{"pid",root->pid},{"parentPid",it->ppid},{"parentId",nullptr},{"name",utf8(it->name)},{"path",utf8(root->path)},{"runtimeArchitecture",root->arch},{"creationTimeTicks",std::to_string(root->created)},{"cycle",index},{"observedAt",now()}};
+  addFact(r,value,false);rt["processes"].push_back(value);
+  const auto before=rt["modules"].size(),errors=cycle["diagnostics"].size();
+  modules(*root,index,r,cycle);
+  std::string state="complete";
+  for(size_t d=errors;d<cycle["diagnostics"].size();++d){auto code=cycle["diagnostics"][d]["code"].get<std::string>();state=code=="ACCESS_DENIED"?"access_denied":code=="PROCESS_EXITED"?"process_exited":"partial";}
+  cycle["moduleObservations"].push_back({{"pid",root->pid},{"processId",root->id},{"status",state},{"recordCount",rt["modules"].size()-before}});
+  cycle["completedAt"]=now();rt["cycles"].push_back(cycle);
+  if(cycle["status"]!="complete"&&rt["status"]=="complete")rt["status"]="partial";
+  rt["completedAt"]=now();
+  r["analysis"]["stageStatus"]["runtimeObservation"]=rt["status"];
+  if(rt["status"]=="partial"&&r["analysis"]["status"]=="complete")r["analysis"]["status"]="partial";
+  rt["comparisons"]=Json::array();
+  const bool incomplete=rt["status"]!="complete";
+  for(auto& e:r["evidence"]){if(e.value("source","")!="static")continue;
+   std::string candidate;
+   if(e.value("key","")=="import_dll")candidate=e["value"].value("dll",""); else if(e.value("method","")=="directory_metadata"&&e["value"].value("state","")=="present_file")candidate=utf8((fs::path(wide(r["application"]["path"])).parent_path()/wide(e.value("artifact",""))).wstring());
+   if(candidate.empty()||lower(candidate).find(".dll")==std::string::npos)continue;
+   auto end=lower(candidate).find(".dll");if(end+4!=candidate.size())continue;
+   bool full=candidate.find('\\')!=std::string::npos||candidate.find('/')!=std::string::npos;Json hits=Json::array();
+   for(auto& m:rt["modules"]){if(full?!m["pathReliable"].get<bool>():false)continue;auto target=full?m["path"].get<std::string>():m["name"].get<std::string>();if(samePath(wide(candidate),wide(target)))hits.push_back(m["evidenceId"]);}
+   rt["comparisons"].push_back({{"staticEvidenceId",e["id"]},{"status",!hits.empty()?"observed_module":incomplete?"unknown":"not_observed"},{"matchKind",full?"exact_path":"name_only"},{"runtimeEvidenceIds",hits}});
+  }
+ }catch(const Error&){/* Target exited or unavailable before optional supplemental cycle; keep initial snapshot intact. */}
+}
 Result observeWithLeases(const ObserveOptions& options,IdentityLeases& leases){return observeImpl(options,&leases);}
 void verifyIdentityLease(const ProcessIdentityLease& lease){
  auto wait=WaitForSingleObject(lease.handle.h,0);

@@ -1,9 +1,14 @@
 #pragma once
-#include "rev6_contract.h"
+#include "rev7_contract.h"
 #include "m1_wire.h"
 #include <functional>
 namespace analyzer::m1 {
-struct Options {std::wstring exe,output;std::vector<std::wstring> arguments;unsigned durationMs=1000,maxEvents=1024;bool endTarget=false,json=false,verbose=false;};
+struct Options {
+ std::wstring exe,output;
+ std::vector<std::wstring> arguments;
+ unsigned durationMs=1000,maxEvents=1024;
+ bool endTarget=false,json=false,verbose=false,captureFromStartup=false,interactive=false,durationSpecified=false;
+};
 Options parseOptions(const std::vector<std::wstring>&);
 std::wstring quoteArgument(const std::wstring&);
 using Progress=std::function<void(const Json&)>;

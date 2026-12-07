@@ -14,6 +14,7 @@ Json runtimeEmpty();
 void validateBaseline(const Json&);
 Result observe(const ObserveOptions&);
 Result observeWithStatic(const ObserveOptions&, Result staticResult);
+void appendRuntimeCycle(Result&, DWORD rootPid);
 Result observeWithLeases(const ObserveOptions&, IdentityLeases&);
 #ifdef ANALYZER_TESTING
 struct RuntimeFaults { int processCycle=-1,moduleCycle=-1,nextModuleCycle=-1,firstModuleCycle=-1; DWORD processError=ERROR_ACCESS_DENIED,moduleError=ERROR_ACCESS_DENIED; unsigned badLength=0,processLimit=128,moduleLimit=1024; bool denyRoot=false,unknownArchitecture=false; };
