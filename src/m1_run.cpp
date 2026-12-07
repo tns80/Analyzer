@@ -76,7 +76,7 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
   ready=read32(&s->ready)==1&&s->hookError==0&&s->readyPid==root.pid&&s->readyCreation==root.creation&&!memcmp(s->readyNonce,nonce,16)&&!strcmp(s->readyBuild,M1_BUILD_ID)&&!strcmp(s->readyProfile,profileId);
   if(!ready)throw Error(8,"BEHAVIORAL_READY_FAILED","behavioralObservation","READY missing or identity mismatch");
   identity(root,*exe);b["window"]["ready"]=true;send(progress,"ready",{{"session",b["session"]},{"pid",root.pid},{"creationTimeTicks",std::to_string(root.creation)},{"profile",profileId},{"buildId",M1_BUILD_ID}});
-  out=observe({root.pid,exe->path,L"",1,0});if(out.exitCode)throw Error(out.exitCode,"OBSERVER_FAILED","behavioralObservation","Observer snapshot incomplete");
+  out=observeWithStatic({root.pid,exe->path,L"",1,0},std::move(out));if(out.exitCode)throw Error(out.exitCode,"OBSERVER_FAILED","behavioralObservation","Observer snapshot incomplete");
   identity(root,*exe);openedQpc=qpc();opened=true;b["window"]["openedQpc"]=std::to_string(openedQpc);b["window"]["gate"]="open";InterlockedExchange(&s->gate,1);
   send(progress,"open",{{"session",b["session"]},{"pid",root.pid},{"qpc",std::to_string(openedQpc)}});
   std::uint64_t drainDeadline=UINT64_MAX;auto consume=[&](){

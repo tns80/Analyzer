@@ -8,9 +8,31 @@
 using namespace analyzer;
 namespace v=analyzer::rev6;
 namespace {
-Json read(const fs::path& p){std::ifstream f(p,std::ios::binary);Json j;f>>j;if(!f)throw std::runtime_error("Cannot read offline input");return j;}
-fs::path original(){return fs::path(ANALYZER_V03_READONLY_ROOT);}
-Json oldReport(const char* mode){return read(original()/"artifacts/v0.3/wp-d-final-20261006-042306/smoke"/mode/"report.json");}
+Json read(const fs::path& p){std::ifstream f(p,std::ios::binary);Json j;f>>j;if(!f)throw std::runtime_error("Cannot read offline input: "+p.string());return j;}
+fs::path repoRoot(){return fs::path(ANALYZER_SOURCE_ROOT);}
+Json oldReport(const char* mode){
+ auto x=read(repoRoot()/"tests/data/wp_c_basis_report.json");
+ x.erase("request");x.erase("behavioralObservation");x.erase("trace");x.erase("traceFindings");
+ x["evidence"].erase(std::remove_if(x["evidence"].begin(),x["evidence"].end(),[](const Json& e){return e.value("source","")=="trace";}),x["evidence"].end());
+ x["analysis"].erase("exitCode");x["analysis"].erase("exitFacts");x["analysis"]["stageStatus"].erase("behavioralObservation");x["analysis"]["stageStatus"].erase("trace");
+ x["diagnostics"].erase(std::remove_if(x["diagnostics"].begin(),x["diagnostics"].end(),[](const Json& d){return d.value("stage","")=="behavioralObservation";}),x["diagnostics"].end());
+ x["analyzerVersion"]="0.3.0";x["schemaRevision"]=5;
+ const std::string m(mode);
+ if(m=="analyze-positive"){
+  x["evidence"].erase(std::remove_if(x["evidence"].begin(),x["evidence"].end(),[](const Json& e){return e.value("source","")=="runtime";}),x["evidence"].end());
+  x["runtimeObservation"]=runtimeEmpty();x["analysis"]["stageStatus"].erase("runtimeObservation");x["analysis"]["mode"]="static";
+  x["capabilities"]={{"staticAnalysis",true},{"runtimeAnalysis",true},{"apiTrace",false},{"registryTrace",false}};
+  x["limitations"]=Json::array({"STATIC_ONLY"});
+  Result r{x,0};capability::projectReport(r,{capability::Request::Mode::analyze,true,false});capability::validateReport(r.report);return r.report;
+ }
+ Result obs{x,0};capability::projectReport(obs,{capability::Request::Mode::observe,true,false});capability::validateReport(obs.report);
+ if(m=="observe")return obs.report;
+ if(m=="trace-disabled"){
+  ObserveOptions o;o.exe=wide(obs.report.at("application").at("path").get<std::string>());o.cycles=1;o.intervalMs=0;
+  auto dis=capability::disabledTrace(obs,o,trace::Scope::root,{});capability::validateReport(dis.report);return dis.report;
+ }
+ throw std::invalid_argument("Unknown offline report mode: "+m);
+}
 struct Cases {
  Json list=Json::array();
  ~Cases(){fs::path p=fs::path(ANALYZER_REV6_CASE_ROOT)/"synthetic-cases.json";fs::create_directories(p.parent_path());std::ofstream f(p);f<<Json{{"kind","OFFLINE_CONTRACT_CASES_NO_RUNTIME_EVIDENCE"},{"runtimeAcceptance","A01-A15 NOT_RUN"},{"cases",list}}.dump(2)<<'\n';}
@@ -92,14 +114,14 @@ TEST_CASE("G H I J K L M closed identity profile and loss negatives") {
 }
 TEST_CASE("N O P Q revision isolation baseline boundary and stable IDs") {
  auto five=oldReport("observe");CHECK_NOTHROW(v::validateAnyReport(five));CHECK_NOTHROW(capability::validateReport(five));auto old=five;old["capabilityResults"][8]["provider"]="detours";CHECK_THROWS_AS(v::validateAnyReport(old),std::exception);
- auto four=read(original()/"artifacts/v0.3/r2/wp04-targeted-new-rc-20261005-215407/scenes/E01/report.json");CHECK_NOTHROW(v::validateAnyReport(four));four["behavioralObservation"]=v::emptyObservation();CHECK_THROWS_AS(v::validateAnyReport(four),std::exception);
- auto dir=original()/"samples/v0.1-baseline";auto base=read(dir/"winrar-report.json");CHECK_NOTHROW(validateBaseline(base));auto originalBase=base;for(int rev:{5,6}){base=originalBase;base["schemaRevision"]=rev;CHECK_THROWS_AS(validateBaseline(base),Error);}
+ auto four=read(repoRoot()/"tests/data/rev6-fixtures/rev4-trace.json");CHECK_NOTHROW(v::validateAnyReport(four));four["behavioralObservation"]=v::emptyObservation();CHECK_THROWS_AS(v::validateAnyReport(four),std::exception);
+ auto dir=repoRoot()/"samples/v0.1-baseline";auto base=read(dir/"winrar-report.json");CHECK_NOTHROW(validateBaseline(base));auto originalBase=base;for(int rev:{5,6}){base=originalBase;base["schemaRevision"]=rev;CHECK_THROWS_AS(validateBaseline(base),Error);}
  auto r=run(0).report;for(int rev:{0,1,2,3,7,99}){auto x=r;x["schemaRevision"]=rev;CHECK_THROWS_AS(v::validateAnyReport(x),std::exception);}
  auto s=oldReport("analyze-positive");auto originalFacts=s["evidence"];Result proj{s,0};v::projectReport(proj,query(v::Request::Entry::analyze));CHECK(proj.report["evidence"]==originalFacts);
  for(const auto& e:five["evidence"])if(e["source"]=="runtime"){auto x=e;x.erase("id");CHECK(e["id"]==runtimeEvidenceId(x));}
 }
 TEST_CASE("baseline requested variants and exit priority are frozen") {
- auto obs=oldReport("observe");auto base=read(original()/"samples/v0.1-baseline/winrar-report.json");
+ auto obs=oldReport("observe");auto base=read(repoRoot()/"samples/v0.1-baseline/winrar-report.json");
  // A baseline model uses the same immutable baseline fields; no disk admission occurs.
  for(bool pid:{false,true})for(auto entry:{v::Request::Entry::observe,v::Request::Entry::trace}){
   auto model=obs;model["staticBaseline"]=base;for(auto k:{"framework","staticAnalysis","timezoneSources","timezoneSourceEvidence","processModel"})model[k]=base[k];model["application"]=base["application"];

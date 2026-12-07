@@ -131,7 +131,7 @@ void validateBaseline(const Json& r){
  auto walk=[&](auto&& self,const Json& v)->void{if(v.is_object()){for(auto it=v.begin();it!=v.end();++it){if(it.key()=="evidenceIds"||it.key()=="timezoneSourceEvidence"){if(it.value().is_array()){for(auto& x:it.value())if(!x.is_string()||!ids.count(x.get<std::string>()))bad();}else if(it.key()=="timezoneSourceEvidence"){for(auto& a:it.value())for(auto& x:a)if(!x.is_string()||!ids.count(x.get<std::string>()))bad();}else bad();}self(self,it.value());}}else if(v.is_array())for(auto& x:v)self(self,x);};walk(walk,r);
  }catch(const Error&){throw;}catch(const std::exception&){bad();}
 }
-static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases){
+static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases,Result* precomputedStatic=nullptr){
  if(leases)leases->clear();
  if(!options.cycles||options.cycles>20||options.intervalMs>1000||(options.cycles-1)*options.intervalMs>10000||(!options.pid&&options.exe.empty()&&options.baseline.empty())||(!options.exe.empty()&&!options.baseline.empty()))throw Error(2,"ARGUMENT","runtimeObservation","Invalid observation options");
  Result out{envelope(L"")};auto& r=out.report;auto started=std::chrono::steady_clock::now();bool hasStatic=false;std::wstring expected;std::shared_ptr<Identity> root;
@@ -140,6 +140,9 @@ static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases){
   if(!options.baseline.empty()){
    auto base=loadBaseline(options.baseline);expected=wide(base["application"]["path"]);File file(expected);if(file.hash()!=base["application"]["sha256"].get<std::string>())throw Error(7,"BASELINE_IDENTITY_MISMATCH","runtimeObservation","Current EXE does not match preserved static baseline");file.check();expected=file.path;
    r=base;r["staticBaseline"]=base;hasStatic=true;
+  }else if(precomputedStatic){
+   if(precomputedStatic->exitCode)return std::move(*precomputedStatic);
+   r=std::move(precomputedStatic->report);hasStatic=true;expected=wide(r["application"]["path"]);r["staticBaseline"]=nullptr;
   }else if(!options.exe.empty()){
    auto stat=analyze(options.exe);if(stat.exitCode)return stat;r=std::move(stat.report);hasStatic=true;expected=wide(r["application"]["path"]);r["staticBaseline"]=nullptr;
   }
@@ -216,6 +219,7 @@ static Result observeImpl(const ObserveOptions& options,IdentityLeases* leases){
  r["analysis"]["durationMs"]=std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now()-started).count();return out;
 }
 Result observe(const ObserveOptions& options){return observeImpl(options,nullptr);}
+Result observeWithStatic(const ObserveOptions& options,Result staticResult){return observeImpl(options,nullptr,&staticResult);}
 Result observeWithLeases(const ObserveOptions& options,IdentityLeases& leases){return observeImpl(options,&leases);}
 void verifyIdentityLease(const ProcessIdentityLease& lease){
  auto wait=WaitForSingleObject(lease.handle.h,0);
