@@ -6,8 +6,8 @@
 #include <type_traits>
 namespace analyzer::m1 {
 inline constexpr GUID payloadGuid={0xa8436b7f,0xc25d,0x4dca,{0x8c,0xfe,0x29,0xd4,0x6d,0xe7,0xa2,0x01}};
-inline constexpr DWORD magic=0x314d5a54,version=5;
-inline constexpr char profileId[]="v11-win32-tz-5";
+inline constexpr DWORD magic=0x314d5a54,version=6;
+inline constexpr char profileId[]="v11-win32-tz-6";
 inline constexpr DWORD requiredCoreApiCount=10,coreApiCount=12,extApiCount=9,apiCount=coreApiCount+extApiCount;
 inline constexpr DWORD requiredCoreApisMask=(1u<<requiredCoreApiCount)-1u;
 inline constexpr DWORD allApisMask=requiredCoreApisMask;

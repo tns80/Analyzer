@@ -65,12 +65,13 @@ Json diffReports(const Json& before,const Json& after){
  const auto addedReg=setDiff(regB,regA),removedReg=setDiff(regA,regB);
  const auto addedAdp=setDiff(adpB,adpA),removedAdp=setDiff(adpA,adpB);
  const bool hasStatic=!addedNorm.empty()||!removedNorm.empty()||!addedDelay.empty()||!removedDelay.empty()||fwA!=fwB;
- const bool hasBeh=!addedApis.empty()||!removedApis.empty()||!addedCallers.empty()||!removedCallers.empty()||!addedReg.empty()||!removedReg.empty()||pmA!=pmB||!addedAdp.empty()||!removedAdp.empty();
+ const bool hasBeh=!addedApis.empty()||!removedApis.empty()||!addedCallers.empty()||!removedCallers.empty()||!addedReg.empty()||!removedReg.empty()||pmA!=pmB;
+ const bool hasRec=!addedAdp.empty()||!removedAdp.empty()||pmA!=pmB;
  return {
   {"diffSchemaVersion",1},
   {"before",{{"analyzerVersion",before.value("analyzerVersion","")},{"schemaRevision",before.value("schemaRevision",0)},{"sha256",before.value("application",Json::object()).value("sha256",Json(nullptr))},{"status",before.value("analysis",Json::object()).value("status","")}}},
   {"after",{{"analyzerVersion",after.value("analyzerVersion","")},{"schemaRevision",after.value("schemaRevision",0)},{"sha256",after.value("application",Json::object()).value("sha256",Json(nullptr))},{"status",after.value("analysis",Json::object()).value("status","")}}},
-  {"summary",{{"hasStaticChanges",hasStatic},{"hasBehavioralChanges",hasBeh}}},
+  {"summary",{{"hasStaticChanges",hasStatic},{"hasBehavioralChanges",hasBeh},{"hasRecommendationChanges",hasRec}}},
   {"staticChanges",{{"frameworkBefore",fwA},{"frameworkAfter",fwB},{"addedNormalDlls",addedNorm},{"removedNormalDlls",removedNorm},{"addedDelayDlls",addedDelay},{"removedDelayDlls",removedDelay}}},
   {"behavioralChanges",{{"eventCountBefore",evCntA},{"eventCountAfter",evCntB},{"addedApis",addedApis},{"removedApis",removedApis},{"addedCallerModules",addedCallers},{"removedCallerModules",removedCallers},{"registryEventCountBefore",regCntA},{"registryEventCountAfter",regCntB},{"addedRegistryKeys",addedReg},{"removedRegistryKeys",removedReg}}},
   {"recommendationChanges",{{"processModelBefore",pmA},{"processModelAfter",pmB},{"addedAdapters",addedAdp},{"removedAdapters",removedAdp}}}
@@ -81,7 +82,9 @@ std::string renderDiffMarkdown(const Json& d){
  o<<"# Analyzer Report Diff\n\n";
  o<<"- **Before**: v"<<d["before"]["analyzerVersion"].get<std::string>()<<" (rev "<<d["before"]["schemaRevision"]<<", status="<<d["before"]["status"].get<std::string>()<<")\n";
  o<<"- **After**: v"<<d["after"]["analyzerVersion"].get<std::string>()<<" (rev "<<d["after"]["schemaRevision"]<<", status="<<d["after"]["status"].get<std::string>()<<")\n";
- o<<"- **Static Changes**: "<<(d["summary"]["hasStaticChanges"].get<bool>()?"YES":"NO")<<" | **Behavioral Changes**: "<<(d["summary"]["hasBehavioralChanges"].get<bool>()?"YES":"NO")<<"\n\n";
+ o<<"- **Static Changes**: "<<(d["summary"]["hasStaticChanges"].get<bool>()?"YES":"NO")<<" | **Behavioral Changes**: "<<(d["summary"]["hasBehavioralChanges"].get<bool>()?"YES":"NO");
+ if(d["summary"].contains("hasRecommendationChanges"))o<<" | **Recommendation Changes**: "<<(d["summary"]["hasRecommendationChanges"].get<bool>()?"YES":"NO");
+ o<<"\n\n";
  const auto& bc=d["behavioralChanges"];
  o<<"## Behavioral Delta\n\n";
  o<<"- API Events: "<<bc["eventCountBefore"]<<" -> "<<bc["eventCountAfter"]<<"\n";

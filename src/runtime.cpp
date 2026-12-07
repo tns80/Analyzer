@@ -109,11 +109,11 @@ Json loadBaseline(const std::wstring& input){
 }
 }
 void validateBaseline(const Json& r){
- auto bad=[](){throw Error(3,"BASELINE_INVALID","runtimeObservation","Expected valid static baseline report (schema 1 revision 2/7/8/9/10)");};
+ auto bad=[](){throw Error(3,"BASELINE_INVALID","runtimeObservation","Expected valid static baseline report (schema 1 revision 2/7/8/9/10/11)");};
  try{
   if(!r.is_object()||r.value("schemaVersion",0)!=1||!r.contains("analysis")||!r["analysis"].is_object()||r["analysis"].value("mode","")!="static")bad();
   const int rev=r.value("schemaRevision",0);
-  if(rev!=2&&rev!=7&&rev!=8&&rev!=9&&rev!=10)bad();
+  if(rev!=2&&rev!=7&&rev!=8&&rev!=9&&rev!=10&&rev!=11)bad();
   if(!r.contains("analyzerVersion")||!r["analyzerVersion"].is_string()||!r.contains("rulesetVersion")||!r["rulesetVersion"].is_string())bad();
   if(rev==2&&r["rulesetVersion"]!="0.1-r2")bad();
   for(auto key:{"application","capabilities","analysis","framework","processModel","timezoneSources","timezoneSourceEvidence","staticAnalysis"})if(!r.contains(key)||!r[key].is_object())bad();

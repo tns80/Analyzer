@@ -1,7 +1,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
 #include "m1_reg_hooks.h"
-#include "rev10_contract.h"
+#include "rev11_contract.h"
 #include "report_diff.h"
 #include "report_export.h"
 #include <fstream>
@@ -244,4 +244,121 @@ TEST_CASE("V11 WP1/WP3/WP4: Rev10 contract, moduleLoads, CIG skipReasons, icu.dl
  // Rev9 report (without tzEnvPresent / moduleLoads / skipReasons) still renders cleanly
  CHECK_NOTHROW((void)v10::renderMarkdown(res9.report));
  CHECK_NOTHROW((void)v10::renderHtml(res9.report));
+
+ // Historical rev10 (v1.1.0) report must pass rev11::validateAnyReport
+ CHECK_NOTHROW(rev11::validateAnyReport(res10.report));
+ CHECK_NOTHROW(rev11::validateAnyReport(res9.report));
+ CHECK_NOTHROW(rev11::validateAnyReport(rev6Report));
+}
+
+TEST_CASE("V11.1 Rev11 regressions: CRT-only isolation, EffectiveYears & attachedCoreApis honesty, static-only diff"){
+ auto basic=offlineBasic();
+
+ // Helper to construct a Rev11 complete behavioral observation
+ auto makeRev11Obs=[&](bool includeWin32Api,bool attachEffectiveYears){
+  std::ifstream f(ANALYZER_WPC_READONLY_BASIS);Json seed;f>>seed;auto oldB=seed.at("behavioralObservation");
+  auto b=rev11::emptyObservation("complete");
+  b["session"]="behavior:"+std::string(32,'e');
+  b["backend"]=rev11::backendDescriptor(std::string(64,'b'),std::string(64,'c'),"x64");
+  b["process"]=oldB.at("process");
+  b["process"]["architecture"]="x64";
+  b["process"]["processEvidenceId"]=rev11::processEvidence(b,b["process"])["id"];
+  Json rootRec=b["process"];rootRec["parentPid"]=0;rootRec["role"]="root";rootRec["ready"]=true;
+  b["processes"].push_back(rootRec);
+  b["tzEnvPresent"]=true;
+  Json attachedCore=Json::array();
+  for(std::size_t i=0;i<rev11::coreApis.size();++i){
+   if(!attachEffectiveYears&&i==11)continue;
+   attachedCore.push_back(rev11::coreApis[i]);
+  }
+  b["attachedCoreApis"]=attachedCore;
+  b["extendedApis"]={{"requested",true},{"attachedApis",Json::array({"_tzset"})}};
+  b["window"]={{"id",b["session"].get<std::string>()+":window:1"},{"ready",true},{"gate","closed"},{"openedQpc","100"},{"closedQpc","500"},{"inflight",0},{"quiescence","confirmed"},{"drain","confirmed"},{"counterConsistency",true},{"integrity","complete"},{"startupCovered",true},{"closeReason","target_exited"}};
+  b["cleanup"]={{"status","confirmed"},{"targetExited",true},{"resourcesReleased",true},{"jobObjectBound",true}};
+  const auto& m0=basic.at("runtimeObservation").at("modules").at(0);
+  Json caller={{"status","resolved"},{"name",m0.at("name")},{"path",m0.at("path")},{"moduleEvidenceId",m0.at("evidenceId")},{"reason",nullptr}};
+
+  std::uint64_t seq=0;
+  if(includeWin32Api){
+   ++seq;
+   Json ev={
+    {"eventId",b["session"].get<std::string>()+":event:"+std::to_string(seq)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},
+    {"processId",rootRec["processId"]},{"pid",rootRec["pid"]},{"creationTimeTicks",rootRec["creationTimeTicks"]},{"architecture","x64"},{"tid",42},{"sequence",seq},{"qpcTicks","200"},{"receivedAt","2026-12-07T00:00:00.000Z"},
+    {"apiId",11},{"api","GetDynamicTimeZoneInformationEffectiveYears"},{"timezoneArgument","not_applicable"},{"timezoneContext","system_default_requested"},
+    {"callerModule",caller},{"processEvidenceId",rootRec["processEvidenceId"]},{"evidenceId",""}
+   };
+   ev["evidenceId"]=rev11::apiEvidence(b,ev)["id"];
+   b["events"].push_back(ev);
+  }
+  ++seq;
+  Json crtEv={
+   {"eventId",b["session"].get<std::string>()+":event:"+std::to_string(seq)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},
+   {"processId",rootRec["processId"]},{"pid",rootRec["pid"]},{"creationTimeTicks",rootRec["creationTimeTicks"]},{"architecture","x64"},{"tid",42},{"sequence",seq},{"qpcTicks","210"},{"receivedAt","2026-12-07T00:00:00.000Z"},
+   {"apiId",13},{"api","_tzset"},{"timezoneArgument","not_applicable"},{"timezoneContext","system_default_requested"},
+   {"callerModule",caller},{"processEvidenceId",rootRec["processEvidenceId"]},{"evidenceId",""}
+  };
+  crtEv["evidenceId"]=rev11::apiEvidence(b,crtEv)["id"];
+  b["events"].push_back(crtEv);
+  b["loss"]={{"produced",seq},{"consumed",seq},{"retained",seq},{"droppedKnown",0},{"queueLoss",0},{"contentionLoss",0},{"discardedKnown",0},{"lossUnknown",false}};
+  return b;
+ };
+
+ // Regression 1: CRT-only (_tzset only, zero Win32 API calls, zero registry events) must NOT mark win32_tz_api_hook as confirmed_by_behavior!
+ {
+  Result resCrtOnly{basic,0};
+  rev11::projectReport(resCrtOnly,{rev11::Request::Entry::run},makeRev11Obs(false,true),true);
+  CHECK(resCrtOnly.exitCode==0);
+  CHECK_NOTHROW(rev11::validateReport(resCrtOnly.report));
+  CHECK(resCrtOnly.report["schemaRevision"]==11);
+  CHECK(resCrtOnly.report["analyzerVersion"]=="1.1.1");
+  CHECK(resCrtOnly.report["rulesetVersion"]=="1.1-r2");
+  std::map<std::string,Json> recs;
+  for(const auto& rec:resCrtOnly.report["recommendedAdapters"])recs[rec.at("adapterId").get<std::string>()]=rec;
+  CHECK(recs.count("crt_tz_env_override")==1);
+  CHECK(recs["crt_tz_env_override"]["applicability"]=="confirmed_by_behavior");
+  if(recs.count("win32_tz_api_hook")==1){
+   CHECK(recs["win32_tz_api_hook"]["applicability"]=="suggested_by_static_only");
+  }
+ }
+
+ // Regression 2: Unattached core API (omitted from attachedCoreApis) must report "unknown", NEVER "not_observed_in_window"
+ {
+  Result resPartialAttach{basic,0};
+  rev11::projectReport(resPartialAttach,{rev11::Request::Entry::run},makeRev11Obs(false,false),true);
+  CHECK_NOTHROW(rev11::validateReport(resPartialAttach.report));
+  std::map<std::string,std::string> findingStatus;
+  for(const auto& fn:resPartialAttach.report["behavioralObservation"]["findings"]){
+   findingStatus[fn.at("api").get<std::string>()]=fn.at("status").get<std::string>();
+  }
+  CHECK(findingStatus["GetDynamicTimeZoneInformationEffectiveYears"]=="unknown");
+  CHECK(findingStatus["GetLocalTime"]=="not_observed_in_window");
+  CHECK(findingStatus["_tzset"]=="observed");
+ }
+
+ // Regression 2b: Attached GetDynamicTimeZoneInformationEffectiveYears observed cleanly and confirms win32_tz_api_hook
+ {
+  Result resFull{basic,0};
+  rev11::projectReport(resFull,{rev11::Request::Entry::run},makeRev11Obs(true,true),true);
+  CHECK_NOTHROW(rev11::validateReport(resFull.report));
+  std::map<std::string,Json> recs;
+  for(const auto& rec:resFull.report["recommendedAdapters"])recs[rec.at("adapterId").get<std::string>()]=rec;
+  CHECK(recs.count("win32_tz_api_hook")==1);
+  CHECK(recs["win32_tz_api_hook"]["applicability"]=="confirmed_by_behavior");
+  CHECK(recs.count("crt_tz_env_override")==1);
+  CHECK(recs["crt_tz_env_override"]["applicability"]=="confirmed_by_behavior");
+ }
+
+ // Regression 3: Static-only diff where only static recommendations changed must NOT set hasBehavioralChanges=true
+ {
+  Json sBefore={{"analyzerVersion","1.0.0"},{"schemaRevision",9},{"application",{{"sha256",std::string(64,'a')}}},{"analysis",{{"status","complete"}}},{"framework",{{"type","native_win32"}}},{"processModel",{{"type","unknown"}}},{"staticAnalysis",{{"imports",{{"normal",{{"modules",Json::array()}}},{"delay",{{"modules",Json::array()}}}}}}},{"recommendedAdapters",Json::array()}};
+  Json sAfter=sBefore;
+  sAfter["analyzerVersion"]="1.1.1";sAfter["schemaRevision"]=11;
+  sAfter["recommendedAdapters"]=Json::array({{{"adapterId","win32_tz_api_hook"},{"applicability","suggested_by_static_only"}}});
+  const auto sd=v10::diffReports(sBefore,sAfter);
+  CHECK(sd["summary"]["hasStaticChanges"]==false);
+  CHECK(sd["summary"]["hasBehavioralChanges"]==false);
+  CHECK(sd["summary"]["hasRecommendationChanges"]==true);
+  const auto sdMd=v10::renderDiffMarkdown(sd);
+  CHECK(sdMd.find("Recommendation Changes")!=std::string::npos);
+ }
 }

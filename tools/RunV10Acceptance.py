@@ -46,6 +46,7 @@ aj = load_json(json_out)
 assert (aj['schemaRevision'], aj['analyzerVersion'], aj['rulesetVersion']) in (
     (9, '1.0.0', '1.0-r1'),
     (10, '1.1.0', '1.1-r1'),
+    (11, '1.1.1', '1.1-r2'),
 ), f"Unexpected version tuple: {aj['schemaRevision']} {aj['analyzerVersion']} {aj['rulesetVersion']}"
 
 rc, _, err = run_cmd([analyzer, 'analyze', oracle_v06, '--format', 'markdown', '--output', md_out])

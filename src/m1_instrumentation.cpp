@@ -65,7 +65,7 @@ decltype(&TzSpecificLocalTimeToSystemTimeEx) originalTzSpecificLocalTimeToSystem
 decltype(&FileTimeToLocalFileTime) originalFileTimeToLocalFileTime=nullptr;
 decltype(&LocalFileTimeToFileTime) originalLocalFileTimeToFileTime=nullptr;
 analyzer::m1::FnEnumDynamicTimeZoneInformation originalEnumDynamicTimeZoneInformation=nullptr;
-analyzer::m1::FnGetDynamicTimeZoneInformationEffectiveName originalGetDynamicTimeZoneInformationEffectiveName=nullptr;
+analyzer::m1::FnGetDynamicTimeZoneInformationEffectiveYears originalGetDynamicTimeZoneInformationEffectiveYears=nullptr;
 
 analyzer::m1::FnRtlQueryTimeZoneInformation originalRtlQueryTimeZoneInformation=nullptr;
 analyzer::m1::FnCrtTzset originalCrtTzset=nullptr;
@@ -136,9 +136,9 @@ __declspec(noinline) DWORD WINAPI observedEnumDynamicTimeZoneInformation(DWORD d
  const auto caller=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(_ReturnAddress()));
  return analyzer::m1::callEnumDynamicTimeZoneInformation(shared,originalEnumDynamicTimeZoneInformation,dwIndex,output,caller,selfPid,selfCreation);
 }
-__declspec(noinline) DWORD WINAPI observedGetDynamicTimeZoneInformationEffectiveName(const DYNAMIC_TIME_ZONE_INFORMATION* tz,LPWSTR name,DWORD cch){
+__declspec(noinline) DWORD WINAPI observedGetDynamicTimeZoneInformationEffectiveYears(const PDYNAMIC_TIME_ZONE_INFORMATION tz,LPDWORD firstYear,LPDWORD lastYear){
  const auto caller=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(_ReturnAddress()));
- return analyzer::m1::callGetDynamicTimeZoneInformationEffectiveName(shared,originalGetDynamicTimeZoneInformationEffectiveName,tz,name,cch,caller,selfPid,selfCreation);
+ return analyzer::m1::callGetDynamicTimeZoneInformationEffectiveYears(shared,originalGetDynamicTimeZoneInformationEffectiveYears,tz,firstYear,lastYear,caller,selfPid,selfCreation);
 }
 
 __declspec(noinline) LONG WINAPI observedRtlQueryTimeZoneInformation(PVOID output){
@@ -354,7 +354,7 @@ void attachLateWin8Hooks(HMODULE mod) noexcept {
  if(read32(&g_processDetaching)!=0){unlock(&g_lateHookLock);return;}
  static const LateHookSpec kWin8Hooks[]={
   {"EnumDynamicTimeZoneInformation",reinterpret_cast<PVOID*>(&originalEnumDynamicTimeZoneInformation),reinterpret_cast<PVOID>(&observedEnumDynamicTimeZoneInformation),1u<<10},
-  {"GetDynamicTimeZoneInformationEffectiveName",reinterpret_cast<PVOID*>(&originalGetDynamicTimeZoneInformationEffectiveName),reinterpret_cast<PVOID>(&observedGetDynamicTimeZoneInformationEffectiveName),1u<<11},
+  {"GetDynamicTimeZoneInformationEffectiveYears",reinterpret_cast<PVOID*>(&originalGetDynamicTimeZoneInformationEffectiveYears),reinterpret_cast<PVOID>(&observedGetDynamicTimeZoneInformationEffectiveYears),1u<<11},
  };
  const HMODULE kb=GetModuleHandleW(L"kernelbase.dll");
  const DWORD curMask=static_cast<DWORD>(read32(&g_attachedWin8Mask));
@@ -675,7 +675,7 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID){
   {"LocalFileTimeToFileTime",reinterpret_cast<PVOID*>(&originalLocalFileTimeToFileTime),reinterpret_cast<PVOID>(&observedLocalFileTimeToFileTime),kernelbase,kernel32,false,1u<<9,0,0},
   // Optional Win8+ Win32 APIs (indices 10..11)
   {"EnumDynamicTimeZoneInformation",reinterpret_cast<PVOID*>(&originalEnumDynamicTimeZoneInformation),reinterpret_cast<PVOID>(&observedEnumDynamicTimeZoneInformation),kernelbase,advapi32,true,1u<<10,0,0},
-  {"GetDynamicTimeZoneInformationEffectiveName",reinterpret_cast<PVOID*>(&originalGetDynamicTimeZoneInformationEffectiveName),reinterpret_cast<PVOID>(&observedGetDynamicTimeZoneInformationEffectiveName),kernelbase,advapi32,true,1u<<11,0,0},
+  {"GetDynamicTimeZoneInformationEffectiveYears",reinterpret_cast<PVOID*>(&originalGetDynamicTimeZoneInformationEffectiveYears),reinterpret_cast<PVOID>(&observedGetDynamicTimeZoneInformationEffectiveYears),kernelbase,advapi32,true,1u<<11,0,0},
   // Registry hooks (indices 12..21, attached when payloadFlagTraceRegistry is set)
   {"RegOpenKeyExW",reinterpret_cast<PVOID*>(&originalRegOpenKeyExW),reinterpret_cast<PVOID>(&observedRegOpenKeyExW),kernelbase,advapi32,false,0,1u<<0,0},
   {"RegOpenKeyExA",reinterpret_cast<PVOID*>(&originalRegOpenKeyExA),reinterpret_cast<PVOID>(&observedRegOpenKeyExA),kernelbase,advapi32,false,0,1u<<1,0},

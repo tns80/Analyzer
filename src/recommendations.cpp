@@ -52,6 +52,12 @@ Json synthesizeProcessModel(const Json& r){
 }
 
 Json synthesizeRecommendations(const Json& r,const Json& pm,bool enableV11Rules){
+ return synthesizeRecommendations(r,pm,enableV11Rules?RulesetTier::V11_R1:RulesetTier::V10_R1);
+}
+
+Json synthesizeRecommendations(const Json& r,const Json& pm,RulesetTier tier){
+ const bool enableV11Rules=(tier!=RulesetTier::V10_R1);
+ const bool strictCrtIsolation=(tier==RulesetTier::V11_R2);
  std::set<std::string> validEvidence;
  if(r.contains("evidence")&&r["evidence"].is_array()){
   for(const auto& e:r["evidence"])if(e.is_object()&&e.contains("id")&&e["id"].is_string())validEvidence.insert(e["id"].get<std::string>());
@@ -101,11 +107,11 @@ Json synthesizeRecommendations(const Json& r,const Json& pm,bool enableV11Rules)
     const auto cm=e.value("callerModule",Json::object());
     const bool cmRes=cm.is_object()&&cm.value("status","")=="resolved"&&cm.contains("name")&&cm["name"].is_string();
     const std::string cmName=cmRes?cm["name"].get<std::string>():"";
-    if(ctx=="system_default_requested"&&!eid.empty()){
+    const bool isCrtApiHit=enableV11Rules?isV11CrtApi(api):(api=="_tzset"||api=="_localtime64_s");
+    if(ctx=="system_default_requested"&&!eid.empty()&&(!strictCrtIsolation||!isCrtApiHit)){
      apiSysDefEv.insert(eid);
      if(cmRes)apiCallers.insert(cmName);
     }
-    const bool isCrtApiHit=enableV11Rules?isV11CrtApi(api):(api=="_tzset"||api=="_localtime64_s");
     if(isCrtApiHit||(cmRes&&isCrtModule(cmName))){
      if(!eid.empty())crtEv.insert(eid);
      if(cmRes)crtCallers.insert(cmName);

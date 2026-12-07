@@ -77,16 +77,16 @@ inline BOOL callLocalFileTimeToFileTime(Shared* s,decltype(&LocalFileTimeToFileT
 
 // Optional Win8+ Win32 timezone APIs (apiId 10..11)
 using FnEnumDynamicTimeZoneInformation=DWORD(WINAPI*)(DWORD,PDYNAMIC_TIME_ZONE_INFORMATION);
-using FnGetDynamicTimeZoneInformationEffectiveName=DWORD(WINAPI*)(const DYNAMIC_TIME_ZONE_INFORMATION*,LPWSTR,DWORD);
+using FnGetDynamicTimeZoneInformationEffectiveYears=DWORD(WINAPI*)(const PDYNAMIC_TIME_ZONE_INFORMATION,LPDWORD,LPDWORD);
 inline DWORD callEnumDynamicTimeZoneInformation(Shared* s,FnEnumDynamicTimeZoneInformation original,DWORD dwIndex,PDYNAMIC_TIME_ZONE_INFORMATION output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
  if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,10,0,caller);SetLastError(saved);}
  return original(dwIndex,output);
 }
-inline DWORD callGetDynamicTimeZoneInformationEffectiveName(Shared* s,FnGetDynamicTimeZoneInformationEffectiveName original,const DYNAMIC_TIME_ZONE_INFORMATION* tz,LPWSTR name,DWORD cch,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+inline DWORD callGetDynamicTimeZoneInformationEffectiveYears(Shared* s,FnGetDynamicTimeZoneInformationEffectiveYears original,const PDYNAMIC_TIME_ZONE_INFORMATION tz,LPDWORD firstYear,LPDWORD lastYear,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
  HookDepthGuard guard;
  if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,11,0,caller);SetLastError(saved);}
- return original(tz,name,cch);
+ return original(tz,firstYear,lastYear);
 }
 
 // Optional V1.1 extended runtime/CRT probes (apiId 12..20)

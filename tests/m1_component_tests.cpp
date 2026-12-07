@@ -6,7 +6,7 @@
 using namespace analyzer::m1;
 TEST_CASE("fixed POD sizes, wire v2 returnAddress validation, and multi-producer loss accounting"){
  CHECK(sizeof(Slot)==96);CHECK(sizeof(RegSlot)==256);CHECK(sizeof(ProcessRecord)==56);CHECK(sizeof(ModuleSpanSlot)==360);CHECK(sizeof(Shared)<=262144);CHECK(offsetof(Shared,produced)%8==0);CHECK(offsetof(Shared,dllOpenedQpc)%8==0);
- CHECK(std::string(profileId)=="v11-win32-tz-5");CHECK(version==5);CHECK(maxTrackedProcesses==64);CHECK(requiredCoreApiCount==10);CHECK(coreApiCount==12);CHECK(extApiCount==9);CHECK(apiCount==21);CHECK(allApisMask==0x3ffu);CHECK(regApiCount==9);CHECK(allRegApisMask==0x1ffu);
+ CHECK(std::string(profileId)=="v11-win32-tz-6");CHECK(version==6);CHECK(maxTrackedProcesses==64);CHECK(requiredCoreApiCount==10);CHECK(coreApiCount==12);CHECK(extApiCount==9);CHECK(apiCount==21);CHECK(allApisMask==0x3ffu);CHECK(regApiCount==9);CHECK(allRegApisMask==0x1ffu);
  auto s=std::make_unique<Shared>();s->expectedPid=42;s->creation=123;s->window=1;
  recordEntry(s.get());CHECK(read64(&s->produced)==0);CHECK(read32(&s->inflight)==0);
  InterlockedExchange(&s->gate,1);

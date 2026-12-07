@@ -1,7 +1,7 @@
 // Standalone offline validator tool, never an Analyzer runtime/backend input.
 #include "trace_report.h"
 #include "capability_report.h"
-#include "rev10_contract.h"
+#include "rev11_contract.h"
 #include "trace_report_projection.h"
 #include <fstream>
 #include <iostream>
@@ -20,7 +20,7 @@ analyzer::Json read(const std::filesystem::path& path){
 int wmain(int argc,wchar_t** argv){
     if(argc!=2 && argc!=3){std::cerr<<"Expected report path and optional preserved-prior path\n";return 2;}
     try{const auto report=read(argv[1]);std::optional<analyzer::Json> prior;if(argc==3)prior=read(argv[2]);
-        analyzer::rev10::validateAnyReport(report,prior?&*prior:nullptr);
+        analyzer::rev11::validateAnyReport(report,prior?&*prior:nullptr);
         analyzer::Json verification={{"status","PASS"},{"schemaRevision",report.at("schemaRevision")}};
         if(report.at("schemaRevision")==5){verification["capabilityResultsBytes"]=analyzer::trace::reportprojection::encodedBytes(report.at("capabilityResults"));
             if(report.contains("trace")){const auto charge=analyzer::capability::traceCharge(report);

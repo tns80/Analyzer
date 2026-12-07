@@ -1,7 +1,7 @@
 #include "runtime.h"
 #include "trace_cli.h"
 #include "capability_report.h"
-#include "rev10_contract.h"
+#include "rev11_contract.h"
 #include "report_export.h"
 #include "report_diff.h"
 #include "m1_run.h"
@@ -33,7 +33,7 @@ analyzer::Json loadReportFile(const std::wstring& requested){
  std::string bytes(static_cast<size_t>(size.QuadPart),'\0');DWORD got=0;
  if(!ReadFile(h.h,bytes.data(),static_cast<DWORD>(bytes.size()),&got,nullptr)||got!=bytes.size())throw Error(3,"REPORT_INVALID","diff","Cannot read report file");
  auto r=Json::parse(bytes,[](int depth,Json::parse_event_t,Json&){if(depth>64)throw Error(3,"REPORT_INVALID","diff","Report nesting exceeds 64");return true;});
- rev10::validateAnyReport(r);
+ rev11::validateAnyReport(r);
  return r;
 }
 }
@@ -45,10 +45,10 @@ int wmain(int argc,wchar_t** argv){
    "analyzer run --exe <absolute-x64-or-x86.exe> --end-target [--capture-from-startup] [--trace-registry] [--propagate-children] [--propagate-cross-arch] [--extended-runtime-apis] [--interactive] [--duration-ms 100..10000|1000..300000] [--max-events 1..1024] [--json] [--format json|summary|markdown|html] [--output <new.file>] [--verbose] [-- <target args>]\n"
    "analyzer diff <before.json> <after.json> [--json] [--format json|markdown] [--output <new.file>]\n"
    "analyzer trace (--pid N | --exe <local.exe> | --baseline <report.json>) [--pid N] [--scope root|existing-tree] [--duration-ms 1..30000] [--max-events 1..20000] [--json] [--output <new.json>] [--verbose]\n"
-   "Analyzer 1.1.0: Windows x64/x86 timezone evidence analyzer & adapter recommender.\n"
+   "Analyzer 1.1.1: Windows x64/x86 timezone evidence analyzer & adapter recommender.\n"
    "Output never overwrites existing files.\n");return 0;
  }
- if(argc==2&&std::wstring(argv[1])==L"--version"){emit(STD_OUTPUT_HANDLE,"Analyzer 1.1.0 / schema 1 revision 10 / rules 1.1-r1 / x64+x86 Detours API + whitelisted registry + adapter recommendations\n");return 0;}
+ if(argc==2&&std::wstring(argv[1])==L"--version"){emit(STD_OUTPUT_HANDLE,"Analyzer 1.1.1 / schema 1 revision 11 / rules 1.1-r2 / x64+x86 Detours API + whitelisted registry + adapter recommendations\n");return 0;}
  if(argc>=2&&std::wstring(argv[1])==L"diff"){
   try{
    if(argc<4)throw Error(2,"ARGUMENT","cli","diff requires <before.json> <after.json>");
@@ -74,7 +74,7 @@ int wmain(int argc,wchar_t** argv){
  if(argc>=2&&std::wstring(argv[1])==L"run"){
   try{const auto options=m1::parseOptions({argv+2,argv+argc});CancellationScope handler;
    auto out=m1::run(options,[]{return cancelled.load();},[&](const Json& event){if(options.verbose||event.value("phase","")=="failure"||event.value("phase","")=="interactive_ready")emit(STD_ERROR_HANDLE,event.dump()+"\n");});
-   auto serialized=rev10::serializeReport(out.report);
+   auto serialized=rev11::serializeReport(out.report);
    std::string rendered=options.format=="json"?serialized:options.format=="markdown"?v10::renderMarkdown(out.report):options.format=="html"?v10::renderHtml(out.report):(out.report.at("behavioralObservation").dump(2)+"\n");
    if(!options.output.empty()){
     if(options.format=="markdown"||options.format=="html")v10::writeTextOutput(options.output,rendered);
@@ -87,8 +87,8 @@ int wmain(int argc,wchar_t** argv){
  if(argc>=2 && std::wstring(argv[1])==L"trace") {
   try {const auto options=trace::parseTraceOptions({argv+2,argv+argc});CancellationScope handler;
    auto out=trace::trace(options,[]{return cancelled.load();},[&](const std::string& session){if(options.verbose)emit(STD_ERROR_HANDLE,"trace-ready "+session+"\n");});
-    rev10::projectReport(out,{rev10::Request::Entry::trace,!options.observation.baseline.empty()?rev10::Request::Input::baseline:!options.observation.exe.empty()?rev10::Request::Input::exe:rev10::Request::Input::pid,options.observation.pid!=0},rev10::emptyObservation(),true);
-    const auto serialized=rev10::serializeReport(out.report);if(!options.output.empty())exportReport(options.output,out.report,serialized);
+    rev11::projectReport(out,{rev11::Request::Entry::trace,!options.observation.baseline.empty()?rev11::Request::Input::baseline:!options.observation.exe.empty()?rev11::Request::Input::exe:rev11::Request::Input::pid,options.observation.pid!=0},rev11::emptyObservation(),true);
+    const auto serialized=rev11::serializeReport(out.report);if(!options.output.empty())exportReport(options.output,out.report,serialized);
    if(options.verbose || out.exitCode)emit(STD_ERROR_HANDLE,out.report.at("diagnostics").dump()+"\n");
    const auto display="Native trace: "+out.report.at("behavioralObservation").at("status").dump()+"\nAnalysis: "+out.report.at("analysis").at("status").dump()+"\nCapabilities: "+out.report.at("capabilityResults").dump(2)+"\nLimitations: "+out.report.at("limitations").dump()+"\n";
    if(!emit(STD_OUTPUT_HANDLE,options.json?serialized:display))return 6;return out.exitCode;
@@ -111,8 +111,8 @@ int wmain(int argc,wchar_t** argv){
    }else throw Error(2,"ARGUMENT","cli","Unknown option; see --help");
   }
   auto out=runtime?observe(opts):analyze(argv[2]);
-  rev10::projectReport(out,{runtime?rev10::Request::Entry::observe:rev10::Request::Entry::analyze,!runtime||!opts.exe.empty()?rev10::Request::Input::exe:!opts.baseline.empty()?rev10::Request::Input::baseline:rev10::Request::Input::pid,opts.pid!=0},rev10::emptyObservation(),true);
-  rev10::validateReport(out.report);auto serialized=rev10::serializeReport(out.report);
+  rev11::projectReport(out,{runtime?rev11::Request::Entry::observe:rev11::Request::Entry::analyze,!runtime||!opts.exe.empty()?rev11::Request::Input::exe:!opts.baseline.empty()?rev11::Request::Input::baseline:rev11::Request::Input::pid,opts.pid!=0},rev11::emptyObservation(),true);
+  rev11::validateReport(out.report);auto serialized=rev11::serializeReport(out.report);
   std::string display;
   if(format=="json")display=serialized;
   else if(format=="markdown")display=v10::renderMarkdown(out.report);
