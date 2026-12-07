@@ -11,16 +11,21 @@ Options parseOptions(const std::vector<std::wstring>& args){
  for(std::size_t i=0;i<args.size();++i){const auto& a=args[i];if(tail){o.arguments.push_back(a);continue;}if(a==L"--"){tail=true;continue;}
   if(!seen.insert(a).second)throw Error(2,"ARGUMENT","cli","Duplicate run option");
   if(a==L"--end-target")o.endTarget=true;
-  else if(a==L"--json")o.json=true;
+  else if(a==L"--json"){o.json=true;o.format="json";}
   else if(a==L"--verbose")o.verbose=true;
   else if(a==L"--capture-from-startup")o.captureFromStartup=true;
   else if(a==L"--interactive")o.interactive=true;
   else if(a==L"--trace-registry")o.traceRegistry=true;
   else if(a==L"--propagate-children")o.propagateChildren=true;
-  else if(a==L"--exe"||a==L"--output"||a==L"--duration-ms"||a==L"--max-events"){
+  else if(a==L"--extended-runtime-apis")o.extendedRuntimeApis=true;
+  else if(a==L"--exe"||a==L"--output"||a==L"--duration-ms"||a==L"--max-events"||a==L"--format"){
    if(++i==args.size()||args[i].empty()||args[i].starts_with(L"--"))throw Error(2,"ARGUMENT","cli","Missing run option value");
    if(a==L"--exe")o.exe=args[i];else if(a==L"--output")o.output=args[i];
-   else{unsigned n=0;for(wchar_t c:args[i]){if(c<L'0'||c>L'9'||n>1000000)throw Error(2,"ARGUMENT","cli","Invalid bounded number");n=n*10+unsigned(c-L'0');}
+   else if(a==L"--format"){
+    const auto f=lower(utf8(args[i]));
+    if(f!="json"&&f!="summary"&&f!="markdown"&&f!="html")throw Error(2,"ARGUMENT","cli","Expected --format json|summary|markdown|html");
+    o.format=f;if(f=="json")o.json=true;
+   }else{unsigned n=0;for(wchar_t c:args[i]){if(c<L'0'||c>L'9'||n>1000000)throw Error(2,"ARGUMENT","cli","Invalid bounded number");n=n*10+unsigned(c-L'0');}
     if(a==L"--duration-ms"){o.durationMs=n;o.durationSpecified=true;}
     else{if(!n||n>1024)throw Error(2,"ARGUMENT","cli","Max events 1..1024 required");o.maxEvents=n;}
    }

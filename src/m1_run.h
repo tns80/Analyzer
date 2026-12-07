@@ -1,13 +1,15 @@
 #pragma once
-#include "rev8_contract.h"
+#include "rev9_contract.h"
 #include "m1_wire.h"
 #include <functional>
+#include <string>
 namespace analyzer::m1 {
 struct Options {
  std::wstring exe,output;
  std::vector<std::wstring> arguments;
+ std::string format="summary";
  unsigned durationMs=1000,maxEvents=1024;
- bool endTarget=false,json=false,verbose=false,captureFromStartup=false,interactive=false,durationSpecified=false,traceRegistry=false,propagateChildren=false;
+ bool endTarget=false,json=false,verbose=false,captureFromStartup=false,interactive=false,durationSpecified=false,traceRegistry=false,propagateChildren=false,extendedRuntimeApis=false;
 };
 Options parseOptions(const std::vector<std::wstring>&);
 std::wstring quoteArgument(const std::wstring&);

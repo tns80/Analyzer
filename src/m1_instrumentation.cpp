@@ -29,6 +29,9 @@ decltype(&TzSpecificLocalTimeToSystemTime) originalTzSpecificLocalTimeToSystemTi
 decltype(&TzSpecificLocalTimeToSystemTimeEx) originalTzSpecificLocalTimeToSystemTimeEx=nullptr;
 decltype(&FileTimeToLocalFileTime) originalFileTimeToLocalFileTime=nullptr;
 decltype(&LocalFileTimeToFileTime) originalLocalFileTimeToFileTime=nullptr;
+analyzer::m1::FnRtlQueryTimeZoneInformation originalRtlQueryTimeZoneInformation=nullptr;
+analyzer::m1::FnCrtTzset originalCrtTzset=nullptr;
+analyzer::m1::FnCrtLocaltime64S originalCrtLocaltime64S=nullptr;
 
 decltype(&RegOpenKeyExW) originalRegOpenKeyExW=nullptr;
 decltype(&RegOpenKeyExA) originalRegOpenKeyExA=nullptr;
@@ -81,6 +84,18 @@ __declspec(noinline) BOOL WINAPI observedFileTimeToLocalFileTime(const FILETIME*
 __declspec(noinline) BOOL WINAPI observedLocalFileTimeToFileTime(const FILETIME* input,LPFILETIME output){
  const auto caller=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(_ReturnAddress()));
  return analyzer::m1::callLocalFileTimeToFileTime(shared,originalLocalFileTimeToFileTime,input,output,caller,selfPid,selfCreation);
+}
+__declspec(noinline) LONG WINAPI observedRtlQueryTimeZoneInformation(PVOID output){
+ const auto caller=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(_ReturnAddress()));
+ return analyzer::m1::callRtlQueryTimeZoneInformation(shared,originalRtlQueryTimeZoneInformation,output,caller,selfPid,selfCreation);
+}
+__declspec(noinline) void __cdecl observedCrtTzset(){
+ const auto caller=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(_ReturnAddress()));
+ analyzer::m1::callCrtTzset(shared,originalCrtTzset,caller,selfPid,selfCreation);
+}
+__declspec(noinline) int __cdecl observedCrtLocaltime64S(void* outTm,const std::int64_t* timer){
+ const auto caller=static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(_ReturnAddress()));
+ return analyzer::m1::callCrtLocaltime64S(shared,originalCrtLocaltime64S,outTm,timer,caller,selfPid,selfCreation);
 }
 
 __declspec(noinline) LSTATUS APIENTRY observedRegOpenKeyExW(HKEY hKey,LPCWSTR lpSubKey,DWORD ulOptions,REGSAM samDesired,PHKEY phkResult){
@@ -270,37 +285,45 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID){
  const HMODULE kernelbase=GetModuleHandleW(L"kernelbase.dll");
  const HMODULE kernel32=GetModuleHandleW(L"kernel32.dll");
  const HMODULE advapi32=GetModuleHandleW(L"advapi32.dll");
- struct HookEntry {const char* name;PVOID* target;PVOID detour;HMODULE primary;HMODULE fallback;bool optional;DWORD regBit;};
- HookEntry allEntries[20]={
-  {"GetLocalTime",reinterpret_cast<PVOID*>(&originalGetLocalTime),reinterpret_cast<PVOID>(&observedGetLocalTime),kernelbase,kernel32,false,0},
-  {"GetTimeZoneInformation",reinterpret_cast<PVOID*>(&originalGetTimeZoneInformation),reinterpret_cast<PVOID>(&observedGetTimeZoneInformation),kernelbase,kernel32,false,0},
-  {"GetDynamicTimeZoneInformation",reinterpret_cast<PVOID*>(&originalGetDynamicTimeZoneInformation),reinterpret_cast<PVOID>(&observedGetDynamicTimeZoneInformation),kernelbase,kernel32,false,0},
-  {"SystemTimeToTzSpecificLocalTime",reinterpret_cast<PVOID*>(&originalSystemTimeToTzSpecificLocalTime),reinterpret_cast<PVOID>(&observedSystemTimeToTzSpecificLocalTime),kernelbase,kernel32,false,0},
-  {"GetTimeZoneInformationForYear",reinterpret_cast<PVOID*>(&originalGetTimeZoneInformationForYear),reinterpret_cast<PVOID>(&observedGetTimeZoneInformationForYear),kernelbase,kernel32,false,0},
-  {"SystemTimeToTzSpecificLocalTimeEx",reinterpret_cast<PVOID*>(&originalSystemTimeToTzSpecificLocalTimeEx),reinterpret_cast<PVOID>(&observedSystemTimeToTzSpecificLocalTimeEx),kernelbase,kernel32,false,0},
-  {"TzSpecificLocalTimeToSystemTime",reinterpret_cast<PVOID*>(&originalTzSpecificLocalTimeToSystemTime),reinterpret_cast<PVOID>(&observedTzSpecificLocalTimeToSystemTime),kernelbase,kernel32,false,0},
-  {"TzSpecificLocalTimeToSystemTimeEx",reinterpret_cast<PVOID*>(&originalTzSpecificLocalTimeToSystemTimeEx),reinterpret_cast<PVOID>(&observedTzSpecificLocalTimeToSystemTimeEx),kernelbase,kernel32,false,0},
-  {"FileTimeToLocalFileTime",reinterpret_cast<PVOID*>(&originalFileTimeToLocalFileTime),reinterpret_cast<PVOID>(&observedFileTimeToLocalFileTime),kernelbase,kernel32,false,0},
-  {"LocalFileTimeToFileTime",reinterpret_cast<PVOID*>(&originalLocalFileTimeToFileTime),reinterpret_cast<PVOID>(&observedLocalFileTimeToFileTime),kernelbase,kernel32,false,0},
+ const HMODULE ntdll=GetModuleHandleW(L"ntdll.dll");
+ const HMODULE ucrtbase=GetModuleHandleW(L"ucrtbase.dll");
+ const HMODULE msvcrt=GetModuleHandleW(L"msvcrt.dll");
+ struct HookEntry {const char* name;PVOID* target;PVOID detour;HMODULE primary;HMODULE fallback;bool optional;DWORD regBit;DWORD extBit;};
+ HookEntry allEntries[23]={
+  {"GetLocalTime",reinterpret_cast<PVOID*>(&originalGetLocalTime),reinterpret_cast<PVOID>(&observedGetLocalTime),kernelbase,kernel32,false,0,0},
+  {"GetTimeZoneInformation",reinterpret_cast<PVOID*>(&originalGetTimeZoneInformation),reinterpret_cast<PVOID>(&observedGetTimeZoneInformation),kernelbase,kernel32,false,0,0},
+  {"GetDynamicTimeZoneInformation",reinterpret_cast<PVOID*>(&originalGetDynamicTimeZoneInformation),reinterpret_cast<PVOID>(&observedGetDynamicTimeZoneInformation),kernelbase,kernel32,false,0,0},
+  {"SystemTimeToTzSpecificLocalTime",reinterpret_cast<PVOID*>(&originalSystemTimeToTzSpecificLocalTime),reinterpret_cast<PVOID>(&observedSystemTimeToTzSpecificLocalTime),kernelbase,kernel32,false,0,0},
+  {"GetTimeZoneInformationForYear",reinterpret_cast<PVOID*>(&originalGetTimeZoneInformationForYear),reinterpret_cast<PVOID>(&observedGetTimeZoneInformationForYear),kernelbase,kernel32,false,0,0},
+  {"SystemTimeToTzSpecificLocalTimeEx",reinterpret_cast<PVOID*>(&originalSystemTimeToTzSpecificLocalTimeEx),reinterpret_cast<PVOID>(&observedSystemTimeToTzSpecificLocalTimeEx),kernelbase,kernel32,false,0,0},
+  {"TzSpecificLocalTimeToSystemTime",reinterpret_cast<PVOID*>(&originalTzSpecificLocalTimeToSystemTime),reinterpret_cast<PVOID>(&observedTzSpecificLocalTimeToSystemTime),kernelbase,kernel32,false,0,0},
+  {"TzSpecificLocalTimeToSystemTimeEx",reinterpret_cast<PVOID*>(&originalTzSpecificLocalTimeToSystemTimeEx),reinterpret_cast<PVOID>(&observedTzSpecificLocalTimeToSystemTimeEx),kernelbase,kernel32,false,0,0},
+  {"FileTimeToLocalFileTime",reinterpret_cast<PVOID*>(&originalFileTimeToLocalFileTime),reinterpret_cast<PVOID>(&observedFileTimeToLocalFileTime),kernelbase,kernel32,false,0,0},
+  {"LocalFileTimeToFileTime",reinterpret_cast<PVOID*>(&originalLocalFileTimeToFileTime),reinterpret_cast<PVOID>(&observedLocalFileTimeToFileTime),kernelbase,kernel32,false,0,0},
   // Registry hooks (indices 10..16, only attached when payloadFlagTraceRegistry is set)
-  {"RegOpenKeyExW",reinterpret_cast<PVOID*>(&originalRegOpenKeyExW),reinterpret_cast<PVOID>(&observedRegOpenKeyExW),kernelbase,advapi32,false,1u<<0},
-  {"RegOpenKeyExA",reinterpret_cast<PVOID*>(&originalRegOpenKeyExA),reinterpret_cast<PVOID>(&observedRegOpenKeyExA),kernelbase,advapi32,false,1u<<1},
-  {"RegQueryValueExW",reinterpret_cast<PVOID*>(&originalRegQueryValueExW),reinterpret_cast<PVOID>(&observedRegQueryValueExW),kernelbase,advapi32,false,1u<<2},
-  {"RegQueryValueExA",reinterpret_cast<PVOID*>(&originalRegQueryValueExA),reinterpret_cast<PVOID>(&observedRegQueryValueExA),kernelbase,advapi32,false,1u<<3},
-  {"RegGetValueW",reinterpret_cast<PVOID*>(&originalRegGetValueW),reinterpret_cast<PVOID>(&observedRegGetValueW),kernelbase,advapi32,false,1u<<4},
-  {"RegGetValueA",reinterpret_cast<PVOID*>(&originalRegGetValueA),reinterpret_cast<PVOID>(&observedRegGetValueA),kernelbase,advapi32,false,1u<<5},
-  {"RegCloseKey",reinterpret_cast<PVOID*>(&originalRegCloseKey),reinterpret_cast<PVOID>(&observedRegCloseKey),kernelbase,advapi32,false,0},
+  {"RegOpenKeyExW",reinterpret_cast<PVOID*>(&originalRegOpenKeyExW),reinterpret_cast<PVOID>(&observedRegOpenKeyExW),kernelbase,advapi32,false,1u<<0,0},
+  {"RegOpenKeyExA",reinterpret_cast<PVOID*>(&originalRegOpenKeyExA),reinterpret_cast<PVOID>(&observedRegOpenKeyExA),kernelbase,advapi32,false,1u<<1,0},
+  {"RegQueryValueExW",reinterpret_cast<PVOID*>(&originalRegQueryValueExW),reinterpret_cast<PVOID>(&observedRegQueryValueExW),kernelbase,advapi32,false,1u<<2,0},
+  {"RegQueryValueExA",reinterpret_cast<PVOID*>(&originalRegQueryValueExA),reinterpret_cast<PVOID>(&observedRegQueryValueExA),kernelbase,advapi32,false,1u<<3,0},
+  {"RegGetValueW",reinterpret_cast<PVOID*>(&originalRegGetValueW),reinterpret_cast<PVOID>(&observedRegGetValueW),kernelbase,advapi32,false,1u<<4,0},
+  {"RegGetValueA",reinterpret_cast<PVOID*>(&originalRegGetValueA),reinterpret_cast<PVOID>(&observedRegGetValueA),kernelbase,advapi32,false,1u<<5,0},
+  {"RegCloseKey",reinterpret_cast<PVOID*>(&originalRegCloseKey),reinterpret_cast<PVOID>(&observedRegCloseKey),kernelbase,advapi32,false,0,0},
   // Child propagation hooks (indices 17..18, only attached when payloadFlagPropagateChildren is set)
-  {"CreateProcessW",reinterpret_cast<PVOID*>(&originalCreateProcessW),reinterpret_cast<PVOID>(&observedCreateProcessW),kernelbase,kernel32,false,0},
-  {"CreateProcessA",reinterpret_cast<PVOID*>(&originalCreateProcessA),reinterpret_cast<PVOID>(&observedCreateProcessA),kernelbase,kernel32,false,0},
-  {nullptr,nullptr,nullptr,nullptr,nullptr,true,0}
+  {"CreateProcessW",reinterpret_cast<PVOID*>(&originalCreateProcessW),reinterpret_cast<PVOID>(&observedCreateProcessW),kernelbase,kernel32,false,0,0},
+  {"CreateProcessA",reinterpret_cast<PVOID*>(&originalCreateProcessA),reinterpret_cast<PVOID>(&observedCreateProcessA),kernelbase,kernel32,false,0,0},
+  // Extended runtime/CRT hooks (indices 19..21, optional when payloadFlagExtendedRuntime is set)
+  {"RtlQueryTimeZoneInformation",reinterpret_cast<PVOID*>(&originalRtlQueryTimeZoneInformation),reinterpret_cast<PVOID>(&observedRtlQueryTimeZoneInformation),ntdll,nullptr,true,0,1u<<0},
+  {"_tzset",reinterpret_cast<PVOID*>(&originalCrtTzset),reinterpret_cast<PVOID>(&observedCrtTzset),ucrtbase,msvcrt,true,0,1u<<1},
+  {"_localtime64_s",reinterpret_cast<PVOID*>(&originalCrtLocaltime64S),reinterpret_cast<PVOID>(&observedCrtLocaltime64S),ucrtbase,msvcrt,true,0,1u<<2},
+  {nullptr,nullptr,nullptr,nullptr,nullptr,true,0,0}
  };
  const bool wantReg=(p->flags&payloadFlagTraceRegistry)!=0;
  const bool wantChild=(p->flags&payloadFlagPropagateChildren)!=0;
- PVOID activeTargets[19]{};
- PVOID* activePtrs[19]{};
- PVOID activeDetours[19]{};
- DWORD activeCount=0,regMask=0;
+ const bool wantExt=(p->flags&payloadFlagExtendedRuntime)!=0;
+ PVOID activeTargets[22]{};
+ PVOID* activePtrs[22]{};
+ PVOID activeDetours[22]{};
+ DWORD activeCount=0,regMask=0,extMask=0;
  auto addHook=[&](const HookEntry& e)->bool{
   PVOID addr=resolveExport(e.primary,e.fallback,e.name);
   if(!addr)return false;
@@ -313,9 +336,10 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID){
   activeDetours[activeCount]=e.detour;
   ++activeCount;
   regMask|=e.regBit;
+  extMask|=e.extBit;
   return true;
  };
- for(DWORD i=0;i<apiCount;++i){
+ for(DWORD i=0;i<coreApiCount;++i){
   if(!addHook(allEntries[i])){
    if(isRoot){shared->hookError=ERROR_PROC_NOT_FOUND;InterlockedExchange(&shared->ready,-1);}
    shared->processes[procSlot].hookError=ERROR_PROC_NOT_FOUND;InterlockedExchange(&shared->processes[procSlot].ready,-1);
@@ -333,7 +357,12 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID){
  }
  if(wantChild){
   for(DWORD i=17;i<=18;++i){
-   addHook(allEntries[i]); // Best-effort: if CreateProcessW/A unavailable or aliased, continue without crashing
+   addHook(allEntries[i]);
+  }
+ }
+ if(wantExt){
+  for(DWORD i=19;i<=21;++i){
+   addHook(allEntries[i]); // Strictly optional: attach whichever runtime/CRT modules are already loaded
   }
  }
 
@@ -352,9 +381,11 @@ BOOL WINAPI DllMain(HINSTANCE self,DWORD reason,LPVOID){
  }
  shared->processes[procSlot].hookedApiMask=allApisMask;
  shared->processes[procSlot].hookedRegMask=regMask;
+ shared->processes[procSlot].hookedExtApiMask=extMask;
  if(isRoot){
   shared->hookedApiMask=allApisMask;
   shared->hookedRegMask=regMask;
+  shared->hookedExtApiMask=extMask;
   shared->readyPid=p->pid;shared->readyCreation=creation;memcpy(shared->readyNonce,p->nonce,16);
   memcpy(shared->readyBuild,M1_BUILD_ID,sizeof(M1_BUILD_ID));memcpy(shared->readyProfile,profileId,sizeof(profileId));
   if((p->flags&payloadFlagOpenOnReady)!=0){

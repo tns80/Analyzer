@@ -6,7 +6,7 @@
 using namespace analyzer::m1;
 TEST_CASE("fixed POD sizes, wire v2 returnAddress validation, and multi-producer loss accounting"){
  CHECK(sizeof(Slot)==96);CHECK(sizeof(RegSlot)==256);CHECK(sizeof(Shared)<=131072);CHECK(offsetof(Shared,produced)%8==0);CHECK(offsetof(Shared,dllOpenedQpc)%8==0);
- CHECK(std::string(profileId)=="v06-win32-tz-3");CHECK(apiCount==10);CHECK(allApisMask==0x3ffu);CHECK(regApiCount==6);CHECK(allRegApisMask==0x3fu);
+ CHECK(std::string(profileId)=="v10-win32-tz-4");CHECK(coreApiCount==10);CHECK(apiCount==13);CHECK(allApisMask==0x3ffu);CHECK(regApiCount==6);CHECK(allRegApisMask==0x3fu);
  auto s=std::make_unique<Shared>();s->expectedPid=42;s->creation=123;s->window=1;
  recordEntry(s.get());CHECK(read64(&s->produced)==0);CHECK(read32(&s->inflight)==0);
  InterlockedExchange(&s->gate,1);
@@ -16,7 +16,7 @@ TEST_CASE("fixed POD sizes, wire v2 returnAddress validation, and multi-producer
  auto e=s->slots[0];e.creation++;CHECK_FALSE(validSlot(e,*s,0,1));
  e=s->slots[0];e.nonce[0]++;CHECK_FALSE(validSlot(e,*s,0,1));
  e=s->slots[0];e.length=95;CHECK_FALSE(validSlot(e,*s,0,1));
- e=s->slots[0];e.api=10;CHECK_FALSE(validSlot(e,*s,0,1));
+ e=s->slots[0];e.api=13;CHECK_FALSE(validSlot(e,*s,0,1));
  e=s->slots[0];e.flags=0;CHECK_FALSE(validSlot(e,*s,0,1)); // non-zero returnAddress without flag
  e=s->slots[0];e.returnAddress=0;CHECK_FALSE(validSlot(e,*s,0,1)); // flag set with zero address
  e=s->slots[0];e.pad[0]=1;CHECK_FALSE(validSlot(e,*s,0,1));
@@ -38,8 +38,8 @@ TEST_CASE("run admission, startup/interactive flags, and Unicode argument quotin
  CHECK_THROWS(parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--duration-ms",L"10001"}));
  CHECK_THROWS(parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--interactive",L"--duration-ms",L"999"}));
  CHECK_THROWS(parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--interactive",L"--duration-ms",L"300001"}));
- auto o=parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--capture-from-startup",L"--trace-registry",L"--propagate-children",L"--",L"space path",L"&"});
- CHECK(o.durationMs==1000);CHECK(o.maxEvents==1024);CHECK(o.captureFromStartup);CHECK(o.traceRegistry);CHECK(o.propagateChildren);CHECK_FALSE(o.interactive);CHECK(o.arguments.size()==2);
+ auto o=parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--capture-from-startup",L"--trace-registry",L"--propagate-children",L"--extended-runtime-apis",L"--format",L"html",L"--",L"space path",L"&"});
+ CHECK(o.durationMs==1000);CHECK(o.maxEvents==1024);CHECK(o.captureFromStartup);CHECK(o.traceRegistry);CHECK(o.propagateChildren);CHECK(o.extendedRuntimeApis);CHECK(o.format=="html");CHECK_FALSE(o.interactive);CHECK(o.arguments.size()==2);
  auto inter=parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--interactive"});
  CHECK(inter.interactive);CHECK(inter.durationMs==60000);CHECK_FALSE(inter.captureFromStartup);
  auto interCustom=parseOptions({L"--exe",L"C:\\test.exe",L"--end-target",L"--interactive",L"--duration-ms",L"120000"});

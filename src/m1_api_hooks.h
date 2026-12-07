@@ -60,4 +60,23 @@ inline BOOL callLocalFileTimeToFileTime(Shared* s,decltype(&LocalFileTimeToFileT
  if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,9,0,caller);SetLastError(saved);}
  return original(input,output);
 }
+// Optional V1.0 extended runtime/CRT probes (apiId 10..12)
+using FnRtlQueryTimeZoneInformation=LONG(WINAPI*)(PVOID);
+using FnCrtTzset=void(__cdecl*)();
+using FnCrtLocaltime64S=int(__cdecl*)(void*,const std::int64_t*);
+inline LONG callRtlQueryTimeZoneInformation(Shared* s,FnRtlQueryTimeZoneInformation original,PVOID output,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,10,0,caller);SetLastError(saved);}
+ return original(output);
+}
+inline void callCrtTzset(Shared* s,FnCrtTzset original,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,11,0,caller);SetLastError(saved);}
+ original();
+}
+inline int callCrtLocaltime64S(Shared* s,FnCrtLocaltime64S original,void* outTm,const std::int64_t* timer,std::uint64_t caller=0,DWORD pid=0,std::uint64_t creation=0){
+ HookDepthGuard guard;
+ if(guard.top&&s){const DWORD saved=GetLastError();recordEntry(s,pid?pid:s->expectedPid,creation?creation:s->creation,12,0,caller);SetLastError(saved);}
+ return original(outTm,timer);
+}
 }

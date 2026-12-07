@@ -6,13 +6,16 @@
 #include <type_traits>
 namespace analyzer::m1 {
 inline constexpr GUID payloadGuid={0xa8436b7f,0xc25d,0x4dca,{0x8c,0xfe,0x29,0xd4,0x6d,0xe7,0xa2,0x01}};
-inline constexpr DWORD magic=0x314d5a54,version=3;
-inline constexpr char profileId[]="v06-win32-tz-3";
-inline constexpr DWORD apiCount=10,allApisMask=(1u<<apiCount)-1u;
+inline constexpr DWORD magic=0x314d5a54,version=4;
+inline constexpr char profileId[]="v10-win32-tz-4";
+inline constexpr DWORD coreApiCount=10,extApiCount=3,apiCount=coreApiCount+extApiCount;
+inline constexpr DWORD allApisMask=(1u<<coreApiCount)-1u;
+inline constexpr DWORD allExtApisMask=(1u<<extApiCount)-1u;
 inline constexpr DWORD regApiCount=6,allRegApisMask=(1u<<regApiCount)-1u;
 inline constexpr DWORD payloadFlagOpenOnReady=1u;
 inline constexpr DWORD payloadFlagTraceRegistry=2u;
 inline constexpr DWORD payloadFlagPropagateChildren=4u;
+inline constexpr DWORD payloadFlagExtendedRuntime=8u;
 inline constexpr BYTE slotFlagReturnAddress=1u;
 inline constexpr BYTE regFlagReturnAddress=1u;
 inline constexpr BYTE regFlagValueName=2u;
@@ -46,16 +49,19 @@ struct alignas(8) ProcessRecord {
  DWORD arch,hookError;
  DWORD hookedApiMask,hookedRegMask;
  volatile LONG ready,startupOpened;
- DWORD pad0,pad1;
+ DWORD hookedExtApiMask,pad1;
 };
 static_assert(sizeof(ProcessRecord)==48);
 
+#pragma warning(push)
+#pragma warning(disable:4324)
 struct alignas(8) Shared {
  DWORD magic,version;BYTE nonce[16];DWORD expectedPid,expectedArch;
  std::uint64_t creation;char buildId[65],profile[32];BYTE padA[7];
  DWORD readyPid,readyReserved;std::uint64_t readyCreation;BYTE readyNonce[16];
  char readyBuild[65],readyProfile[32];BYTE padB[7];
- DWORD hookError,hookedApiMask,hookedRegMask,flags;
+ DWORD hookError,hookedApiMask,hookedRegMask,hookedExtApiMask;
+ DWORD flags,padFlags;
  alignas(8) volatile LONG ready,gate,inflight,lock,startupOpened,regLock,processCount,padLong0;
  alignas(8) volatile LONG64 dllOpenedQpc;
  alignas(8) volatile LONG64 produced,enqueued,consumed,droppedKnown,queueLoss,contentionLoss,nextSequence;
@@ -66,6 +72,7 @@ struct alignas(8) Shared {
  Slot slots[queueSlots];
  RegSlot regSlots[regQueueSlots];
 };
+#pragma warning(pop)
 static_assert(sizeof(Shared)<mappingBytes && offsetof(Shared,produced)%8==0 && offsetof(Shared,dllOpenedQpc)%8==0 && offsetof(Shared,regProduced)%8==0);
 
 struct alignas(8) Payload {

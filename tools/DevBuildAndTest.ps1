@@ -170,7 +170,7 @@ if (-not $SkipSmoke) {
     & $validator $analyzeJson
     if ($LASTEXITCODE -ne 0) { throw "Validator failed on analyze-ping.json ($LASTEXITCODE)" }
 
-    & python (Join-Path $project 'tools/RunV06Acceptance.py') $binDir $x86BinDir $smokeDir
-    if ($LASTEXITCODE -ne 0) { throw "V0.6 live acceptance suite failed ($LASTEXITCODE)" }
+    & python (Join-Path $project 'tools/RunV10Acceptance.py') $binDir $x86BinDir $smokeDir
+    if ($LASTEXITCODE -ne 0) { throw "V1.0 live acceptance suite failed ($LASTEXITCODE)" }
     Write-Host '[OK] Live E2E smoke + offline validator passed.'
 }

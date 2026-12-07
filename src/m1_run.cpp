@@ -69,15 +69,15 @@ std::map<std::string,std::vector<ModuleSpan>> buildModuleSpansByProcess(const Js
  return byProc;
 }
 Json resolveCaller(bool hasAddr,std::uint64_t addr,const std::map<std::string,std::vector<ModuleSpan>>& byProc,const std::string& processId){
- if(!hasAddr||addr==0)return rev8::unresolvedCaller("RETURN_ADDRESS_UNAVAILABLE");
+ if(!hasAddr||addr==0)return rev9::unresolvedCaller("RETURN_ADDRESS_UNAVAILABLE");
  auto it=byProc.find(processId);
- if(it==byProc.end()||it->second.empty())return rev8::unresolvedCaller("MODULE_SNAPSHOT_UNAVAILABLE");
+ if(it==byProc.end()||it->second.empty())return rev9::unresolvedCaller("MODULE_SNAPSHOT_UNAVAILABLE");
  for(const auto& sp:it->second){
   if(addr>=sp.start&&addr<sp.end){
    return {{"status","resolved"},{"name",sp.name},{"path",sp.path},{"moduleEvidenceId",sp.evidenceId},{"reason",nullptr}};
   }
  }
- return rev8::unresolvedCaller("ADDRESS_NOT_IN_OBSERVED_MODULES");
+ return rev9::unresolvedCaller("ADDRESS_NOT_IN_OBSERVED_MODULES");
 }
 std::string formatRegKeyPath(BYTE category,const char* subPath){
  std::string base=category==regCatTimeZoneInfo?"HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation":"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones";
@@ -116,9 +116,9 @@ void injectX86ViaHelper(const std::wstring& helperPath,HANDLE targetProcess,cons
 }
 }
 Result run(const Options& options,const std::function<bool()>& cancelled,const Progress& progress){
- auto out=analyze(options.exe);rev8::ExitFacts facts;
- if(out.exitCode){rev8::projectReport(out,{rev8::Request::Entry::run},rev8::emptyObservation("unavailable"),true);return out;}
- auto b=rev8::emptyObservation("unavailable");bool collectionEstablished=false;
+ auto out=analyze(options.exe);rev9::ExitFacts facts;
+ if(out.exitCode){rev9::projectReport(out,{rev9::Request::Entry::run},rev9::emptyObservation("unavailable"),true);return out;}
+ auto b=rev9::emptyObservation("unavailable");bool collectionEstablished=false;
  LaunchPolicy root;Handle mapping,nul,job;View view;std::unique_ptr<File> exe;std::unique_ptr<InstrumentationAsset> dll,x86Injector;
  bool isX86=false;
  bool startupReleased=true,identityVerified=false,ready=false,opened=false,startupCovered=false,quiescent=false,drained=false,unknownLoss=false,regUnknownLoss=false,windowGood=false,targetExited=false,jobObjectBound=false,limitHit=false,regLimitHit=false,userStopped=false;
@@ -151,8 +151,9 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
   BYTE nonce[16]{};if(BCryptGenRandom(nullptr,nonce,16,BCRYPT_USE_SYSTEM_PREFERRED_RNG)<0)throw Error(5,"RANDOM_FAILURE","behavioralObservation","Nonce unavailable");
   std::string hex;for(BYTE c:nonce){hex+="0123456789abcdef"[c>>4];hex+="0123456789abcdef"[c&15];}
   const std::string archStr=isX86?"x86":"x64";
-  b["session"]="behavior:"+hex;b["backend"]=rev8::backendDescriptor(M1_BUILD_ID,activeDllSha,archStr);collectionEstablished=true;b["status"]="failed";
-  b["childPropagation"]={{"requested",options.propagateChildren},{"maxProcesses",rev8::maxProcesses},{"attempted",0},{"succeeded",0},{"skipped",0}};
+  b["session"]="behavior:"+hex;b["backend"]=rev9::backendDescriptor(M1_BUILD_ID,activeDllSha,archStr);collectionEstablished=true;b["status"]="failed";
+  b["extendedApis"]={{"requested",options.extendedRuntimeApis},{"attachedApis",Json::array()}};
+  b["childPropagation"]={{"requested",options.propagateChildren},{"maxProcesses",rev9::maxProcesses},{"attempted",0},{"succeeded",0},{"skipped",0}};
   b["registryFindings"]={{"requested",options.traceRegistry},{"status",options.traceRegistry?"unknown":"not_requested"},{"observedKeys",Json::array()},{"evidenceIds",Json::array()}};
   b["cleanup"]={{"status","unconfirmed"},{"targetExited",false},{"resourcesReleased",false},{"jobObjectBound",false}};
   HANDLE raw=CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,mappingBytes,nullptr);if(!raw)throw Error(5,"INTERNAL_ERROR","behavioralObservation","Cannot create bounded mapping",GetLastError());mapping=Handle(raw);
@@ -163,6 +164,7 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
   if(options.captureFromStartup)payloadFlags|=payloadFlagOpenOnReady;
   if(options.traceRegistry)payloadFlags|=payloadFlagTraceRegistry;
   if(options.propagateChildren)payloadFlags|=payloadFlagPropagateChildren;
+  if(options.extendedRuntimeApis)payloadFlags|=payloadFlagExtendedRuntime;
   s->flags=payloadFlags;
   b["window"]={{"id",b["session"].get<std::string>()+":window:1"},{"ready",false},{"gate","not_opened"},{"openedQpc",nullptr},{"closedQpc",nullptr},{"inflight",0},{"quiescence","unconfirmed"},{"drain","unconfirmed"},{"counterConsistency",false},{"integrity","incomplete"},{"startupCovered",false},{"closeReason","not_opened"}};
   HANDLE rawJob=CreateJobObjectW(nullptr,nullptr);
@@ -197,7 +199,7 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
    if(!jobObjectBound)diagnostic(out.report,"JOB_OBJECT_UNBOUND","warning","behavioralObservation","Cannot bind root process to Job Object; falling back to retained handle cleanup",GetLastError());
   }
   b["process"]={{"processId","p:"+std::to_string(root.pid)+":"+std::to_string(root.creation)},{"pid",root.pid},{"creationTimeTicks",std::to_string(root.creation)},{"architecture",archStr},{"imagePath",out.report["application"]["path"]},{"applicationSha256",out.report["application"]["sha256"]},{"processEvidenceId",""}};
-  b["process"]["processEvidenceId"]=rev8::processEvidence(b,b["process"])["id"];
+  b["process"]["processEvidenceId"]=rev9::processEvidence(b,b["process"])["id"];
   HANDLE targetMap=nullptr;if(!DuplicateHandle(GetCurrentProcess(),mapping.h,root.process.h,&targetMap,0,FALSE,DUPLICATE_SAME_ACCESS)){closeReason="failed";throw Error(8,"BEHAVIORAL_PAYLOAD_FAILED","behavioralObservation","Mapping duplication failed",GetLastError());}
   Payload payload{};payload.magic=magic;payload.version=version;payload.mappingHandle=reinterpret_cast<std::uintptr_t>(targetMap);memcpy(payload.nonce,nonce,16);payload.pid=root.pid;payload.flags=payloadFlags;payload.creation=root.creation;memcpy(payload.buildId,M1_BUILD_ID,sizeof(M1_BUILD_ID));memcpy(payload.profile,profileId,sizeof(profileId));wcscpy_s(payload.dllPath,dll->path.c_str());
   if(!isX86){
@@ -211,7 +213,13 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
   const DWORD expectedRegMask=options.traceRegistry?allRegApisMask:0;
   ready=read32(&s->ready)==1&&s->hookError==0&&s->hookedApiMask==allApisMask&&s->hookedRegMask==expectedRegMask&&s->readyPid==root.pid&&s->readyCreation==root.creation&&!memcmp(s->readyNonce,nonce,16)&&!strcmp(s->readyBuild,M1_BUILD_ID)&&!strcmp(s->readyProfile,profileId);
   if(!ready){closeReason="failed";throw Error(8,"BEHAVIORAL_READY_FAILED","behavioralObservation","READY missing, incomplete hook mask, or identity mismatch");}
-  identity(root,*exe,isX86,options.captureFromStartup);b["window"]["ready"]=true;send(progress,"ready",{{"session",b["session"]},{"pid",root.pid},{"architecture",archStr},{"creationTimeTicks",std::to_string(root.creation)},{"profile",profileId},{"buildId",M1_BUILD_ID},{"startupOpened",read32(&s->startupOpened)==1}});
+  identity(root,*exe,isX86,options.captureFromStartup);b["window"]["ready"]=true;
+  if(options.extendedRuntimeApis){
+   Json attached=Json::array();
+   for(DWORD ei=0;ei<extApiCount;++ei)if((s->hookedExtApiMask&(1u<<ei))!=0)attached.push_back(rev9::extendedApis[ei]);
+   b["extendedApis"]["attachedApis"]=attached;
+  }
+  send(progress,"ready",{{"session",b["session"]},{"pid",root.pid},{"architecture",archStr},{"creationTimeTicks",std::to_string(root.creation)},{"profile",profileId},{"buildId",M1_BUILD_ID},{"startupOpened",read32(&s->startupOpened)==1},{"extendedApis",b["extendedApis"]["attachedApis"]}});
 
   std::uint64_t drainDeadline=UINT64_MAX;
   auto consume=[&](){
@@ -250,9 +258,9 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
        const auto& e=rbatch[i];
        if(!validRegSlot(e,*s,regPrevious,openedQpc)){regUnknownLoss=true;++regDiscarded;continue;}
        regPrevious=e.sequence;
-       if(capturedReg.size()>=rev8::maxRegEvents){++regDiscarded;if(!regLimitHit){regLimitHit=true;InterlockedExchange(&s->gate,0);}continue;}
+       if(capturedReg.size()>=rev9::maxRegEvents){++regDiscarded;if(!regLimitHit){regLimitHit=true;InterlockedExchange(&s->gate,0);}continue;}
        capturedReg.push_back({e,ts});
-       if(capturedReg.size()>=rev8::maxRegEvents&&!regLimitHit){regLimitHit=true;InterlockedExchange(&s->gate,0);}
+       if(capturedReg.size()>=rev9::maxRegEvents&&!regLimitHit){regLimitHit=true;InterlockedExchange(&s->gate,0);}
       }
      }
     }
@@ -324,10 +332,10 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
    const std::string cArch=pr.arch==IMAGE_FILE_MACHINE_I386?"x86":"x64";
    Json cPath=rtProcPaths.count(pidStr)?Json(rtProcPaths[pidStr]):Json(nullptr);
    Json rec={{"processId",pidStr},{"pid",pr.pid},{"parentPid",pr.parentPid},{"creationTimeTicks",std::to_string(pr.creation)},{"architecture",cArch},{"role","child"},{"imagePath",cPath},{"applicationSha256",nullptr},{"ready",read32(&s->processes[i].ready)==1},{"processEvidenceId",""}};
-   rec["processEvidenceId"]=rev8::processEvidence(b,rec)["id"];
+   rec["processEvidenceId"]=rev9::processEvidence(b,rec)["id"];
    b["processes"].push_back(rec);procEntries[pidStr]=rec;
   }
-  b["childPropagation"]={{"requested",options.propagateChildren},{"maxProcesses",rev8::maxProcesses},{"attempted",static_cast<std::uint64_t>(read64(&s->childAttempted))},{"succeeded",static_cast<std::uint64_t>(read64(&s->childSucceeded))},{"skipped",static_cast<std::uint64_t>(read64(&s->childSkipped))}};
+  b["childPropagation"]={{"requested",options.propagateChildren},{"maxProcesses",rev9::maxProcesses},{"attempted",static_cast<std::uint64_t>(read64(&s->childAttempted))},{"succeeded",static_cast<std::uint64_t>(read64(&s->childSucceeded))},{"skipped",static_cast<std::uint64_t>(read64(&s->childSkipped))}};
 
   const auto spansByProc=buildModuleSpansByProcess(out.report);
   for(const auto& item:captured){
@@ -335,8 +343,8 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
    const std::string pidStr="p:"+std::to_string(e.pid)+":"+std::to_string(e.creation);
    auto pit=procEntries.find(pidStr);if(pit==procEntries.end())continue;
    const auto& p=pit->second;
-   Json event={{"eventId",b["session"].get<std::string>()+":event:"+std::to_string(e.sequence)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},{"processId",p["processId"]},{"pid",p["pid"]},{"creationTimeTicks",p["creationTimeTicks"]},{"architecture",p["architecture"]},{"tid",e.tid},{"sequence",e.sequence},{"qpcTicks",std::to_string(e.qpc)},{"receivedAt",item.receivedAt},{"apiId",e.api},{"api",rev8::apis[e.api]},{"timezoneArgument",rev8::apiHasTimezoneArgument(e.api)?(e.argument==1?"null":"non_null"):"not_applicable"},{"timezoneContext",rev8::apiHasTimezoneArgument(e.api)&&e.argument==2?"explicit_argument":"system_default_requested"},{"callerModule",resolveCaller((e.flags&slotFlagReturnAddress)!=0,e.returnAddress,spansByProc,pidStr)},{"processEvidenceId",p["processEvidenceId"]},{"evidenceId",""}};
-   event["evidenceId"]=rev8::apiEvidence(b,event)["id"];b["events"].push_back(event);
+   Json event={{"eventId",b["session"].get<std::string>()+":event:"+std::to_string(e.sequence)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},{"processId",p["processId"]},{"pid",p["pid"]},{"creationTimeTicks",p["creationTimeTicks"]},{"architecture",p["architecture"]},{"tid",e.tid},{"sequence",e.sequence},{"qpcTicks",std::to_string(e.qpc)},{"receivedAt",item.receivedAt},{"apiId",e.api},{"api",rev9::allApis[e.api]},{"timezoneArgument",rev9::apiHasTimezoneArgument(e.api)?(e.argument==1?"null":"non_null"):"not_applicable"},{"timezoneContext",rev9::apiHasTimezoneArgument(e.api)&&e.argument==2?"explicit_argument":"system_default_requested"},{"callerModule",resolveCaller((e.flags&slotFlagReturnAddress)!=0,e.returnAddress,spansByProc,pidStr)},{"processEvidenceId",p["processEvidenceId"]},{"evidenceId",""}};
+   event["evidenceId"]=rev9::apiEvidence(b,event)["id"];b["events"].push_back(event);
   }
   for(const auto& item:capturedReg){
    const auto& e=item.slot;
@@ -345,8 +353,8 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
    const auto& p=pit->second;
    const std::string cat=e.keyCategory==regCatTimeZoneInfo?"time_zone_information":"time_zones";
    Json valName=(e.flags&regFlagValueName)!=0&&e.valueName[0]?Json(std::string(e.valueName)):Json(nullptr);
-   Json event={{"eventId",b["session"].get<std::string>()+":reg:"+std::to_string(e.sequence)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},{"processId",p["processId"]},{"pid",p["pid"]},{"creationTimeTicks",p["creationTimeTicks"]},{"architecture",p["architecture"]},{"tid",e.tid},{"sequence",e.sequence},{"qpcTicks",std::to_string(e.qpc)},{"receivedAt",item.receivedAt},{"regApiId",e.regApi},{"regApi",rev8::regApis[e.regApi]},{"keyCategory",cat},{"keyPath",formatRegKeyPath(e.keyCategory,e.subPath)},{"valueName",valName},{"callerModule",resolveCaller((e.flags&regFlagReturnAddress)!=0,e.returnAddress,spansByProc,pidStr)},{"processEvidenceId",p["processEvidenceId"]},{"evidenceId",""}};
-   event["evidenceId"]=rev8::registryEvidence(b,event)["id"];b["registryEvents"].push_back(event);
+   Json event={{"eventId",b["session"].get<std::string>()+":reg:"+std::to_string(e.sequence)},{"sessionId",b["session"]},{"windowId",b["window"]["id"]},{"backendDescriptorId",b["backend"]["id"]},{"processId",p["processId"]},{"pid",p["pid"]},{"creationTimeTicks",p["creationTimeTicks"]},{"architecture",p["architecture"]},{"tid",e.tid},{"sequence",e.sequence},{"qpcTicks",std::to_string(e.qpc)},{"receivedAt",item.receivedAt},{"regApiId",e.regApi},{"regApi",rev9::regApis[e.regApi]},{"keyCategory",cat},{"keyPath",formatRegKeyPath(e.keyCategory,e.subPath)},{"valueName",valName},{"callerModule",resolveCaller((e.flags&regFlagReturnAddress)!=0,e.returnAddress,spansByProc,pidStr)},{"processEvidenceId",p["processEvidenceId"]},{"evidenceId",""}};
+   event["evidenceId"]=rev9::registryEvidence(b,event)["id"];b["registryEvents"].push_back(event);
   }
   const bool cleanClose=closeReason=="duration_elapsed"||closeReason=="target_exited"||closeReason=="user_stop";
   windowGood=quiescent&&drained&&cleanClose&&(!cancelled()||userStopped);
@@ -389,14 +397,14 @@ Result run(const Options& options,const std::function<bool()>& cancelled,const P
  bool resources=startupReleased;resources=view.release()&&resources;resources=close(mapping)&&resources;resources=close(nul)&&resources;resources=close(root.thread)&&resources;resources=close(root.process)&&resources;resources=close(job)&&resources;
  if(exe)resources=releaseFile(*exe)&&resources;if(dll)resources=dll->release()&&resources;if(x86Injector)resources=x86Injector->release()&&resources;
  if(!collectionEstablished){
-  b=rev8::emptyObservation("unavailable");
+  b=rev9::emptyObservation("unavailable");
   send(progress,"prelaunch_cleanup",{{"hostPreflightResourcesReleased",resources},{"collectionEstablished",false}});
-  rev8::projectReport(out,{rev8::Request::Entry::run},b,true,facts);return out;
+  rev9::projectReport(out,{rev9::Request::Entry::run},b,true,facts);return out;
  }
  b["cleanup"]={{"status",targetExited&&resources?"confirmed":"unconfirmed"},{"targetExited",targetExited},{"resourcesReleased",resources},{"jobObjectBound",jobObjectBound}};
  b["status"]=windowGood&&targetExited&&resources?"complete":(!b["events"].empty()||!b["registryEvents"].empty())?"partial":"failed";
  if(!b["window"].is_null())b["window"]["integrity"]=b["status"]=="complete"?"complete":"incomplete";
  send(progress,"cleanup",{{"session",b["session"]},{"targetExited",targetExited},{"resourcesReleased",resources},{"jobObjectBound",jobObjectBound},{"status",b["status"]}});
- rev8::projectReport(out,{rev8::Request::Entry::run},b,true,facts);return out;
+ rev9::projectReport(out,{rev9::Request::Entry::run},b,true,facts);return out;
 }
 }
